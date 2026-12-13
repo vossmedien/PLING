@@ -1,0 +1,614 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "plingy.kartenzug.absicht.angriff": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ANGRIFF %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ATTACK %@"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.absicht.aufladen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LÄDT AUF +%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHARGES +%@"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.absicht.block": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BLOCK %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BLOCK %@"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.absicht.doppelangriff": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2× ANGRIFF %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2× ATTACK %@"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.auslassen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KEINE NEHMEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TAKE NONE"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.block": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BLOCK %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BLOCK %@"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.deck": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DECK"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DECK"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.energie": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Energie"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ energy"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.gift": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GIFT %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "POISON %@"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.held": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HELD"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HERO"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.karte.block": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BLOCK"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BLOCK"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.karte.block.wirkung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Block"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ block"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.karte.doppel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DOPPEL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DOUBLE"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.karte.doppel.wirkung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nächste Karte ×%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "next card ×%@"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.karte.gift": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GIFT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "POISON"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.karte.gift.wirkung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ Gift je Zug"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ poison per turn"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.karte.konter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KONTER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COUNTER"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.karte.konter.wirkung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 Block, %@ zurück"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 block, %@ back"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.karte.schlag": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCHLAG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STRIKE"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.karte.schlag.wirkung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Schaden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ damage"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.karte.ziehen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIEHEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DRAW"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.karte.ziehen.wirkung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Karten ziehen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "draw %@ cards"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.niederlage": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HELD AM BODEN: −1 LEBEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HERO DOWN: −1 LIFE"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.regel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "REGEL: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RULE: %@"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.regel.giftDoppelt": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GIFT WIRKT DOPPELT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "POISON HITS TWICE"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.regel.handZwei": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NUR 2 HANDKARTEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ONLY 2 CARDS IN HAND"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.regel.kartenKostenLeben": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KARTEN KOSTEN 1 LEBEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CARDS COST 1 HEALTH"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.regel.panzer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GEGNER BLOCKT 4 JE ZUG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ENEMY BLOCKS 4 EACH TURN"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.regel.wut": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GEGNER TRIFFT +3"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ENEMY HITS +3"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.regel.zweiEnergie": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NUR 2 ENERGIE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ONLY 2 ENERGY"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.tausch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DECK VOLL: WELCHE KARTE WEICHT FÜR %@?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DECK FULL: WHICH CARD MAKES WAY FOR %@?"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.ueberspringen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WEITER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CONTINUE"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.wahl": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EINE KARTE FÜRS DECK (%@/%@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ONE CARD FOR THE DECK (%@/%@)"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.zeit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZEIT UM · PUNKTE NACH SCHADEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIME UP · POINTS FOR DAMAGE"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.zug": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZUG %@/%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TURN %@/%@"
+          }
+        }
+      }
+    },
+    "plingy.kartenzug.zug.beenden": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZUG BEENDEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "END TURN"
+          }
+        }
+      }
+    },
+    "plingy.modus.kartenzug": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KARTENZUG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CARD DRAW"
+          }
+        }
+      }
+    },
+    "plingy.ziel.kartenzug": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BESIEGE DEN GEGNER IN 3 ZÜGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BEAT THE ENEMY IN 3 TURNS"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

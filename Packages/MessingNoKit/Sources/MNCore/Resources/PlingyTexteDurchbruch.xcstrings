@@ -1,0 +1,294 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "plingy.ansage.kombo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kombo %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combo %@"
+          }
+        }
+      }
+    },
+    "plingy.ansage.powerup": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Power-up %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Power-up %@"
+          }
+        }
+      }
+    },
+    "plingy.ansage.ziegel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch %@ Ziegel, harter Ziegel mit %@ Treffern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bricks left, hard brick with %@ hits"
+          }
+        }
+      }
+    },
+    "plingy.ansage.ziegel.ohne": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch %@ Ziegel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bricks left"
+          }
+        }
+      }
+    },
+    "plingy.einblendung.kern": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KERNZIEGEL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CORE BRICK"
+          }
+        }
+      }
+    },
+    "plingy.fortschritt.kern": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KERN %1$@ / %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CORE %1$@ / %2$@"
+          }
+        }
+      }
+    },
+    "plingy.fortschritt.ziegel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIEGEL %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BRICKS %@"
+          }
+        }
+      }
+    },
+    "plingy.modus.durchbruch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DURCHBRUCH"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BREAKTHROUGH"
+          }
+        }
+      }
+    },
+    "plingy.powerup.breitband": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BREITBAND"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WIDE BAND"
+          }
+        }
+      }
+    },
+    "plingy.powerup.durchschlag": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DURCHSCHLAG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PUNCH-THROUGH"
+          }
+        }
+      }
+    },
+    "plingy.powerup.fangnetz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FANGNETZ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NET"
+          }
+        }
+      }
+    },
+    "plingy.powerup.glutball": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GLUTBALL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EMBER BALL"
+          }
+        }
+      }
+    },
+    "plingy.powerup.laser": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LASER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LASER"
+          }
+        }
+      }
+    },
+    "plingy.powerup.magnet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MAGNETSCHLÄGER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MAGNET PADDLE"
+          }
+        }
+      }
+    },
+    "plingy.powerup.mehrfachball": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DOPPELPAKET"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DOUBLE PACKET"
+          }
+        }
+      }
+    },
+    "plingy.powerup.zeitlupe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZEITLUPE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SLOW MOTION"
+          }
+        }
+      }
+    },
+    "plingy.wirkung.schmal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCHMAL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NARROW"
+          }
+        }
+      }
+    },
+    "plingy.ziel.durchbruch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALLE STEINE BRECHEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BREAK EVERY BRICK"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -1,0 +1,14 @@
+*.xcodeproj/
+.build/
+DerivedData/
+App/Info.plist
+iOS/Info.plist
+Packages/MessingNoKit/Package.resolved
+.DS_Store
+.env*
+*.p8
+*.p12
+*.mobileprovision
+*.key
+*.pem
+giphy-key.txt

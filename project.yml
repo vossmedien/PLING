@@ -1,0 +1,123 @@
+name: PlingSource
+options:
+  deploymentTarget:
+    macOS: "15.0"
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+packages:
+  MessingNoKit:
+    path: Packages/MessingNoKit
+targets:
+  PlingMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: App/Sources
+      - path: App/Shared
+    dependencies:
+      - package: MessingNoKit
+        product: MNCore
+      - package: MessingNoKit
+        product: MNWeb
+      - package: MessingNoKit
+        product: MNNotify
+      - package: MessingNoKit
+        product: MNMatrix
+      - package: MessingNoKit
+        product: MNAccess
+      - package: MessingNoKit
+        product: MNMCP
+      - package: MessingNoKit
+        product: MNAsk
+      - package: MessingNoKit
+        product: MNCockpit
+      - package: MessingNoKit
+        product: MNCockpitDienst
+      - package: MessingNoKit
+        product: MNSummary
+      - package: MessingNoKit
+        product: MNGif
+      - package: MessingNoKit
+        product: MNIntents
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Pling Source
+        CFBundleName: Pling Source
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de]
+        LSApplicationCategoryType: public.app-category.social-networking
+        NSCameraUsageDescription: Web-Konten wie Teams oder WhatsApp brauchen die Kamera für Videoanrufe.
+        NSMicrophoneUsageDescription: Web-Konten wie Teams oder WhatsApp brauchen das Mikrofon für Anrufe und Sprachnachrichten.
+        NSContactsUsageDescription: Pling liest nur den Kontakt, den du zum Senden auswählst, und schreibt nur einen empfangenen Kontakt ins Adressbuch, wenn du es antippst.
+        NSLocationWhenInUseUsageDescription: Pling ermittelt deinen Standort nur, solange du „Standort senden“ offen hast, und sendet ihn erst nach deinem Tipp auf Senden.
+        NSLocationUsageDescription: Pling ermittelt deinen Standort nur, solange du „Standort senden“ offen hast, und sendet ihn erst nach deinem Tipp auf Senden.
+        NSUserNotificationsUsageDescription: Pling zeigt neue Nachrichten deiner Konten an.
+        NSSpeechRecognitionUsageDescription: Pling wandelt Sprachnachrichten auf diesem Mac in Text um.
+        NSHumanReadableCopyright: © 2026 Christian Voss
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.pling.source
+        PRODUCT_MODULE_NAME: MessingNo
+        PRODUCT_NAME: PlingMac
+        OTHER_LDFLAGS: ["-framework", "AppIntents"]
+  PlingPhone:
+    type: application
+    platform: iOS
+    sources:
+      - path: iOS/Sources
+      - path: App/Shared
+    dependencies:
+      - package: MessingNoKit
+        product: MNWeb
+      - package: MessingNoKit
+        product: MNCore
+      - package: MessingNoKit
+        product: MNMatrix
+      - package: MessingNoKit
+        product: MNNotify
+      - package: MessingNoKit
+        product: MNAccess
+      - package: MessingNoKit
+        product: MNAsk
+      - package: MessingNoKit
+        product: MNCockpit
+      - package: MessingNoKit
+        product: MNSummary
+      - package: MessingNoKit
+        product: MNGif
+      - package: MessingNoKit
+        product: MNIntents
+    info:
+      path: iOS/Info.plist
+      properties:
+        CFBundleDisplayName: Pling Source
+        CFBundleName: Pling Source
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSUserActivityTypes: [INSendMessageIntent, INSearchForMessagesIntent, INSetMessageAttributeIntent]
+        NSSiriUsageDescription: Pling fragt Siri nur, wenn du es in den Einstellungen einschaltest. Apple verarbeitet deine Äußerung zur Spracherkennung, soweit sie nicht auf dem Gerät erfolgt; bei einer diktierten Nachricht gehört der Nachrichtentext dazu. Pling erhält den erkannten Text und sendet ihn erst über deinen Matrix-Server.
+        LSApplicationQueriesSchemes: [whatsapp, sgnl, tg, telegram, slack, fb-messenger, messenger, instagram]
+        NSUserNotificationsUsageDescription: Pling zeigt neue Nachrichten deiner Konten an.
+        NSMicrophoneUsageDescription: Pling nimmt Sprachnachrichten auf und diktiert Text.
+        NSCameraUsageDescription: Pling nimmt Fotos und Videos mit der Kamera auf und sendet sie in den gewählten Chat.
+        NSSpeechRecognitionUsageDescription: Pling wandelt gesprochene Sprache in Text um.
+        NSContactsUsageDescription: Pling liest nur den Kontakt, den du zum Senden auswählst, und schreibt nur einen empfangenen Kontakt ins Adressbuch, wenn du es antippst.
+        NSLocationWhenInUseUsageDescription: Pling ermittelt deinen Standort nur, solange du „Standort senden“ offen hast, und sendet ihn erst nach deinem Tipp auf Senden.
+        NSFaceIDUsageDescription: Pling schützt den Assistenten und seinen Verlauf mit Face ID.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.pling.source.ios
+        PRODUCT_MODULE_NAME: MessingNoiOS
+        PRODUCT_NAME: PlingPhone
+        TARGETED_DEVICE_FAMILY: "1"

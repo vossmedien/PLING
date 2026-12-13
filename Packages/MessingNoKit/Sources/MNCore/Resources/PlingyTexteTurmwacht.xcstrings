@@ -1,0 +1,310 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "plingy.modus.turmwacht": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TURMWACHT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TOWER WATCH"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.aufbau": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUFBAU %@ S · TÜRME %@/%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BUILD %@ S · TOWERS %@/%@"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.durch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DURCH: %@ · JE −⅓ LEBEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LEAKED: %@ · −⅓ LIFE EACH"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.fortschritt": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WELLE %@/%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WAVE %@/%@"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.koenig": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAUSCHKÖNIG DURCH: −1 LEBEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOISE KING GOT IN: −1 LIFE"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.los": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LOS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GO"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.platz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turmplatz %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tower spot %@"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.platz.frei": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "frei"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "free"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.postfach": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "POSTFACH"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INBOX"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.schwenk.jetzt": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PFAD GESCHWENKT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PATH SHIFTED"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.schwenk.naht": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PFAD SCHWENKT GLEICH"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PATH SHIFTS SOON"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.turm.funke": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FUNKE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPARK"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.turm.funke.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trifft einzeln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hits one"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.turm.netz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NETZ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NET"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.turm.netz.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bremst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slows"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.turm.welle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WELLE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WAVE"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.turm.welle.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trifft Gruppen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hits groups"
+          }
+        }
+      }
+    },
+    "plingy.turmwacht.welle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WELLE: %@ PIXEL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WAVE: %@ PIXELS"
+          }
+        }
+      }
+    },
+    "plingy.ziel.turmwacht": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ TÜRME · HALTE DIE WELLE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ TOWERS · HOLD THE WAVE"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

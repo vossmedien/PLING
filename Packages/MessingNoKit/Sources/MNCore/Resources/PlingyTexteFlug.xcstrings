@@ -1,0 +1,214 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "plingy.einblendung.knapp": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KNAPP"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIGHT"
+          }
+        }
+      }
+    },
+    "plingy.einblendung.rauschfalke": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAUSCHFALKE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOISE HAWK"
+          }
+        }
+      }
+    },
+    "plingy.einblendung.sicherung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SICHERUNG %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHECKPOINT %@"
+          }
+        }
+      }
+    },
+    "plingy.fortschritt.flug": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIGNAL %1$@ / %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIGNAL %1$@ / %2$@"
+          }
+        }
+      }
+    },
+    "plingy.fortschritt.flug.falke": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAUSCHFALKE %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOISE HAWK %@"
+          }
+        }
+      }
+    },
+    "plingy.gabe.doppelfunke": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doppelfunke"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double spark"
+          }
+        }
+      }
+    },
+    "plingy.gabe.funkenkette": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funkenkette"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spark chain"
+          }
+        }
+      }
+    },
+    "plingy.gabe.magnet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magnet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magnet"
+          }
+        }
+      }
+    },
+    "plingy.gabe.ruhepuls": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruhepuls"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm pulse"
+          }
+        }
+      }
+    },
+    "plingy.gabe.schildfunke": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schildfunke"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shield spark"
+          }
+        }
+      }
+    },
+    "plingy.gabe.sicherung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicherungspunkt %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checkpoint %@"
+          }
+        }
+      }
+    },
+    "plingy.modus.flug": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FLUG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FLIGHT"
+          }
+        }
+      }
+    },
+    "plingy.ziel.flug": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LÜCKEN, DANN DER RAUSCHFALKE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GAPS, THEN THE NOISE HAWK"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

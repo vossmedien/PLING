@@ -1,0 +1,1478 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "plingy.einblendung.stufe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STUFE %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LEVEL %@"
+          }
+        }
+      }
+    },
+    "plingy.modus.schwarm": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCHWARM"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SWARM"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.bonus.punkte": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+50 PUNKTE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+50 POINTS"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.bonus.splitter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+1 SPLITTER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+1 SHARD"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.bonus.wahl": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALLE GABEN VOLL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALL PERKS FULL"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.boss": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAUSCHSCHWARM"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOISE SWARM"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.boss.brutmutter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BRUTMUTTER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BROOD MOTHER"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.fund.bombe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BOMBE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BOMB"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.fund.erfahrung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ERFAHRUNG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EXPERIENCE"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.fund.heilung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HEILUNG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HEALING"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.fund.magnetkern": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MAGNETKERN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MAGNET CORE"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.fund.schild": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCHILD"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHIELD"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.fund.schub": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCHUB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SURGE"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.fund.truhe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRUHE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHEST"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.gegner.brocken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BROCKEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HULK"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.gegner.elite": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ELITE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ELITE"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.gegner.jaeger": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JÄGER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HUNTER"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.gegner.kriecher": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KRIECHER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CRAWLER"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.gegner.schirmer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCHIRMER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WARDEN"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.gegner.spalter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPALTER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPLITTER"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.gegner.sprengling": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPRENGLING"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BOMBLET"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.gegner.sprinter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPRINTER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPRINTER"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.gegner.spucker": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPUCKER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPITTER"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.gewonnen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCHWARM ÜBERSTANDEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SWARM SURVIVED"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.horde": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HORDE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HORDE"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.niveau": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STUFE %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LEVEL %@"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.buendel.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Schuss mehr im Fächer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One more shot in the fan."
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.buendel.kurz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BÜN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BUN"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.buendel.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BÜNDEL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BUNDLE"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.durchschlag.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kugeln treffen einen Gegner mehr."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shots hit one more enemy."
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.durchschlag.kurz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DUR"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRC"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.durchschlag.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DURCHSCHLAG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PUNCH-THROUGH"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.kettenblitz.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Treffer springt auf weitere Gegner."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hit jumps to more enemies."
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.kettenblitz.kurz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KBL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CBL"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.kettenblitz.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KETTENBLITZ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHAIN BOLT"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.magnet.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funde kommen von weiter her zu dir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pickups reach you from further away."
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.magnet.kurz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FLD"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PUL"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.magnet.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FELDZUG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FIELD PULL"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.orbit.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funken kreisen um dich und treffen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparks circle you and hit."
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.orbit.kurz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ORB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ORB"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.orbit.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ORBIT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ORBIT"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.panzer.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Leben mehr, gleich geheilt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One more life, healed right away."
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.panzer.kurz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PAN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PLT"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.panzer.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PANZERPLATTE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PLATING"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.reichweite.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Kugeln fliegen weiter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your shots reach further."
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.reichweite.kurz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WEI"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LNG"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.reichweite.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WEITSCHALL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LONG CALL"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.rueckstoss.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treffer schieben Gegner zurück."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hits push enemies back."
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.rueckstoss.kurz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RÜC"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KBK"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.rueckstoss.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RÜCKSTOSS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KNOCKBACK"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.schritt.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bewegst dich schneller."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You move faster."
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.schritt.kurz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FLI"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STP"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.schritt.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FLINKSCHRITT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QUICK STEP"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.splitterschuss.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besiegte Gegner werfen Splitter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defeated enemies throw splinters."
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.splitterschuss.kurz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPL"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.splitterschuss.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPLITTERSCHUSS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPLINTER SHOT"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.takt.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du schießt schneller."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You fire faster."
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.takt.kurz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TAK"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PAC"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.takt.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TAKTGEBER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PACER"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.wahl": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WÄHLE EINE GABE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHOOSE A GIFT"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.wagnis.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr Schaden, aber die Gegner werden schneller."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More damage, but the enemies get faster."
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.wagnis.kurz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WAG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GMB"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.wagnis.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WAGNIS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GAMBIT"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.wucht.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Treffer tut mehr weh."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each hit hurts more."
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.wucht.kurz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WU"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FRC"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.wucht.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WUCHT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FORCE"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.zweiteLuft.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach einem Treffer länger geschützt, dazu eine Stoßwelle."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longer protection after a hit, plus a shock wave."
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.zweiteLuft.kurz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZLU"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2ND"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.zweiteLuft.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZWEITE LUFT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SECOND WIND"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.phase2": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · PHASE 2"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · PHASE 2"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.verloren": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VERSCHLUNGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SWALLOWED"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.welle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WELLE %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WAVE %@"
+          }
+        }
+      }
+    },
+    "plingy.ziel.schwarm": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÜBERLEBE BIS ZUM BOSS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SURVIVE TO THE BOSS"
+          }
+        }
+      }
+    },
+    "plingy.ziel.schwarm.gaben": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÜBERLEBE BIS ZUM BOSS · %@ GABEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SURVIVE TO THE BOSS · %@ PERKS"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.ereignis.dunkel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DUNKEL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DARKNESS"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.ereignis.einkreisen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EINKREISEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ENCIRCLED"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.ereignis.splitter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPLITTER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPLINTER"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.ereignis.spurt": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPURT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPRINT"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.buendel.haken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−TAKT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−FIRE RATE"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.durchschlag.haken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−SCHUSSTEMPO"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−SHOT SPEED"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.kettenblitz.haken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−REICHWEITE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−RANGE"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.magnet.haken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+GEGNERTEMPO"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ENEMY SPEED"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.orbit.haken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−TEMPO"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−SPEED"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.panzer.haken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−TEMPO"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−SPEED"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.reichweite.haken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−TAKT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−FIRE RATE"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.rueckstoss.haken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−TAKT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−FIRE RATE"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.schritt.haken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−REICHWEITE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−RANGE"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.splitterschuss.haken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−SCHUSSTEMPO"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−SHOT SPEED"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.takt.haken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−REICHWEITE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−RANGE"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.wagnis.haken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+GEGNERTEMPO"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ENEMY SPEED"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.wucht.haken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−TAKT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−FIRE RATE"
+          }
+        }
+      }
+    },
+    "plingy.schwarm.perk.zweiteLuft.haken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−TEMPO"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−SPEED"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

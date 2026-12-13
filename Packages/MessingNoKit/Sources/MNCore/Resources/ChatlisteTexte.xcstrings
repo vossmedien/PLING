@@ -1,0 +1,70 @@
+{
+  "sourceLanguage" : "de",
+  "strings" : {
+    "chatliste.reaktion.direkt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hat mit %@ reagiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reacted with %@"
+          }
+        }
+      }
+    },
+    "chatliste.reaktion.du" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast mit %@ reagiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You reacted with %@"
+          }
+        }
+      }
+    },
+    "chatliste.reaktion.person" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ hat mit %2$@ reagiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ reacted with %2$@"
+          }
+        }
+      }
+    },
+    "chatliste.reaktion.zitat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: „%2$@“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: “%2$@”"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

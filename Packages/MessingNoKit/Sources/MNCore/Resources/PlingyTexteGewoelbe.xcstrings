@@ -1,0 +1,870 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "plingy.einblendung.raum": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAUM %1$@ / %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ROOM %1$@ / %2$@"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.boss": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DER SCHLUND"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "THE MAW"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.boss.hueter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DER HÜTER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "THE KEEPER"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.fund.staerkung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STÄRKUNG: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BOOST: %@"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.fund.waffe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WAFFE: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WEAPON: %@"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.gegner.beschwoerer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BESCHWÖRER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SUMMONER"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.gegner.huepfer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HÜPFER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HOPPER"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.gegner.krabbler": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KRABBLER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CRAWLER"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.gegner.minenleger": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MINENLEGER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MINELAYER"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.gegner.speier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPEIER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPITTER"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.gegner.teiler": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TEILER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DIVIDER"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.gegner.turm": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TURM"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TURRET"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.gegner.waechter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WÄCHTER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WARDEN"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.gewonnen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GEWÖLBE BEZWUNGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VAULT CLEARED"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.phase2": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · PHASE 2"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · PHASE 2"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.raum": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAUM %1$@ VON %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ROOM %1$@ OF %2$@"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.seite.nord": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NORD"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NORTH"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.seite.ost": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OST"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EAST"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.seite.sued": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SÜD"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SOUTH"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.seite.west": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WEST"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WEST"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.staerkung.leben": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LEBEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LIFE"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.staerkung.schaden": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCHADEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DAMAGE"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.staerkung.tempo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TEMPO"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPEED"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.tuer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TÜR OFFEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DOOR OPEN"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.verloren": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IM GEWÖLBE VERLOREN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LOST IN THE VAULT"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.bumerang.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trifft auf dem Hin- und dem Rückweg."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hits on the way out and back."
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.bumerang.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BUMERANG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BOOMERANG"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.durchschlag.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlägt durch mehrere Gegner."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuts through several foes."
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.durchschlag.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DURCHSCHLAG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PIERCER"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.stakkato.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnelle Einzelschüsse."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast single shots."
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.stakkato.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STAKKATO"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STACCATO"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.streuschuss.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drei Schüsse im Fächer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three shots in a fan."
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.streuschuss.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STREUSCHUSS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCATTER"
+          }
+        }
+      }
+    },
+    "plingy.modus.gewoelbe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GEWÖLBE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VAULT"
+          }
+        }
+      }
+    },
+    "plingy.ziel.gewoelbe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEN BOSS BESIEGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEFEAT THE BOSS"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.funkenbogen.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FUNKENBOGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ARC BOW"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.funkenbogen.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Schuss springt auf weitere Gegner."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shot jumps to further foes."
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.saegeblatt.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SÄGEBLATT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SAW BLADE"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.saegeblatt.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prallt von Wänden ab."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bounces off walls."
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.moerser.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MÖRSER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MORTAR"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.moerser.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wurf im Bogen mit Flächenschaden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lobbed shot with area damage."
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.zielsucher.name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIELSUCHER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SEEKER"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffe.zielsucher.beschreibung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langsames Geschoss, das nachlenkt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slow projectile that homes in."
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.staerkung.fernrohr": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FERNROHR"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPYGLASS"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.staerkung.taktgeber": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TAKTGEBER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TEMPO SETTER"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.staerkung.schild": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCHILD"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHIELD"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffenwahl": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WAFFE GEFUNDEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WEAPON FOUND"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffenwahl.nehmen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NEHMEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TAKE"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.waffenwahl.behalten": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BEHALTEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KEEP"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.raum.typ": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAUM %1$@ VON %2$@ · %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ROOM %1$@ OF %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.raumtyp.kampf": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KAMPF"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COMBAT"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.raumtyp.elite": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ELITE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ELITE"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.raumtyp.truhe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRUHE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHEST"
+          }
+        }
+      }
+    },
+    "plingy.gewoelbe.raumtyp.ruhe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RUHE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "REST"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
