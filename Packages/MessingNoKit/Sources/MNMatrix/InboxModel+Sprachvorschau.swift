@@ -68,7 +68,7 @@ extension InboxModel {
 
     /// The queue answers one exclusion read after another, for every voice chat in view and again on later refreshes.
     /// Each answer walked and compared the whole list on the main thread; on the start of build 1974 that was a steady
-
+    /// share of the busy main thread (issue #87). The answers of a short moment now reach the rows together. A changed
     /// switch (`sprachvorschauAusnahmeGeaendert`) still clears the lines at once.
     private func sprachvorschauBuendeln() {
         guard sprachvorschauAuftrag == nil else { return }

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "stand": "2026-11-03",
-  "lizenz": "MIT, eigene Zusammenstellung für Pling (siehe THIRD_PARTY.md)",
+  "lizenz": "MIT, eigene Zusammenstellung für Pling (siehe docs/WERBEBLOCKER.md)",
   "hosts": [
     "2mdn.net",
     "33across.com",

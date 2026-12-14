@@ -384,7 +384,7 @@ struct AssistantChatView: View {
                         .focused($focused)
                         .glitchEingabefeld(fokus: focused, text: text)
                         .writingToolsDisabled()
-                        .onSubmit { send() }
+                        .umbruchImNachrichtenfeld(beiReturnSenden: send)
                         .padding(.horizontal, 12).padding(.vertical, 10)
                         .background(GlitchForm(stufe: 6, ruhig: RuhigeDarstellung.shared.istAktiv).fill(Theme.bgElevated))
                         .overlay(GlitchForm(stufe: 6, ruhig: RuhigeDarstellung.shared.istAktiv).stroke(Theme.line))
@@ -419,7 +419,7 @@ struct AssistantChatView: View {
                         .background(GlitchForm(stufe: 6, ruhig: RuhigeDarstellung.shared.istAktiv).fill(Theme.cyan))
                 }
                 .buttonStyle(.plain)
-                .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || controller.running)
+                .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || controller.running || controller.transcribing)
                 .accessibilityLabel("Senden")
                 .accessibilityIdentifier("assistant.send")
             }
@@ -432,7 +432,7 @@ struct AssistantChatView: View {
 
     private func send() {
         let question = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !question.isEmpty else { return }
+        guard !controller.running, !controller.transcribing, !question.isEmpty else { return }
         text = ""
         Task { await controller.ask(question) }
     }
@@ -680,7 +680,7 @@ struct AssistantTypingDots: View {
 }
 
 private extension View {
-
+    /// Writing tools could use Private Cloud Compute or extensions (`docs/MCP-PLAN.md` §10.6).
     func writingToolsDisabled() -> some View {
         writingToolsBehavior(.disabled)
     }

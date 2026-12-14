@@ -1,7 +1,8 @@
 import Foundation
 import MNAccess
 
-/// Each app uses its own keychain namespace.
+/// N17: one Bedrock key for both devices. The store first tries the synchronizable iCloud Keychain item; when the
+/// entitlement or the access group is missing, it keeps the key on this device only and says so in the settings.
 /// The key is never written anywhere else, never logged and never part of an error text.
 public final class BedrockKeyStore: @unchecked Sendable {
     public enum Mode: String, Sendable {
@@ -10,7 +11,7 @@ public final class BedrockKeyStore: @unchecked Sendable {
 
         public var text: String {
             switch self {
-            case .iCloud: "iCloud-Schlüsselbund dieser App"
+            case .iCloud: "iCloud-Schlüsselbund, gilt auf beiden Geräten"
             case .deviceOnly: "nur auf diesem Gerät"
             }
         }
@@ -29,8 +30,9 @@ public final class BedrockKeyStore: @unchecked Sendable {
         self.currentMode = .iCloud
     }
 
-    /// This edition does not assume a shared keychain group.
-    public static func keychain(service: String = "org.example.pling.source.assistant",
+    /// The live store for an app. The shared access group must be in both entitlements; without it the write falls
+    /// back to the device item, so the user can still use the assistant on this device.
+    public static func keychain(service: String = "org.example.pling.assistant",
                                 accessGroup: String? = nil) -> BedrockKeyStore {
         BedrockKeyStore(synced: SchluesselSpeicher.synchronisierbarerGeheimerSpeicher(
                             service: service, accessGroup: accessGroup),

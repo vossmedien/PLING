@@ -5,7 +5,7 @@ import MatrixRustSDK
 /// so notes, links and files move between Mac and iPhone like any message. The room id lives in the account's data,
 /// so every device opens the same room and none creates a second one. Kept apart from `InboxModel.swift`.
 extension InboxModel {
-    static let notizenEventType = "org.example.pling.source.notizen"
+    static let notizenEventType = "de.vossmedien.pling.notizen"
 
     /// Opens the notes chat, creating it once per account. False when no room could be opened.
     @discardableResult

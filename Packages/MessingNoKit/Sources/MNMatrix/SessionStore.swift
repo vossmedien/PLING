@@ -65,7 +65,7 @@ public struct KeychainSessionStore: SessionStore {
     public let service: String
     public let account: String
 
-    public init(service: String = "org.example.pling.source.matrix", account: String = "session") {
+    public init(service: String = "org.example.pling.matrix", account: String = "session") {
         // A lab or test that asks for the real store gets a message, not the system keychain dialog.
         SchluesselSpeicher.verlangeSystemSchluesselbund("KeychainSessionStore")
         self.service = service
@@ -101,7 +101,7 @@ public struct KeychainSessionStore: SessionStore {
     #if DEBUG
     public static var debugFallbackURL: URL? {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
-            .appendingPathComponent("PlingSource", isDirectory: true)
+            .appendingPathComponent("MessingNo", isDirectory: true)
             .appendingPathComponent("session-debug.json")
     }
     #endif
@@ -166,6 +166,35 @@ public protocol ExtensionKeychain: Sendable {
     func delete(account: String)
 }
 
+public struct SystemExtensionKeychain: ExtensionKeychain {
+    public init() { SchluesselSpeicher.verlangeSystemSchluesselbund("SystemExtensionKeychain") }
+
+    private func query(_ account: String) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrAccount as String: account]
+    }
+
+    public func read(account: String) -> Data? {
+        var q = query(account)
+        q[kSecReturnData as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var item: CFTypeRef?
+        guard SecItemCopyMatching(q as CFDictionary, &item) == errSecSuccess else { return nil }
+        return item as? Data
+    }
+
+    public func write(_ data: Data, account: String) {
+        let update = [kSecValueData as String: data]
+        if SecItemUpdate(query(account) as CFDictionary, update as CFDictionary) == errSecItemNotFound {
+            var add = query(account)
+            add[kSecValueData as String] = data
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            SecItemAdd(add as CFDictionary, nil)
+        }
+    }
+
+    public func delete(account: String) { SecItemDelete(query(account) as CFDictionary) }
+}
+
 /// In-memory keychain for tests and previews.
 public final class MemoryExtensionKeychain: ExtensionKeychain, @unchecked Sendable {
     private let lock = NSLock()
@@ -193,8 +222,8 @@ public struct SharedExtensionSession: Sendable {
 
     public init(keychain: any ExtensionKeychain = SchluesselSpeicher.erweiterung()) { self.keychain = keychain }
 
-    /// This build has no notification extension or shared keychain.
-    public var istSystemSchluesselbund: Bool { false }
+    /// True when backed by the real system keychain (as opposed to `MemoryExtensionKeychain` in tests and labs).
+    public var istSystemSchluesselbund: Bool { keychain is SystemExtensionKeychain }
 
     /// Last known message per room, so the extension can render encrypted pushes without decrypting. The event id
     /// travels along: the extension shows this text only for a push of exactly this event.
@@ -393,6 +422,6 @@ extension SchluesselSpeicher {
 
     /// The same choice for the token and notification cache shared with the extension.
     public static func erweiterung() -> any ExtensionKeychain {
-        MemoryExtensionKeychain()
+        auswahl == .system ? SystemExtensionKeychain() : MemoryExtensionKeychain()
     }
 }

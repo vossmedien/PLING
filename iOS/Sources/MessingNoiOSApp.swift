@@ -13,13 +13,13 @@ import UserNotifications
 /// iOS companion: the same native inbox as on the Mac (bridged chats via the MessingNo homeserver).
 @main
 struct MessingNoiOSApp: App {
-    private let homeserver = ""
+    private let homeserver = "https://messingno.46.225.219.193.sslip.io"
     @UIApplicationDelegateAdaptor(PushDelegate.self) private var push
-
+    // The shared container, so the notification extension can decrypt a push (docs/MITTEILUNGEN.md, „Text in Mitteilungen“).
     @State private var inbox: InboxModel
     @State private var cockpit = CockpitModel(
         store: CockpitStore(paths: .standard,
-                            secrets: SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.source.cockpit")),
+                            secrets: SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.cockpit")),
         mirror: nil, sender: nil)
     @State private var restoreFertig = false
     @State private var vordergrundAufraeumen: Task<Void, Never>?
@@ -44,7 +44,7 @@ struct MessingNoiOSApp: App {
             oeffnen: { roomID in inbox.open(NotificationOpening(roomID: roomID, eventID: nil)) })
         kurzbefehle.nachDemSenden = { SiriSpende.ausgehend($0) }
         KurzbefehlZentrale.registriere(kurzbefehle)
-
+        // #80: a message push may launch the app in the background without a scene; it starts the session the same way.
         PushDelegate.ohneSzene = {
             Task { @MainActor in
                 if UIApplication.shared.applicationState != .active { await inbox.appImHintergrund() }
@@ -119,6 +119,10 @@ struct MessingNoiOSApp: App {
             }
             .environment(inbox)
             .environment(cockpit)
+            .modifier(CockpitWechsel(candidate: inbox.cockpitProblem == CockpitTransportCheck.changed
+                                     ? inbox.cockpitRegistration : nil) { registration in
+                await inbox.confirmCockpitChange(registration)
+            })
             .environment(\.openURL, OpenURLAction { url in UIApplication.shared.open(url); return .handled })
             .glitchWurzel()
             .themeWurzel()
@@ -180,6 +184,12 @@ struct MessingNoiOSApp: App {
                 if ProcessInfo.processInfo.environment["MN_DEBUG_SHARE_SESSION"] == "1" {
                     inbox.labCopySessionForExtension()
                 }
+                #if PUSH_PROBE
+                // The choice it reads is the one an earlier run mirrored for the extension.
+                if ProcessInfo.processInfo.environment["MN_DEBUG_PUSH_PROBE"] == "1" {
+                    await LaborPushProbe.zustellen()
+                }
+                #endif
                 if ProcessInfo.processInfo.environment["MN_DEBUG_NOTIFICATIONS"] == "1" {
                     let delivered = await UNUserNotificationCenter.current().deliveredNotifications()
                     let lines = delivered.map { notification in
@@ -198,17 +208,17 @@ struct MessingNoiOSApp: App {
                 #if DEBUG
                 // Lab only: an invented account, never replacing the real session (see LaborAnmeldung).
                 await LaborAnmeldung.anmelden(wennNoetig: inbox, standardServer: homeserver)
-
+                // Lab only: the read path removes this chat's delivered notifications (Scripts/mitteilung-gelesen-lab.sh).
                 // Own task: the start animation opens and the chat must become visible before it is read.
                 if let labor = ProcessInfo.processInfo.environment["MN_DEBUG_MITTEILUNG_GELESEN"], !labor.isEmpty {
                     Task { _ = await LaborMitteilungGelesen.laufen(inbox: inbox) }
                 }
-
+                // Lab only: an open, visible chat is read at once (Scripts/offen-gelesen-lab.sh ios, issue #26).
                 if ProcessInfo.processInfo.environment["MN_DEBUG_OFFEN_GELESEN"] == "1",
                    let server = ProcessInfo.processInfo.environment["MN_DEBUG_SERVER"] {
                     Task { await LaborOffenGelesen.laufen(inbox: inbox, server: server) }
                 }
-
+                // Lab only: an invented tone leaves through `sendVoice` (handoffs/2026-11-12-sprachnachricht-format, #64).
                 if LaborSprachnachricht.aktiv { Task { await LaborSprachnachricht.laufen(inbox: inbox) } }
                 // Lab only: open one invented chat for the visual check, also on a launch that restored its session.
                 if let name = ProcessInfo.processInfo.environment["MN_DEBUG_ROOM"] {
@@ -357,7 +367,7 @@ struct MessingNoiOSApp: App {
     /// The phone keeps its signed room document in the same place as the Mac; MCP itself does not run here.
     private static var grantDirectory: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("PlingSource/mcp", isDirectory: true)
+            .appendingPathComponent("MessingNo/mcp", isDirectory: true)
     }
 }
 
@@ -421,7 +431,7 @@ struct PhoneRecoveryGateView: View {
 
 struct PhoneLoginView: View {
     @Environment(InboxModel.self) private var inbox
-    @State private var homeserver = ""
+    @State private var homeserver = "https://messingno.46.225.219.193.sslip.io"
     @State private var username = ""
     @State private var password = ""
     @State private var busy = false
@@ -429,7 +439,7 @@ struct PhoneLoginView: View {
 
     private enum LoginField { case server, user, password }
 
-    private var blocked: Bool { busy || homeserver.isEmpty || username.isEmpty || password.isEmpty }
+    private var blocked: Bool { busy || username.isEmpty || password.isEmpty }
     private var form: GlitchForm { GlitchForm(stufe: 6, ruhig: RuhigeDarstellung.shared.istAktiv, rundung: 12) }
 
     var body: some View {

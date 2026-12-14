@@ -204,7 +204,7 @@ struct ListenBeobachter: UIViewRepresentable {
         /// The list this view lies behind: the tall vertical scroll view nearest to it. The search widens from this
         /// view's container outwards, stops at its own page and passes over every other page: a chat that is just
         /// being left has a scroll view in the same window, and bound to that one the list counted as scrolled for
-
+        /// good (issue #63). The service and filter rows scroll sideways and are low; both rule them out.
         private func eigeneListe() -> UIScrollView? {
             guard bounds.height > 0 else { return nil }
             var huelle = superview
@@ -411,7 +411,7 @@ struct DienstLeiste: View {
         return Button {
             layout.toggleCollapsed(folder.id)
             // Opening puts the chip at the leading edge, so the group grows into the visible row. Collapsing never jumps.
-
+            // A folder of one service also shows that service, as in the rail (#72).
             if zu {
                 inbox.oeffneOrdner(folder.slotIDs)
                 scrolleZuOrdner(folder.id, proxy: proxy)
@@ -767,7 +767,7 @@ struct FilterChipLeiste: View {
                             .filterChipZug(filter, in: sichtbar, inbox: inbox, zug: zug)
                             .id(filter.rawValue)
                     }
-
+                    // The kinds "Direkt" and "Gruppen" do not cover, in the same row: Slack's "Kanäle" (#72).
                     if let dienst = inbox.kindSwitchEntry?.network ?? inbox.networkFilter.first {
                         ForEach(inbox.zusatzRaumarten, id: \.self) { kind in
                             let an = inbox.kindFilter.contains(kind)

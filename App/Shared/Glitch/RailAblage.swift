@@ -57,6 +57,7 @@ enum RailAblage {
         return y < 0 || y >= ende
     }
 
+    // MARK: - Drop target over the whole pitch (#43)
 
     /// The part of one row's pitch the pointer is in. The caption and the gap below a tile belong to that row, so
     /// no strip between two tiles is without a target: the line the user sees is the place the drop takes.

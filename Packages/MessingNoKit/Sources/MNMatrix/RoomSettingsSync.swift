@@ -66,12 +66,12 @@ public enum RoomSettingsMerge {
 }
 
 public actor RoomSettingsSync {
-    public static let eventType = "org.example.pling.source.roomsettings"
+    public static let eventType = "org.example.pling.roomsettings"
     public static let keyAccount = "roomsettings.key"
 
     private let secrets: any SecretStorage
 
-    public init(secrets: any SecretStorage = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.source.assistant")) {
+    public init(secrets: any SecretStorage = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.assistant")) {
         self.secrets = secrets
     }
 

@@ -95,7 +95,7 @@ public final class SettingsSync {
     public static let railOrderKey = "messingno.railOrder"
     public static let railFoldersKey = "messingno.railFolders"
     /// The chosen look (`ThemeStand.themeSchluessel` in the app). Only the id travels; glass, calm mode and glitch
-
+    /// strength stay per device, because they depend on the screen and the hardware (docs/GERAETESYNC.md).
     public static let themeKey = "messingno.theme"
 
     public init(host: Host, load: @escaping () async -> String?, save: @escaping (String) async -> Bool,
@@ -310,7 +310,7 @@ public final class SettingsSync {
 
     /// The document as it goes to the server, pruned and within the account-data budget. Keys the pruning dropped
     /// stop being awaited, or the writer would retry them forever. Pruning, trimming and encoding run off the main
-
+    /// thread: trimming re-encodes the whole document per dropped entry and held the start check under load (#68).
     /// A change stamped while they ran stays in the document and pending; only an entry they dropped unchanged goes.
     private func encodedForSave() async -> String? {
         let vorher = document
@@ -363,7 +363,7 @@ public final class SettingsSync {
 
     private func readState() async -> RemoteState {
         guard let text = await load() else { return .none }
-
+        // Off the main thread: the document is up to 48 KB of JSON (#68).
         return await Task.detached(priority: .utility) { Self.decodeState(text) }.value
     }
 

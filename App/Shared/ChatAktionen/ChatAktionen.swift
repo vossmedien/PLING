@@ -2,7 +2,7 @@ import MNMatrix
 import SwiftUI
 
 /// The chat actions of one room as menu entries. Only actions the service or the app really performs are shown, and a
-
+/// change that stays in MessingNo says so in its own line (docs/CHAT-AKTIONEN.md).
 struct ChatAktionMenu: View {
     let inbox: InboxModel
     let room: RoomSummary

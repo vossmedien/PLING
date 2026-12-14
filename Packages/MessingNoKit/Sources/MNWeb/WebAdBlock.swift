@@ -3,7 +3,7 @@ import Observation
 import WebKit
 
 /// The bundled filter list. Its origin, licence, version and checksum are documented in
-
+/// `docs/WERBEBLOCKER.md`; the file is the single source for both apps.
 public struct WebAdBlockSource: Codable, Equatable, Sendable {
     public let version: Int
     public let stand: String

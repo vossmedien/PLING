@@ -8,7 +8,7 @@ public protocol CockpitTransport: Sendable {
     func publish(_ outbound: CockpitOutbound) async throws -> String?
     func events() -> AsyncStream<CockpitEventFacts>
     func roomFacts() async -> CockpitRoomFacts?
-
+    /// The service was coupled and no longer holds its owner's identity as verified (§1.3 Nr. 3, #39). While this
     /// is true the tick starts nothing: no call to the Cockpit and no new event besides the status.
     func identityChanged() async -> Bool
     func stop() async
@@ -19,6 +19,7 @@ public extension CockpitTransport {
     func identityChanged() async -> Bool { false }
 }
 
+/// When the service announces its whole conversation list (#59 Punkt 5). A device added later cannot decrypt the
 /// room's older events and learns the list only from a new announcement, one event per known conversation. Every
 /// start announced it (0f36158c): about 110 events at once on 11.11.2026, and every delivery of the app restarts
 /// the service. So the list goes out after a new coupling, after the setup sent its pins, and otherwise at a start
@@ -148,9 +149,10 @@ public actor CockpitService {
         }
     }
 
+    /// One line per event written into the room, type and state names only (#59 Punkt 5): the room's events are
     /// all `m.room.encrypted` at the server, so the service's own log is the only place that tells them apart.
-    /// `log show --predicate 'subsystem == "org.example.pling.source" AND category == "cockpit"'` counts them.
-    private static let log = Logger(subsystem: "org.example.pling.source", category: "cockpit")
+    /// `log show --predicate 'subsystem == "org.example.pling" AND category == "cockpit"'` counts them.
+    private static let log = Logger(subsystem: "org.example.pling", category: "cockpit")
 
     static func kind(_ outbound: CockpitOutbound) -> String {
         switch outbound {

@@ -5,9 +5,9 @@ import MNAccess
 import MNCockpit
 
 /// The keychain accounts of the service (ARCHITEKTUR §1.2 "Zugangsdaten"). All of them live under one keychain
-/// service, `org.example.pling.source.cockpit`; none is ever written to a file, an argument, a log or the room.
+/// service, `de.vossmedien.pling.cockpit`; none is ever written to a file, an argument, a log or the room.
 public enum CockpitServiceSecret {
-    public static let keychainService = "org.example.pling.source.cockpit"
+    public static let keychainService = "de.vossmedien.pling.cockpit"
     public static let session = "dienst.sitzung"
     public static let storePassphrase = "dienst.speicher"
     public static let recoveryKey = "dienst.wiederherstellung"

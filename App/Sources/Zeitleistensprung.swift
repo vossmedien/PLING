@@ -15,7 +15,7 @@ struct SprungAnsEnde: View {
 }
 
 /// A warm chat that comes forward with nothing unread stands at its end again (`ConversationModel.endeSprung`,
-
+/// issue #79): its hidden view kept the place the reader had scrolled to, also far above at old messages. Its own
 /// view: a switch to a warm chat builds nothing, and reading the counter in the timeline would run its whole body.
 struct RueckkehrAnsEnde: View {
     let conversation: ConversationModel

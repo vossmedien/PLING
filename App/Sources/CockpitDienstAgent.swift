@@ -7,7 +7,7 @@ import ServiceManagement
 /// by launchd while Pling is closed. The setup registers it before the first `anmelden` over the socket and removes
 /// it after `abmelden` (Paket 2c); a fresh install leaves it off, so nothing runs before the user sets it up.
 enum CockpitDienstAgent {
-    static let plistName = "org.example.pling.source.cockpit.plist"
+    static let plistName = "de.vossmedien.pling.cockpit.plist"
 
     static var service: SMAppService { .agent(plistName: plistName) }
 
@@ -38,7 +38,7 @@ extension CockpitEinrichtung {
     /// `ablage` is the chat's own store (one writer); it keeps the confirmed coupling across restarts (C2).
     static func produkt(konto: any CockpitEinrichtungsKonto, ablage: CockpitStore) -> CockpitEinrichtung {
         let socket = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("PlingSource/cockpit/dienst.sock")
+            .appendingPathComponent("Pling/cockpit/dienst.sock")
         let client = CockpitSocketClient(socketURL: socket)
         return CockpitEinrichtung(kanal: { request in try await Task.detached { try client.send(request) }.value },
                                   konto: konto, schalter: CockpitDienstAgentSchalter(), ablage: ablage)

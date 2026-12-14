@@ -29,22 +29,22 @@ public enum PushRuleState: Equatable, Sendable {
 
 /// The app's own push rules on the homeserver. The iPhone only hears what the server pushes, and the extension may
 /// not drop a push, so a quiet room needs a rule. One rule per room with an id of its own: a mistake reaches one room,
-
+/// and a reset can never touch anything else. docs/MITTEILUNGEN.md has the reasons.
 enum PushRuleSync {
     typealias Transport = @Sendable (URLRequest) async throws -> (Data, URLResponse)
 
-    static let prefix = "org.example.pling.source.quiet."
+    static let prefix = "org.example.pling.quiet."
     /// A build without the finer choices removes every rule under `prefix` it does not ask for. A rule only the finer
     /// choices ask for stands here, out of its sight, see `Family`.
-    static let finePrefix = "org.example.pling.source.fine."
+    static let finePrefix = "org.example.pling.fine."
     /// A silence stands in its own family: it is the one rule this build lifts even for a room it has not judged yet,
     /// so a finer choice must never share its prefix.
-    static let silencePrefix = "org.example.pling.source.silence."
+    static let silencePrefix = "org.example.pling.silence."
     /// Status and broadcast feeds never count as unread. Their rule stands apart from the notification setting:
     /// it is written for every detected feed, without a user decision.
-    static let statusPrefix = "org.example.pling.source.status."
+    static let statusPrefix = "org.example.pling.status."
     /// The one global rule for reaction hints on the phone. Not a room rule: it names no chat.
-    static let reactionsRuleID = "org.example.pling.source.reactions"
+    static let reactionsRuleID = "org.example.pling.reactions"
     /// The run stops here: a server that refuses three times in a row will not take the remaining hundreds.
     static let failuresInARow = 3
     private static let longestWait = Duration.seconds(30)
@@ -365,7 +365,7 @@ enum PushRuleSync {
     }
 
     /// The rooms the user muted by hand. They live as override rules whose id is the room id — not as one of the app's
-    /// own `org.example.pling.source.quiet.` rules, which only carry the notification setting. The SDK's stored room
+    /// own `org.example.pling.quiet.` rules, which only carry the notification setting. The SDK's stored room
     /// info does not follow a rule written by another device, so the list has to be read here.
     static func readRoomMutes(homeserver: String, accessToken: String, with transport: Transport) async throws -> Set<String> {
         guard let url = URL(string: base(homeserver) + "/") else { throw Failure.badHomeserver }

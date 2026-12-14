@@ -3,6 +3,10 @@ import MNCore
 import MNMatrix
 import SwiftUI
 
+/// Read-only view of Apple's Messages (iMessage/SMS) in the same layout as the other services:
+/// chat list on the left, conversation on the right, no composer.
+///
+/// The database is only read locally; nothing is sent and no message is marked as read.
 struct NativeMessagesView: View {
     @Environment(AppModel.self) private var app
     @State private var query = ""
@@ -29,6 +33,7 @@ struct NativeMessagesView: View {
             detail
         }
         .background(Theme.bgBase)
+        .task { if store.chats.isEmpty { await store.loadChats() } }
         .onChange(of: store.selected) { _, id in
             if id != nil { GlitchSystem.shared.chatGewechselt(fensterLebendig: fensterAktiv) }
         }
@@ -40,6 +45,10 @@ struct NativeMessagesView: View {
                 Image(systemName: "message.fill").font(.system(size: 15)).foregroundStyle(Theme.lime)
                 GlitchTitel("Nachrichten").font(.system(size: 24, weight: .bold, design: .monospaced))
                 Spacer()
+                Button { Task { await store.loadChats() } } label: { Image(systemName: "arrow.clockwise").font(.system(size: 13)) }
+                    .buttonStyle(.plain).foregroundStyle(Theme.textSecondary)
+                    .help("Neu laden")
+                    .accessibilityIdentifier("messages.reload")
             }
             .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 10)
 
@@ -76,9 +85,16 @@ struct NativeMessagesView: View {
                 VStack(spacing: 10) {
                     Image(systemName: "lock.shield").font(.title2).foregroundStyle(Theme.textSecondary)
                     Text(error).font(.system(size: 12)).foregroundStyle(Theme.textSecondary).multilineTextAlignment(.center)
+                    Button("Datenschutz-Einstellungen öffnen") {
+                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
                     Button("Nachrichten öffnen") { NativeMessagesModel.openMessagesApp() }
                 }
                 .padding(16).frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if store.loading {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
                     LazyVStack(spacing: 2) {
@@ -102,7 +118,7 @@ struct NativeMessagesView: View {
             NativeConversationDetail(chatID: selected).id("im-\(selected)")
         } else {
             ContentUnavailableView("Unterhaltung wählen", systemImage: "message",
-                                   description: Text("Öffne Apple-Nachrichten in der Nachrichten-App."))
+                                   description: Text("Nachrichten werden nur gelesen, nie verändert."))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -301,6 +317,7 @@ struct NativeConversationDetail: View {
             footer
         }
         .background(Theme.bgBase)
+        .task { await store.loadMessages(for: chatID) }
     }
 
     private func dayLabel(_ label: String) -> some View {
@@ -373,3 +390,4 @@ nonisolated struct IMTimelineRow: Identifiable, Sendable {
         return result
     }
 }
+

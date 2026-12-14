@@ -3,7 +3,7 @@ import Foundation
 /// The way into an invited room.
 ///
 /// A plain join is a membership event, and while a login lives a bridge reports everything up to it as read to the
-
+/// contact (docs/BRIDGE-WEG.md, finding E). A join that carries the bridge's own name as marker is dropped by the
 /// bridge before that happens. An unknown or wrong name does not protect, so a bridge without a verified name gets
 /// no join at all, and a failed marker join never falls back to the plain one.
 enum BridgeJoin {
@@ -29,7 +29,7 @@ enum BridgeJoin {
     static func route(network: Network, inviter: String?, homeserver: String) -> Route {
         guard let inviter, !homeserver.isEmpty else { return .refused }
         if network == .matrix { return looksBridged(inviter, on: homeserver) ? .refused : .matrix }
-        // The members come from the invite, which any server can fill, so this client always requires manual acceptance.
+        // The members come from the invite, which any server can fill, and a marker route joins without being asked.
         // The inviter is the one part a foreign server cannot make up.
         guard inviter.hasSuffix(":" + homeserver) else { return .refused }
         return network.bridgeName.map(Route.marker) ?? .refused

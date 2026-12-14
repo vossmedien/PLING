@@ -77,6 +77,7 @@ enum Hintergrundpause {
         return ergebnis
     }
 
+    /// One `Client.pause()` or `resume()` in the client's line (#81). The SDK keeps no count and does not order the two:
     /// a pause still on its way when a resume runs closes the stores again after it, and in front every timeline then
     /// fails with "The store is closed" until the next background (lab `OeffnenAusPushTests`, 20.11.2026). So each step
     /// waits for the one before, and `nurWenn` is asked when its turn comes: a pause the front overtook is dropped.
@@ -100,7 +101,7 @@ enum Hintergrundpause {
 }
 
 /// The borrows of one paused client (Review N3). A borrow that starts while the last one's `pause()` is still running
-
+/// resumes right behind it; the client's line (`nacheinander`, #81) puts that resume after the pause.
 @MainActor
 final class Leihzaehler {
     var offen = 0

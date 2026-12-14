@@ -1,9 +1,9 @@
 import Foundation
 
 /// The action buttons a bot attached to a message, as the bridges put them into the event
-
+/// (`fi.mau.telegram.bot_buttons`, `fi.mau.whatsapp.bot_buttons`; docs/bot-buttons-20261119/).
 ///
-
+/// Telegram presses a callback by a reply that holds only the button number (mautrix/telegram#1116); a reply
 /// keyboard button and a WhatsApp quick reply send their own text. Links and copy buttons stay on the device.
 public struct BotTastatur: Hashable, Sendable {
     public enum Netz: String, Sendable { case telegram, whatsapp }
@@ -215,7 +215,7 @@ public enum BotKnoepfe {
 
 /// The marker on an own button press, so the chat shows the button's label instead of the bare number.
 public enum BotKnopfDruck {
-    public static let schluessel = "org.example.pling.source.bot_button"
+    public static let schluessel = "org.example.pling.bot_button"
 
     /// The `m.room.message` content of a press: the number as body (what the bridge reads), the label for Pling.
     public static func inhalt(nummer: Int, text: String, aufEvent: String) -> [String: Any] {

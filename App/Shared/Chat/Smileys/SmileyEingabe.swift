@@ -31,8 +31,8 @@ final class SmileyFeld {
     #if os(macOS)
     /// Marked text that belongs to an input method (Japanese, Chinese, …): Return commits it and must not send.
     /// Under a plain keyboard layout marked text is a pending dead key (`´`) or an inline prediction; no input method
-
-    var imeKomposition: Bool {
+    /// would take Return then, and the field would end editing with the whole line selected instead (#28).
+    static func imeKomposition(_ imMarkiertenText: Bool) -> Bool {
         guard imMarkiertenText,
               let quelle = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
               let zeiger = TISGetInputSourceProperty(quelle, kTISPropertyInputSourceType) else { return imMarkiertenText }
@@ -40,17 +40,26 @@ final class SmileyFeld {
         return !CFEqual(art, kTISTypeKeyboardLayout)
     }
 
-    /// Ends a marking that no input method takes, the way Return does in any Mac text field: a pending dead key
-    /// (`^`, `´`, `˜`, …) becomes its character, so `^^` and `hallo ^` go out as shown (it used to be dropped);
-    /// any other marked text stays in the field as typed.
-    /// Writes the binding into the field editor and lets the field measure itself again: a direct `string` write
-    /// sends no change, so after a long message the vertical field kept its many-line height.
-    static func zeige(_ text: String, in editor: NSTextView) {
-        editor.string = text
+    /// Marked letters are visible before SwiftUI updates the binding. Commit only
+    /// the editor of the target room before reading the text for the send button.
+    static func sendetext(_ text: String, aktiv: Bool, editor: NSTextView?) -> String {
+        var entwurf = text
+        if let editor, editor.hasMarkedText() {
+            beendeMarkierung(in: editor)
+            entwurf = editor.string
+        }
+        return aktiv ? SmileyWandler.umwandeln(entwurf, ende: true).text : entwurf
+    }
+
+    /// SwiftUI can coalesce a marking commit and the draft reset in the same event.
+    /// Keep the native field in sync before the next character is typed.
+    static func zeigeLeerenEntwurf(in editor: NSTextView) {
+        editor.string = ""
         editor.didChangeText()
         (editor.delegate as? NSTextField)?.invalidateIntrinsicContentSize()
     }
 
+    /// Commit pending dead keys without replacing the typed character with the newline.
     static func beendeMarkierung(in editor: NSTextView) {
         let bereich = editor.markedRange()
         let markiert = (editor.string as NSString).substring(with: bereich)
@@ -103,11 +112,7 @@ final class SmileyFeld {
         auswahl = 0
     }
 
-    /// Brings the list in line with the text as it stands now, before a key decides on it. The list is refreshed by
-    /// the view's change handler, and keys can arrive faster than the view updates (a busy main thread queues the
-    /// keyboard): Return then met the list of text that had moved on and was swallowed without sending (13.11.2026).
-    /// An unchanged token keeps the list and the reader's selection in it. A list the reader closed with Escape
-    /// stays closed, although its token still stands: Return then sends the typed text.
+    /// A busy window may still show suggestions for the previous token.
     func abgleichen(mit text: String) {
         guard zeigtVorschlaege, SmileyWandler.offenesKuerzel(in: text) != offenesKuerzel else { return }
         aktualisiereVorschlaege(fuer: text)
@@ -145,19 +150,11 @@ struct SmileysUmwandlung: ViewModifier {
     var aktiv: Bool
     /// Whether the composer field owns the keyboard focus. Only then does the Mac monitor take Return and Tab.
     var feldFokussiert: Bool = true
-    /// Sending the message. Return selects a suggestion first; without one it calls this (Mac) or is ignored (iPhone).
-    var beimSenden: (() -> Void)?
+    /// The normal macOS chat opts into Return-to-send. Other fields, including iPhone, keep line breaks.
+    var beiReturnSenden: (() -> Void)?
 
     @State private var feld = SmileyFeld()
-    #if os(iOS)
-    /// A text change this modifier made itself (the break of Shift+Return, or removing a Return before sending).
-    /// The change handler must not read that one as a freshly typed Return.
-    @State private var eigenerWechsel = false
-    #endif
     #if os(macOS)
-    /// The Return decision reads this holder at the key press. A copy of `feldFokussiert` and `beimSenden` from the
-    /// body in which the window monitor was installed would freeze the state before the field took focus (build 813).
-    /// Refreshed outside `body` via `FensterMelder.updateNSView` and `onChange(of: feldFokussiert)`.
     @State private var tasten = ComposerTasten(feldFokussiert: false)
     @State private var fenster: NSWindow?
     /// The background view behind the composer field, so the monitor can tell the composer's field editor apart from
@@ -170,20 +167,18 @@ struct SmileysUmwandlung: ViewModifier {
         content
             .onChange(of: text) { alt, neu in
                 #if os(iOS)
-                if eigenerWechsel {
-                    eigenerWechsel = false
-                    if ComposerReturn.eingefuegterUmbruch(alt: alt, neu: neu) {
-                        // The break is the requested line break, but it still changes which `:name` token is open.
-                        // The Mac runs the same change through the bookkeeping below; skipping it here left a stale
-                        // suggestion list that swallowed the next Return without sending (review round 7).
-                        feld.aktualisiereVorschlaege(fuer: text)
-                        return
+                // A vertical TextField has already inserted the software keyboard's newline.
+                // Keep it in place, including the native selection and undo state.
+                if feld.zeigtVorschlaege, !UIResponder.eingabeMarkiert(),
+                   ComposerReturn.eingefuegterUmbruch(alt: alt, neu: neu) {
+                    feld.abgleichen(mit: alt)
+                    if feld.zeigtVorschlaege {
+                        var entwurf = alt
+                        if feld.uebernehme(feld.vorschlaege[feld.auswahl], in: &entwurf) {
+                            text = entwurf
+                            return
+                        }
                     }
-                }
-                // The vertical field turns the software keyboard's Return into a newline; the same rule decides.
-                if ComposerReturn.eingefuegterUmbruch(alt: alt, neu: neu), returnAlsText(alt: alt) {
-                    feld.aktualisiereVorschlaege(fuer: text)
-                    return
                 }
                 #endif
                 feld.aendern(alt: alt, neu: neu, text: &text, aktiv: aktiv,
@@ -195,27 +190,20 @@ struct SmileysUmwandlung: ViewModifier {
                 feld.schliesseVorschlaege()
             }
             .overlay(alignment: .topLeading) { vorschlagsLeiste.zIndex(50) }
-            #if os(iOS)
-            // The iPhone's text field consumes Return for its newline before `onKeyPress` sees it; `onSubmit` is
-            // the path that really fires there. Both paths ask the same rule and the same live field state, so a
-            // running input-method composition keeps its key on either one.
-            .onSubmit { _ = returnGedrueckt(shift: false, eingabe: true) }
-            #endif
             #if os(macOS)
             .background(FensterMelder(melden: { ansicht in
                 fenster = ansicht.window
-                // Held only while attached: a detached background view must not keep the send action alive.
                 melder = ansicht.window == nil ? nil : ansicht
             }, aktualisiere: {
                 tasten.feldFokussiert = feldFokussiert
-                tasten.beimSenden = beimSenden
+                tasten.beiReturnSenden = beiReturnSenden
             }))
             .onChange(of: feldFokussiert, initial: true) { _, neu in
                 tasten.feldFokussiert = neu
             }
             .onAppear {
                 tasten.feldFokussiert = feldFokussiert
-                tasten.beimSenden = beimSenden
+                tasten.beiReturnSenden = beiReturnSenden
                 installiereMonitor()
                 // The Mac composer's field appears with its chat's draft already in it (13.11.2026: the draft used
                 // to arrive one step later, as a change). A draft that ends in an open `:name` shows its list.
@@ -259,15 +247,10 @@ struct SmileysUmwandlung: ViewModifier {
     }
 
     #if os(macOS)
-    /// The text field consumes arrows and Return itself, so the Mac reads those keys at the window. Only keys that
-    /// belong to the suggestions (or ⌘Z after a conversion) are taken; everything else passes through untouched.
-    /// The closure reads `tasten` and `feld` live: `body` refreshes the holder, so a monitor installed before the
-    /// field had focus still sends later, and it sends into the chat this view shows now.
+    /// Keep focus live while the same window switches between chats and search fields.
     private func installiereMonitor() {
         guard monitor == nil else { return }
         let tasten = self.tasten
-        // A send that waits for the binding after a dropped marking; a second Return meanwhile must not send twice.
-        var ausstehend = false
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             guard event.window === fenster else { return event }
             switch event.keyCode {
@@ -276,10 +259,6 @@ struct SmileysUmwandlung: ViewModifier {
                 _ = uebernehme()
                 return nil
             case 36, 76: // Return
-                // Every Return this monitor lets through reaches the field, which ends editing and selects the
-
-                // SwiftUI flag can lag), and only an input method's composition keeps the key.
-                if ausstehend { return nil }
                 let editor = event.window?.firstResponder as? NSTextView
                 // Another text field in the window (search, …) keeps its own Return even while the flag lags.
                 let composer = istComposerEditor(editor)
@@ -287,47 +266,22 @@ struct SmileysUmwandlung: ViewModifier {
                 let imFeld = !fremdesFeld && (tasten.feldFokussiert || composer)
                 // The suggestion list may still belong to text typed before the last view update.
                 if imFeld { feld.abgleichen(mit: text) }
+                let kombi = event.modifierFlags.intersection([.command, .option, .control, .shift])
+                if !kombi.isEmpty && kombi != [.shift] { return event }
                 switch ComposerReturn.entscheide(shift: event.modifierFlags.contains(.shift), feldFokussiert: imFeld,
                                                  vorschlaegeOffen: feld.zeigtVorschlaege,
-                                                 kannSenden: tasten.beimSenden != nil,
-                                                 imMarkiertenText: feld.imeKomposition) {
-                case .senden:
-                    if let editor, editor.hasMarkedText() {
-                        // A pending dead key (`´`) is no character yet and is dropped; other marked letters (the
-                        // base letter of press-and-hold, an inline prediction) are committed into the message. Then
-                        // send what the field really holds once the binding has the change.
-                        SmileyFeld.beendeMarkierung(in: editor)
-                        ausstehend = true
-                        DispatchQueue.main.async {
-                            ausstehend = false
-                            tasten.beimSenden?()
-                            // After the ended marking SwiftUI no longer writes the emptied binding into the field
-
-                            DispatchQueue.main.async {
-                                if editor.window != nil, editor.string != text { SmileyFeld.zeige(text, in: editor) }
-                            }
-                        }
-                    } else {
-                        tasten.beimSenden?()
-                        // Typed text and Return in one turn of the event loop (keys queued behind a busy main
-                        // thread): the send empties the binding before the view has seen the typed text, and
-                        // SwiftUI then leaves the field as it is. The sent message stood in the field again
-                        // (13.11.2026). The field shows the binding at once, before the next queued key: letters
-                        // of the next message would otherwise join the sent text and bring it back. Edit mode
-                        // keeps its text there.
-                        if let editor, composer, !editor.hasMarkedText(), editor.string != text {
-                            SmileyFeld.zeige(text, in: editor)
-                        }
-                    }
-                    return nil
+                                                 imMarkiertenText: SmileyFeld.imeKomposition(feld.imMarkiertenText),
+                                                 sendetBeiReturn: tasten.beiReturnSenden != nil && kombi.isEmpty) {
                 case .vorschlagUebernehmen:
                     _ = uebernehme()
                     return nil
+                case .senden:
+                    if !event.isARepeat { tasten.beiReturnSenden?() }
+                    return nil
                 case .zeilenumbruch:
-                    // The vertical field drops Shift+Return itself; the composer inserts the break at the caret.
-                    if let editor = event.window?.firstResponder as? NSTextView {
-                        editor.insertText("\n", replacementRange: editor.selectedRange())
-                    }
+                    guard let editor else { return event }
+                    if editor.hasMarkedText() { SmileyFeld.beendeMarkierung(in: editor) }
+                    editor.insertText("\n", replacementRange: editor.selectedRange())
                     return nil
                 case .durchlassen:
                     return event
@@ -371,6 +325,7 @@ struct SmileysUmwandlung: ViewModifier {
     private func entferneMonitor() {
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
+        tasten.beiReturnSenden = nil
     }
 
     /// Whether the field editor edits the composer field: its text field lies inside the composer's background view.
@@ -393,70 +348,31 @@ struct SmileysUmwandlung: ViewModifier {
     #endif
 
     #if os(iOS)
-    /// The one decision for a Return press on the iPhone. Both paths ask the same rule: a hardware key press knows its
-    /// modifiers and keeps a running input-method composition, the field's submit arrives only after the field
-    /// committed its composition and can never mean a line break. A second report of the same press finds an empty
-    /// field and therefore sends nothing.
-    private func returnGedrueckt(shift: Bool, eingabe: Bool = false) -> KeyPress.Result {
-        // A Return that reaches this view comes from the composer field itself: a key press or a submit can only
-        // happen while that field owns the keyboard. The SwiftUI focus flag can lag behind (same class of bug as the
-        // delivered Mac build), so the event itself is the focus proof.
-        let aktion = eingabe
-            ? ComposerReturn.entscheideEingabe(feldFokussiert: true,
-                                               vorschlaegeOffen: feld.zeigtVorschlaege,
-                                               kannSenden: beimSenden != nil)
-            : ComposerReturn.entscheide(shift: shift, feldFokussiert: true,
-                                        vorschlaegeOffen: feld.zeigtVorschlaege,
-                                        kannSenden: beimSenden != nil,
-                                        imMarkiertenText: UIResponder.eingabeMarkiert())
-        switch aktion {
+    /// Keyboard events that reach the modifier are hardware key presses.
+    private func returnGedrueckt(shift: Bool) -> KeyPress.Result {
+        feld.abgleichen(mit: text)
+        switch ComposerReturn.entscheide(shift: shift, feldFokussiert: true,
+                                         vorschlaegeOffen: feld.zeigtVorschlaege,
+                                         imMarkiertenText: UIResponder.eingabeMarkiert()) {
         case .vorschlagUebernehmen: return uebernehme()
-        case .senden: beimSenden?(); return .handled
+        case .senden: return .ignored
         case .zeilenumbruch:
-            // The vertical field drops Shift+Return on iOS just like on the Mac; the composer inserts the break at
-            // the caret itself and takes the key, so the field cannot swallow it.
-            if let eingabefeld = UIResponder.ersterEingabeResponder() {
-                // This break is the requested line break, not a Return typed on the software keyboard. The marker
-                // is set only on the two field kinds that really take the break, so a foreign responder cannot
-                // leave it behind and swallow the next Return.
-                if let textSicht = eingabefeld as? UITextView {
-                    eigenerWechsel = true
-                    textSicht.insertText("\n")
-                } else if let textFeld = eingabefeld as? UITextField {
-                    eigenerWechsel = true
-                    textFeld.insertText("\n")
-                }
+            // UIKit may interpret insertText("\n") as another Return. Change the
+            // draft at the active selection and restore the caret after the edit.
+            guard let editor = UIResponder.ersterEingabeResponder() as? UITextInput,
+                  let bereich = editor.selectedTextRange else { return .ignored }
+            let start = editor.offset(from: editor.beginningOfDocument, to: bereich.start)
+            let laenge = editor.offset(from: bereich.start, to: bereich.end)
+            guard let auswahl = Range(NSRange(location: start, length: laenge), in: text) else { return .ignored }
+            feld.schliesseVorschlaege()
+            text.replaceSubrange(auswahl, with: "\n")
+            DispatchQueue.main.async {
+                guard (editor as? UIView)?.isFirstResponder == true,
+                      let ende = editor.position(from: editor.beginningOfDocument, offset: start + 1) else { return }
+                editor.selectedTextRange = editor.textRange(from: ende, to: ende)
             }
             return .handled
         case .durchlassen: return .ignored
-        }
-    }
-
-    /// The iPhone's vertical field reports the software keyboard's Return as a newline. The same rule as the hardware
-    /// key decides what it means: a running composition keeps it, an open suggestion takes it, otherwise the message
-    /// goes out. The break is removed before sending so the body carries no trailing line.
-    private func returnAlsText(alt: String) -> Bool {
-        let aktion = ComposerReturn.entscheide(shift: false, feldFokussiert: true,
-                                               vorschlaegeOffen: feld.zeigtVorschlaege,
-                                               kannSenden: beimSenden != nil,
-                                               imMarkiertenText: UIResponder.eingabeMarkiert())
-        switch aktion {
-        case .vorschlagUebernehmen:
-            eigenerWechsel = true
-            text = alt
-            // Only a real takeover may consume the key. A list that no longer matches the text must not swallow the
-            // Return; at that point the user wanted the message to go out.
-            if case .handled = uebernehme() { return true }
-            feld.schliesseVorschlaege()
-            beimSenden?()
-            return true
-        case .senden:
-            eigenerWechsel = true
-            text = alt
-            beimSenden?()
-            return true
-        case .zeilenumbruch, .durchlassen:
-            return false
         }
     }
 
@@ -524,10 +440,32 @@ struct SmileysUmwandlung: ViewModifier {
 }
 
 extension View {
+    /// Multiline fields without smiley suggestions (assistant and quick reply).
+    func umbruchImNachrichtenfeld(beiReturnSenden: (() -> Void)? = nil) -> some View {
+        #if os(macOS)
+        onKeyPress(keys: [.return], phases: .down) { press in
+            guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView,
+                  !SmileyFeld.imeKomposition(editor.hasMarkedText()) else { return .ignored }
+            let kombi = press.modifiers.intersection([.command, .option, .control, .shift])
+            guard kombi.isEmpty || kombi == [.shift] else { return .ignored }
+            if editor.hasMarkedText() { SmileyFeld.beendeMarkierung(in: editor) }
+            if kombi.isEmpty, let beiReturnSenden {
+                beiReturnSenden()
+                return .handled
+            }
+            editor.insertText("\n", replacementRange: editor.selectedRange())
+            return .handled
+        }
+        #else
+        self
+        #endif
+    }
+
     /// Automatic smiley conversion plus `:name` suggestions for a composer field.
     func smileysUmwandeln(_ text: Binding<String>, aktiv: Bool, feldFokussiert: Bool = true,
-                          beimSenden: (() -> Void)? = nil) -> some View {
-        modifier(SmileysUmwandlung(text: text, aktiv: aktiv, feldFokussiert: feldFokussiert, beimSenden: beimSenden))
+                           beiReturnSenden: (() -> Void)? = nil) -> some View {
+        modifier(SmileysUmwandlung(text: text, aktiv: aktiv, feldFokussiert: feldFokussiert,
+                                   beiReturnSenden: beiReturnSenden))
     }
 }
 

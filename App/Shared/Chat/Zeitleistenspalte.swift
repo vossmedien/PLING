@@ -8,7 +8,7 @@ import AppKit
 /// is taller than the view. The column measured inside the content (a `GeometryReader`, until build 1922) therefore
 /// changed with the bar, the album's width and height with the column, and the bar with the height: in a chat whose
 /// height lay within those few points of the view's, the bar went on and off without end and Pling hung at start
-
+/// (build 1910, #79, sample hang-37720: `_setVerticalScrollerHidden:` and `NSClipView setFrameSize:` in every turn,
 /// the measurement at ConversationView.swift:1012/1013). Here the bar's room is always set aside, so the column is the
 /// same with and without the bar and nothing feeds back.
 enum Zeitleistenspalte {

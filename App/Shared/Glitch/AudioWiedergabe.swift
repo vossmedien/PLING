@@ -93,7 +93,7 @@ nonisolated enum AudioTranscode {
         defer { if quelle != url { try? FileManager.default.removeItem(at: quelle) } }
         let asset = AVURLAsset(url: quelle)
         guard let export = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else { return url }
-        let out = directory.appendingPathComponent("pling-source-mn-speech-\(UUID().uuidString).m4a")
+        let out = directory.appendingPathComponent("mn-speech-\(UUID().uuidString).m4a")
         export.outputURL = out
         export.outputFileType = .m4a
         await export.export()
@@ -108,7 +108,7 @@ nonisolated enum AudioTranscode {
     /// named audio.m4a although they hold Ogg data.
     private static func mitPassenderEndung(_ url: URL, in directory: URL = FileManager.default.temporaryDirectory) -> URL {
         guard !["ogg", "oga"].contains(url.pathExtension.lowercased()), istOgg(url) else { return url }
-        let kopie = directory.appendingPathComponent("pling-source-mn-speech-\(UUID().uuidString).ogg")
+        let kopie = directory.appendingPathComponent("mn-speech-\(UUID().uuidString).ogg")
         return (try? FileManager.default.copyItem(at: url, to: kopie)) != nil ? kopie : url
     }
 

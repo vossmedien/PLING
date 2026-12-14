@@ -1,5 +1,6 @@
 import Foundation
 
+/// The one status line of an answer receipt, decided without a view so it can be tested with an injected clock (#58).
 public struct CockpitAntwortStatus: Equatable, Sendable {
     public enum Art: Equatable, Sendable {
         /// Sent, the service has not confirmed it yet.
@@ -46,7 +47,7 @@ public struct CockpitAntwortStatus: Equatable, Sendable {
             text = "Schon beantwortet · nicht zugestellt"
         case .answered:
             art = .erledigt
-            text = CockpitStage.answered.text
+            text = record.detail == "Eingereiht" ? "Eingereiht" : CockpitStage.answered.text
         case .failed, .expired, .unknown:
             art = .fehler
             let detail = record.detail?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

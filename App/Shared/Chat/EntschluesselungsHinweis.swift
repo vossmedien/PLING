@@ -51,14 +51,15 @@ struct SchluesselHinweisAnsicht: View {
                         // Same rule as the status line: the row explains itself instead of ending in an ellipsis.
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if let status {
-                    Text(status)
-                        .font(.system(size: kompakt ? 11.5 : 12))
-                        .foregroundStyle(Theme.cyan.opacity(0.9))
-                        .multilineTextAlignment(.leading)
-                        // The outcome is the point of the line: wrap it instead of cutting it with an ellipsis.
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("message.key.status")
+                if status != nil || (notice.canRetry && erneutVersuchen != nil) {
+                    // The line changes with every automatic attempt. Its room stays the same, so the text a reader
+                    // has below this row does not move (#107).
+                    ZStack(alignment: .topLeading) {
+                        statusZeile(SchluesselRettung.laengsterText).hidden()
+                        if let status {
+                            statusZeile(status).accessibilityIdentifier("message.key.status")
+                        }
+                    }
                 }
                 if notice.canRetry, erneutVersuchen != nil {
                     Text("Erneut versuchen")
@@ -67,5 +68,14 @@ struct SchluesselHinweisAnsicht: View {
                 }
             }
         }
+    }
+
+    private func statusZeile(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: kompakt ? 11.5 : 12))
+            .foregroundStyle(Theme.cyan.opacity(0.9))
+            .multilineTextAlignment(.leading)
+            // The outcome is the point of the line: wrap it instead of cutting it with an ellipsis.
+            .fixedSize(horizontal: false, vertical: true)
     }
 }

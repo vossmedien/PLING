@@ -11,14 +11,14 @@ struct CockpitEingangsKarte: View {
     var body: some View {
         CockpitKartenRahmen {
             CockpitKartenKopfZeile(kopf: kopf, zeit: zeit)
-            Text(message.text).font(.system(size: 13.5)).foregroundStyle(Theme.textPrimary)
+            cockpitAuswahlText(message.text)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHint(message.kind == .answer ? "Antwort, keine Anweisung" : "")
             if message.kind == .completion {
                 CockpitArtZeile(symbol: "checkmark.circle", text: "Fertig", farbe: Theme.cyan)
             }
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(message.kind == .answer ? "Antwort, keine Anweisung" : "")
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -37,7 +37,7 @@ struct CockpitFrageKarte: View {
         CockpitKartenRahmen(rahmen: CockpitFarben.wartetRahmen, breite: 1.5) {
             CockpitKartenKopfZeile(kopf: kopf, zeit: zeit)
             CockpitArtZeile(symbol: "questionmark.circle", text: "Rückfrage · wartet auf dich", farbe: CockpitFarben.wartet)
-            Text(question.text).font(.system(size: 13.5)).foregroundStyle(Theme.textPrimary)
+            cockpitAuswahlText(question.text)
                 .fixedSize(horizontal: false, vertical: true)
             if gesperrt {
                 Text("Antwort unterwegs").font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.textSecondary)
@@ -146,11 +146,11 @@ struct CockpitFehlerBlock: View {
                     CockpitArtZeile(symbol: "exclamationmark.circle", text: "Fehler", farbe: CockpitFarben.stopp)
                     if kopf == nil, let zeit { CockpitUhrzeit(zeit: zeit) }
                 }
-                Text(text).font(.system(size: 12.5)).foregroundStyle(Theme.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("cockpit.fehler")
+            cockpitAuswahlText(text, fontSize: 12.5)
+                .fixedSize(horizontal: false, vertical: true)
             if let onRetry {
                 Button(action: onRetry) {
                     Label("Erneut senden", systemImage: "arrow.clockwise").font(.system(size: 12.5, weight: .semibold))
@@ -182,7 +182,7 @@ struct CockpitEigeneNachricht: View {
         VStack(alignment: .trailing, spacing: 5) {
             HStack {
                 Spacer(minLength: 48)
-                Text(message.text).font(.system(size: 13.5)).foregroundStyle(Theme.textPrimary)
+                cockpitAuswahlText(message.text)
                     .padding(.horizontal, 12).padding(.vertical, 8)
                     .background(Theme.bubbleOwn, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
@@ -297,9 +297,19 @@ struct CockpitAntwortZeile: View {
 
 extension View {
     /// Widens a small text control's tap area to the minimum height without moving the layout: the hit shape grows
-
+    /// by padding that is taken back again (review #65 B).
     func tippflaeche() -> some View {
         let rand = max(0, (CockpitFehlerBlock.tippHoehe - 16) / 2)
         return padding(.vertical, rand).contentShape(Rectangle()).padding(.vertical, -rand)
     }
+}
+
+/// Keep the text selectable independently of the card actions.
+@ViewBuilder
+private func cockpitAuswahlText(_ text: String, fontSize: CGFloat = 13.5) -> some View {
+    #if os(iOS)
+    CockpitSelectableText(text: text, fontSize: fontSize, color: Theme.textPrimary)
+    #else
+    Text(text).font(.system(size: fontSize)).foregroundStyle(Theme.textPrimary).textSelection(.enabled)
+    #endif
 }

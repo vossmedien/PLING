@@ -3,7 +3,7 @@ import CoreGraphics
 /// Pure geometry of the album grid: picture count plus bubble width in, tile frames out. Both the Mac and the phone
 /// draw exactly these frames, so the layout is testable without a window and cannot drift between the two apps.
 ///
-
+/// Structure (Claude Design board `docs/design/album-raster/`):
 /// - 1 picture: one 16:9 tile.
 /// - 2 pictures: side by side, each half the width, a bit flatter than half its width.
 /// - 3 pictures: one large square-ish tile on the left, two stacked on the right.

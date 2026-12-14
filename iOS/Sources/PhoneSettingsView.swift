@@ -152,7 +152,7 @@ struct PhoneSettingsView: View {
 
                 Section {
                     ForEach(BridgeInfo.all) { bridge in
-                        let available = bridge.isAvailable && (availability[bridge.id] ?? true)
+                        let available = availability[bridge.id] ?? bridge.isAvailable
                         if available, let client = inbox.provisioning(bridge: bridge.id) {
                             NavigationLink {
                                 // A logged-out login is gone at the bridge (`login_id` would answer 404), so this
@@ -423,6 +423,13 @@ struct PhoneBridgeLoginView: View {
     /// and a new model would fall back to the first step while the user is typing.
     @State private var login: BridgeLoginModel
     @Environment(InboxModel.self) private var inbox
+    @State private var values: [String: String] = [:]
+    @State private var missingLabel: String?
+    @FocusState private var focusedField: String?
+
+    private var isInWebLogin: Bool {
+        if case .webLogin = login.phase { true } else { false }
+    }
 
     init(bridge: BridgeInfo, client: BridgeProvisioningClient, relogin: BridgeLogin? = nil,
          labLogin: BridgeLoginModel? = nil) {
@@ -438,6 +445,62 @@ struct PhoneBridgeLoginView: View {
             switch login.phase {
             case .loading:
                 ProgressView("Einen Moment …").frame(maxWidth: .infinity, maxHeight: .infinity)
+            case .chooseFlow(let flows):
+                List(flows, id: \.id) { flow in
+                    Button {
+                        Task { await login.choose(flow) }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(login.title(of: flow)).font(.body.weight(.semibold))
+                            if let d = login.detail(of: flow) { Text(d).font(.caption).foregroundStyle(Theme.textSecondary) }
+                        }
+                    }
+                }
+            case .input(let prompt, let fields):
+                Form {
+                    if let prompt {
+                        Text(BridgeText.formatted(prompt)).font(.footnote).foregroundStyle(Theme.textSecondary)
+                    }
+                    ForEach(fields) { field in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(field.label).font(.footnote.weight(.medium))
+                            Group {
+                                if !field.options.isEmpty {
+                                    Picker(field.label, selection: binding(field.id, default: field.defaultValue)) {
+                                        ForEach(field.options, id: \.self) { Text($0).tag($0) }
+                                    }
+                                    .labelsHidden()
+                                } else if field.isSecret {
+                                    SecureField("", text: binding(field.id), prompt: Text(field.placeholder ?? "Wert einfügen"))
+                                } else {
+                                    TextField("", text: binding(field.id), prompt: Text(field.placeholder ?? "Wert einfügen"))
+                                }
+                            }
+                            .keyboardType(field.isPhoneNumber ? .phonePad : .default)
+                            .focused($focusedField, equals: field.id)
+                            .glitchEingabefeld(fokus: focusedField == field.id, text: values[field.id] ?? "")
+                            .onSubmit { submit(fields) }
+                            .submitLabel(.go)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
+                            .accessibilityLabel(field.label)
+                            .accessibilityIdentifier("login.field.\(field.id)")
+                            if let help = field.help {
+                                Text(help).font(.caption2).foregroundStyle(Theme.textSecondary)
+                            }
+                        }
+                    }
+                    if let missingLabel {
+                        Text("Bitte \(missingLabel) ausfüllen.").font(.footnote).foregroundStyle(Theme.error)
+                    }
+                    Button("Weiter") { submit(fields) }
+                        .accessibilityIdentifier("login.submit")
+                }
+                .onAppear { focusFirst(in: fields) }
+                .onChange(of: fields) { _, new in focusFirst(in: new) }
+            case .webLogin(let request):
+                BridgeWebLoginView(login: login, request: request)
+                    .padding(.horizontal, 12).padding(.top, 8)
             case .display(let kind, let data, let instructions):
                 VStack(spacing: 14) {
                     if kind == "qr", let image = Self.qr(data) {
@@ -479,6 +542,7 @@ struct PhoneBridgeLoginView: View {
         }
         .navigationTitle(login.bridge.network.displayName)
         .navigationBarTitleDisplayMode(.inline)
+        .interactiveDismissDisabled(isInWebLogin) // a swipe on the page must not end a sign-in halfway
         .task {
             guard !labPrepared else { return }
             // The login this flow brings shows up at once ("Chats folgen"), also when the bridge answers late.
@@ -489,6 +553,32 @@ struct PhoneBridgeLoginView: View {
             if case .done = phase { inbox.markBridgeConnected(login.bridge.network) }
         }
         .onDisappear { if !labPrepared { login.cancel() } }
+    }
+
+    private func submit(_ fields: [BridgeLoginModel.Field]) {
+        if let empty = fields.first(where: {
+            $0.isRequired && $0.defaultValue == nil && (values[$0.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }) {
+            missingLabel = empty.label
+            focusedField = empty.id
+            return
+        }
+        missingLabel = nil
+        Task { await login.submit(values) }
+    }
+
+    /// Ask for the first (or still empty required) field once the new step is on screen.
+    private func focusFirst(in fields: [BridgeLoginModel.Field]) {
+        let next = fields.first {
+            $0.isRequired && (values[$0.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        } ?? fields.first
+        guard let id = next?.id else { return }
+        missingLabel = nil
+        DispatchQueue.main.async { focusedField = id }
+    }
+
+    private func binding(_ id: String, default fallback: String? = nil) -> Binding<String> {
+        Binding(get: { values[id] ?? fallback ?? "" }, set: { values[id] = $0 })
     }
 
     private static func qr(_ text: String) -> UIImage? {

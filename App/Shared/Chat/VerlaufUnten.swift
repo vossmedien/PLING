@@ -9,7 +9,7 @@ extension View {
     /// switch a lazy timeline holds a few rows with estimated heights, and its height swings around the view's: each
     /// swing committed an offset that asked for an immediate update, inside AppKit's display cycle (window drag
     /// margins → hit test → graph update). After as many passes as the window has views AppKit threw
-
+    /// `NSGenericException` and Pling ended (16.11.2026, build 1762, `Scripts/chatwechsel-labor.sh`). Here nothing
     /// scrolls: the visible height is a layout input (`containerRelativeFrame`), not state written from geometry.
     ///
     /// The spacer has no width, so the content keeps its own width and horizontal placement in the scroll view. It is

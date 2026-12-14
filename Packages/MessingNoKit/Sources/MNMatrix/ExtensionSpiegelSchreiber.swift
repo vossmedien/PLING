@@ -15,7 +15,7 @@ final class ExtensionSpiegelSchreiber: @unchecked Sendable {
 
     private let session: SharedExtensionSession
     private let asynchron: Bool
-    private let queue = DispatchQueue(label: "org.example.pling.source.extensionspiegel", qos: .utility)
+    private let queue = DispatchQueue(label: "org.example.pling.extensionspiegel", qos: .utility)
     private let lock = NSLock()
     private var generation: UInt64 = 0
     private var letzterBadge: MitteilungsPush.BadgeState?
@@ -181,7 +181,7 @@ struct GecachteMerkerAblage: MitteilungsMerkerAblage, Sendable {
 /// Sign-out calls `zuruecksetzen()` before removing `UserDefaults` keys so no queued draft write can bring wiped
 /// drafts back.
 final class EntwurfAblage: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "org.example.pling.source.entwuerfe", qos: .utility)
+    private let queue = DispatchQueue(label: "org.example.pling.entwuerfe", qos: .utility)
     private let lock = NSLock()
     private var generation: UInt64 = 0
     private let defaults: UserDefaults

@@ -509,7 +509,7 @@ final class InboxListCache {
         InboxListPerf.note(merged: true)
         #endif
         #if LABOR
-
+        // Lab only (Scripts/sortierung-labor.sh): the order the user sees, names of invented rooms and their label.
         if ProcessInfo.processInfo.environment["MN_LABOR_LISTE"] == "1" {
             func zeile(_ eintrag: InboxEntry) -> String {
                 guard case .matrix(let room) = eintrag else { return eintrag.id }
@@ -540,7 +540,7 @@ enum InboxListPerf {
     static let enabled = ProcessInfo.processInfo.environment["MN_DEBUG_PERF"] == "1"
     nonisolated(unsafe) private static var passes = 0
     nonisolated(unsafe) private static var merges = 0
-    private static let log = Logger(subsystem: "org.example.pling.source", category: "perf")
+    private static let log = Logger(subsystem: "org.example.pling", category: "perf")
 
     static func note(merged: Bool) {
         guard enabled else { return }

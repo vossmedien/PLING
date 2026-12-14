@@ -72,6 +72,7 @@ final class Sendequittungshoerer: SendQueueListener, @unchecked Sendable {
         return aufruferHoerte
     }
 
+    /// Whether the caller's `warte` is registered and still waiting; lets a test send the answer only after that (#53).
     var aufruferWartet: Bool {
         sperre.lock(); defer { sperre.unlock() }
         return aufrufer.map { wartende[$0] != nil } ?? false

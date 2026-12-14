@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-#if canImport(MNCore)
+#if SWIFT_PACKAGE // The notification extension compiles BadgeRule.swift directly.
 import MNCore
 #endif
 #if canImport(UserNotifications)
@@ -84,10 +84,11 @@ public enum NotificationCleanup {
         }
     }
 
+    /// Read on another device, cleared here even with the app swiped away (#48). Only an extension holding
     /// `com.apple.developer.usernotifications.filtering` can keep a push off the screen by handing over empty content;
     /// without it iOS shows the push's original alert instead (Apple: content without alert text delivers the
     /// original). The switch is the resource `MitteilungFilter.plist` (`aktiv`) of the extension, turned on together
-
+    /// with the entitlement once Apple grants it (docs/MITTEILUNGEN.md „Lesestand-Filter“). Off, everything stays as
     /// before; Sygnal sends a visible count-only push only to a pusher whose default payload carries `pusherKennzeichen`.
     public enum Lesestandfilter {
         /// The switch file in the extension's bundle and its one key.
@@ -95,7 +96,7 @@ public enum NotificationCleanup {
         public static let schluessel = "aktiv"
         /// The key in the pusher's default payload that asks Sygnal for visible count-only pushes
         /// (`server/sygnal/apnspushkin-lesestand.patch`); Sygnal strips it before anything goes to Apple.
-        public static let pusherKennzeichen = "org.example.pling.source.lesestand"
+        public static let pusherKennzeichen = "org.example.pling.lesestand"
 
         /// The switch as stored: on only for `aktiv = true`. Missing, unreadable, false or a string is off.
         public static func aktiv(plist: Data?) -> Bool {
@@ -239,7 +240,7 @@ public enum NotificationCleanup {
                     "account_data": ["types": ["m.tag"]],
                 ],
                 // The app's own settings only for snoozes; no other account data.
-                "account_data": ["types": ["org.example.pling.source.settings"]],
+                "account_data": ["types": ["org.example.pling.settings"]],
                 "presence": ["not_types": ["*"]],
             ]
             guard let data = try? JSONSerialization.data(withJSONObject: filter, options: [.sortedKeys]),
@@ -308,7 +309,7 @@ public enum NotificationCleanup {
 
         private static func snoozedRoomIDs(_ json: [String: Any], now: Date) -> Set<String> {
             let events = (json["account_data"] as? [String: Any])?["events"] as? [[String: Any]] ?? []
-            guard let document = events.first(where: { $0["type"] as? String == "org.example.pling.source.settings" }),
+            guard let document = events.first(where: { $0["type"] as? String == "org.example.pling.settings" }),
                   let entries = (document["content"] as? [String: Any])?["entries"] as? [String: Any] else { return [] }
             let nowMs = Int64(now.timeIntervalSince1970 * 1000)
             var rooms = Set<String>()
@@ -368,13 +369,14 @@ public enum NotificationCleanup {
         return LesestandErgebnis(gelesen: gelesen, badge: BadgeRule.count(angepasst))
     }
 
+    // MARK: - NSE / App Lock Decoupling (#80/#86)
 
     /// Content-free cross-process marker in the shared App Group container so `PushDelegate.abgleichen` briefly
     /// yields while the Notification Service Extension is decrypting an incoming message push, avoiding simultaneous
     /// contention on the Matrix SDK's SQLite cross-process lock. Stores only truncated SHA-256 event hashes and
     /// timestamps — never room IDs, raw event IDs or message content.
     public enum NSELaufMerker {
-        public static let appGruppe = "group.org.example.pling.source"
+        public static let appGruppe = "group.org.example.pling"
         static let dateiname = "nse-aktiv.json"
         /// An active marker older than this is treated as stale (crashed/expired NSE).
         public static let aktivGrenze: TimeInterval = 15

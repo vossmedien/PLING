@@ -6,7 +6,7 @@ import MNCockpit
 /// app's mirror use the same mapping, so both sides judge an event by the same facts.
 public enum CockpitMatrixFacts {
     /// Every event type of the cockpit chat. The service listens to the user's, the app to the service's.
-    public static let userEventTypes = [CockpitEventType.order, CockpitEventType.confirm]
+    public static let userEventTypes = Array(CockpitEventType.fromUser).sorted()
     public static let serviceEventTypes = [CockpitEventType.stage, CockpitEventType.reply, CockpitEventType.meta,
                                            CockpitEventType.status, CockpitEventType.confirmRequest]
 
@@ -42,6 +42,7 @@ public enum CockpitMatrixFacts {
             originServerTS: Date(timeIntervalSince1970: TimeInterval(event.timestamp) / 1000))
     }
 
+    /// The facts of one event of the user as the service judges it (§1.3 Nr. 3, #39). The event's own shield is
     /// not enough after a reset of the user's identity: the SDK decides a room key's sender once, when the key
     /// arrives, and never recalculates a verified one (`SenderData::should_recalculate`), so the pinned device's
     /// next event still comes with the strict shield `none`; and where the SDK does see the change, its strict

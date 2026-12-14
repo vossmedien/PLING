@@ -35,7 +35,7 @@ public struct NewMessageService: Identifiable, Hashable, Sendable {
 /// direct chat. No message is sent here; the chat itself is the result.
 @MainActor @Observable
 public final class NewMessageModel {
-    private static let log = Logger(subsystem: "org.example.pling.source", category: "newmessage")
+    private static let log = Logger(subsystem: "org.example.pling", category: "newmessage")
 
     public private(set) var services: [NewMessageService] = []
     public private(set) var service: NewMessageService?
@@ -225,8 +225,8 @@ public final class NewMessageModel {
         loadedContacts = [
             NewMessageContact(id: "lab-anna", name: "Anna Beispiel", roomID: "!lab-anna", isExistingChat: true),
             NewMessageContact(id: "lab-bernd", name: "Bernd Muster", roomID: "!lab-bernd", isExistingChat: true),
-            NewMessageContact(id: "lab-clara", name: "Clara Test", identifiers: ["+00 000 000"]),
-            NewMessageContact(id: "lab-david", name: "David Probe", identifiers: ["beispiel@example.invalid"]),
+            NewMessageContact(id: "lab-clara", name: "Clara Test", identifiers: ["+49 170 5550101"]),
+            NewMessageContact(id: "lab-david", name: "David Probe", identifiers: ["david@example.test"]),
             NewMessageContact(id: "lab-elif", name: "Elif Erfindung"),
         ]
         contactSearch = true

@@ -1,7 +1,7 @@
 import Foundation
 
 /// A login ID is local to its service. Selecting one workspace alongside an entire second service
-
+/// must neither narrow the second service nor select a namesake account there (#92).
 struct DienstAuswahl: Equatable {
     private(set) var eintraege: Set<ServiceLoginRef> = []
     // A caller can also restrict the list by login alone, without selecting a service.
@@ -82,11 +82,22 @@ public extension InboxModel {
     }
 
     func isServiceFiltered(_ entry: ServiceLoginRef) -> Bool {
-        dienstwahl.eintraege.contains(entry)
+        dienstwahl.eintraege.contains(auswahlEintrag(entry))
     }
 
     func filterService(_ entry: ServiceLoginRef, extending: Bool = false) {
-        dienstwahl.waehle(entry, erweitern: extending)
+        let ziel = auswahlEintrag(entry)
+        dienstwahl.waehle(ziel, erweitern: extending)
+    }
+
+    // At startup a selected service can turn into its single account chip. Keep the original
+    // selection for both the checkmark and the next tap. Never merge separate account buttons.
+    private func auswahlEintrag(_ entry: ServiceLoginRef) -> ServiceLoginRef {
+        let dienst = ServiceLoginRef(network: entry.network)
+        guard !entry.isWholeService, dienstwahl.eintraege.contains(dienst),
+              loginListeEindeutig(entry.network.rawValue),
+              filterableServiceEntries.filter({ $0.network == entry.network }) == [entry] else { return entry }
+        return dienst
     }
 
     func filterNetwork(_ network: Network, extending: Bool = false) {

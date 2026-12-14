@@ -22,7 +22,7 @@ public enum GifFailure: Equatable, Sendable {
     public var message: String {
         switch self {
         case .missingKey:
-            "In dieser Fassung ist die GIF-Suche ausgeschaltet."
+            "Lege ~/.config/vossmedien/messingno/giphy-api-key an und baue die App neu. Ohne Schlüssel bleibt die GIF-Suche aus."
         case .offline:
             "Prüfe das Netz und versuche es noch einmal."
         case .rateLimited:

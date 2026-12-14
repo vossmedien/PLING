@@ -1,5 +1,6 @@
 import CoreGraphics
 
+/// What the iPhone list observer does with one report of its list (issue #63). A pure rule, so it has a test without
 /// a simulator; `ListenBeobachter.Sonde` applies it.
 nonisolated enum ListenAnfang: Equatable {
     /// The list stood at its top and the top moved up under it: move the list to its new top.

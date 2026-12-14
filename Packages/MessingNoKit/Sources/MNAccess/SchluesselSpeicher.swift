@@ -10,11 +10,11 @@ import Foundation
 /// Erkannt wird das am Bundle (Ziel) und zusätzlich zur Laufzeit an XCTest im Prozess oder einem Labor-Startargument.
 /// Umgebungsvariablen können die Laborerkennung nur verschärfen, nie abschalten.
 public enum SchluesselSpeicher {
-
+    /// Die echten App-Bundles. Gleiche Liste wie `Scripts/check-keychain-zugriff.sh`.
     public static let appBundleIDs: Set<String> = [
-        "org.example.pling.source",          // Mac-App
-        "org.example.pling.source.ios",      // iPhone-App
-        "org.example.pling.source.ios.nse",  // Notification-Extension der iPhone-App
+        "org.example.pling",          // Mac-App
+        "org.example.pling.ios",      // iPhone-App
+        "org.example.pling.ios.nse",  // Notification-Extension der iPhone-App
     ]
 
     /// Die Startargumente, mit denen ein Labor- oder Messprozess erkennbar ist (auch ohne eigenes Bundle).
@@ -132,7 +132,7 @@ public enum SchluesselSpeicher {
 
     /// Die Ablage für Geheimnisse, die nicht die Matrix-Sitzung sind (MCP-Grants, Assistent, Journal). Die echte App
     /// bekommt den Schlüsselbund, jeder Labor- und Testprozess einen eigenen Speicher im Arbeitsspeicher.
-    public static func geheimerSpeicher(service: String = "org.example.pling.source.mcp",
+    public static func geheimerSpeicher(service: String = "org.example.pling.mcp",
                                         dataProtectionKeychain: Bool = false) -> any SecretStorage {
         if auswahl(.aktuell) == .system {
             return KeychainSecretStorage(service: service, dataProtectionKeychain: dataProtectionKeychain)
@@ -191,7 +191,7 @@ public enum SchluesselSpeicher {
     /// app's own container/folder, never the user's keychain.
     public static var laborSchluesseldatei: String {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("PlingSource/assistant/lab-secrets.json").path
+            .appendingPathComponent("MessingNo/assistant/lab-secrets.json").path
     }
 
     /// Die Ablage des Cockpit-Dienstes (Sitzung, Store-Passphrase, Wiederherstellung, Steuertoken).
@@ -203,7 +203,7 @@ public enum SchluesselSpeicher {
     /// keychain is never opened outside the real app bundles. The synchronizable type is built only here, so the
     /// keychain-access check has one allowed construction site.
     public static func synchronisierbarerGeheimerSpeicher(
-        service: String = "org.example.pling.source.assistant",
+        service: String = "org.example.pling.assistant",
         accessGroup: String? = nil
     ) -> any SecretStorage {
         auswahl(.aktuell) == .system

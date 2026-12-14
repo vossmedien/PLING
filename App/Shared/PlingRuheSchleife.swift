@@ -34,7 +34,7 @@ struct PlingRuheSchleife {
 
     /// One pling as a discrete keyframe animation on the render server. It replaces a `TimelineView` that updated the
     /// view graph every 24 ms for 2.4 s: on the Mac each update was a layout pass of the whole window, about 100 per
-
+    /// incoming message while the app is in front (`Scripts/sync-layouts-labor.sh`). Same 24 ms sampling of
     /// `PlingAblauf` as that timeline; equal neighbouring frames become one key, so only a handful of bitmaps.
     @MainActor static func plingAnimation(_ bilder: PlingRuheBilder) -> CAKeyframeAnimation? {
         let schritt = 0.024

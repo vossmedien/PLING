@@ -175,7 +175,7 @@ final class PlingyMusik {
 
 /// The music players behind `PlingyMusik`, used only on their own serial queue (hence `@unchecked Sendable`).
 nonisolated final class PlingyMusikSpieler: @unchecked Sendable {
-    private let warteschlange = DispatchQueue(label: "org.example.pling.source.plingy.musik", qos: .userInitiated)
+    private let warteschlange = DispatchQueue(label: "de.vossmedien.pling.plingy.musik", qos: .userInitiated)
     private var spieler: [String: AVAudioPlayer] = [:]
     private var aktuell: AVAudioPlayer?
     private var aktuellerName: String?

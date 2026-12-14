@@ -77,7 +77,7 @@ public struct BridgeLogin: Hashable, Sendable, Identifiable {
         if let at = text.firstIndex(of: "@"), at != text.startIndex {
             return shortened(String(text[..<at]))
         }
-        // A workspace or server name ("chat.example.org") reads best without its domain.
+        // A workspace or server name ("vossmedien.slack.com") reads best without its domain.
         if let dot = text.firstIndex(of: "."), text.distance(from: text.startIndex, to: dot) >= 3 {
             return shortened(String(text[..<dot]))
         }
@@ -135,7 +135,7 @@ public enum LoginAttribution {
 /// only the override needs a place of its own, and account data carries it to the other devices when the server
 /// accepts the write. A failed write stays local, the name is never lost silently.
 public enum BridgeLoginNames {
-    public static let eventType = "org.example.pling.source.loginnames"
+    public static let eventType = "org.example.pling.loginnames"
     /// Longest accepted name. Longer input is cut here, also on its way to the other devices.
     public static let nameLimit = 40
 

@@ -3,7 +3,7 @@ import CryptoKit
 import Security
 
 /// What a client may do. There is deliberately no capability for sending, receipts, typing, presence or joining:
-
+/// stage 1 is read-only, and a later stage adds its own type only after the decisions in `docs/MCP-PLAN.md`.
 public enum Capability: String, Codable, CaseIterable, Hashable, Sendable {
     case status
     case roomsMeta = "rooms.meta"
@@ -33,7 +33,7 @@ public enum ClientClass: String, Codable, CaseIterable, Hashable, Sendable {
     case local
     /// A client outside this device. Stage 1 has no such client (N2, N3).
     case external
-
+    /// The assistant that runs inside the app (`docs/MCP-PLAN.md` §10.1). It has no socket, no token and no way
     /// to reach the app from outside, so it is usable in stage 1 like a local client.
     case integrated
 

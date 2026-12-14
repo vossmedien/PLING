@@ -36,6 +36,7 @@ struct PhoneNachrichtOverlay<Blase: View>: View {
     let aktionen: [OverlayAktion]
     /// A service limit worth naming before the user picks (one reaction only, reply as quote).
     let hinweis: String?
+    var namen: (ChatMessage.Reaction) -> [String] = { _ in [] }
     let onReaktion: (String) -> Void
     let onAlle: () -> Void
     let onAktion: (Nachrichtenaktion) -> Void
@@ -145,6 +146,11 @@ struct PhoneNachrichtOverlay<Blase: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 14).padding(.vertical, 9)
                     .accessibilityIdentifier("overlay.hinweis")
+                Divider()
+            }
+            if ziel.message.reactions.contains(where: { !namen($0).isEmpty }) {
+                ReaktionsPersonen(reaktionen: ziel.message.reactions, namen: namen)
+                    .padding(.horizontal, 14).padding(.vertical, 9)
                 Divider()
             }
             ForEach(Array(aktionen.enumerated()), id: \.element.id) { index, aktion in

@@ -1,5 +1,6 @@
 import Foundation
 
+/// What a folder of the rail or the service row does to the list, and which kind chips the one filter row adds (#72).
 ///
 /// User report 16.11.2026: the open Slack folder kept showing Nextcloud Talk, because opening a folder only folded it
 /// out while the earlier service stayed selected; and a second row "Direkt / Gruppen" doubled the filter row.

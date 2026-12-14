@@ -129,6 +129,8 @@ public final class WebAccountSession: NSObject {
         config.userContentController.addUserScript(
             WKUserScript(source: WebScripts.passkeyHook, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.add(WeakScriptHandler(self), name: WebScripts.messageHandler)
+        config.userContentController.addUserScript(
+            WKUserScript(source: WebScripts.kurztonHook, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         // Embedded players (an Instagram reel, a YouTube film) follow the same remembered sound as native videos.
         config.userContentController.addUserScript(
             WKUserScript(source: WebScripts.videoTonHook, injectionTime: .atDocumentStart, forMainFrameOnly: false,
@@ -227,7 +229,7 @@ public final class WebAccountSession: NSObject {
     }
 
     /// "Neu laden". A second press within `neuAnsichtFenster` replaces the view on the same address: a view whose
-
+    /// painting broke stays white through `reload()`, only a new view shows the page again (#74, #75). A single press
     /// keeps the view, its `sessionStorage` and history.
     public func reload() {
         browserHint = nil
@@ -253,7 +255,7 @@ public final class WebAccountSession: NSObject {
     /// "Neu anmelden": opens the service's start page, which without session leads to its sign-in. Wakes a sleeping
     /// account; signs nothing out and touches no stored data. An awake account starts on a new view: a view whose
     /// painting broke stayed white through `load` and `reload` although the page was there, and only a new view
-
+    /// showed it again (issue #74). The data store, and with it the sign-in, is the same.
     public func neuAnmelden() {
         lastActive = Date()
         browserHint = nil
@@ -266,9 +268,9 @@ public final class WebAccountSession: NSObject {
 
     /// How long an address must stay before its state counts. Web apps first open their app address and only then
     /// send a page without session to the sign-in by script; counting that first address flipped the state to
-
+    /// signed in and back on every wake, with a notice each time (review of #73). The other way round, a signed-in
     /// page may pass the sign-in host on its way back to the app; counting that address reported a logout that
-
+    /// never happened (issue #74).
     @ObservationIgnored public var anmeldeBestaetigung: Duration = .seconds(5)
     /// The state the address showed and waits for confirmation, with the number of the check it came from.
     @ObservationIgnored var ausstehendeAnmeldung: (nummer: Int, stand: WebAnmeldeStand)?

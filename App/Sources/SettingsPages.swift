@@ -473,7 +473,7 @@ struct ServicesSettingsPage: View {
     private func dienstName(_ kachel: DienstEintrag) -> String {
         // A web-only tile of a service with several tiles names its account, never the service: two rows "Slack"
         // (one of them the web account "Amyla") were indistinguishable, and the state of the Backseed row's web
-
+        // account read as if it belonged to the other row (build 1824, #73).
         guard let network = kachel.network else { return kachel.konto?.displayName ?? "Web-Konto" }
         let mehrere = model.dienstKacheln.filter { $0.dienstSchluessel == kachel.dienstSchluessel }.count > 1
         return DienstKachelRegeln.zeilenName(
@@ -493,7 +493,7 @@ struct ServicesSettingsPage: View {
                 teile.append("\(chatCountText(network)) nativ")
             }
         }
-
+        // What the web page last showed (#73): an existing account is not proof of a sign-in. A row that names a
         // bridge login says which web account it speaks of — otherwise its state read as the row's own ("Slack Web"
         // on the Backseed row) while the service's other web account showed the opposite (build 1824).
         if let konto = kachel.konto {
@@ -932,7 +932,7 @@ struct KeySettingsPage: View {
             model.inbox.discardPendingRecoveryKey()
             reparaturWert = ""
         }
-
+        // Fetching the password from 1Password deactivates Pling; dropping the key at once left only the message (#54).
         // The key now stays for a fixed deadline, the typed password with it.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
             model.inbox.pendingRecoveryKeyLaeuftAb()

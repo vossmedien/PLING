@@ -60,7 +60,7 @@ public final class DictationEngine {
         #endif
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
-
+        // Dictation must not leave the device (`docs/MCP-PLAN.md` §10.6). Without a local model, dictation stays off
         // instead of falling back to a network path.
         guard recognizer.supportsOnDeviceRecognition else {
             errorText = "Diktat gibt es auf diesem Gerät nur mit lokaler Erkennung."

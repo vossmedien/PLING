@@ -66,7 +66,7 @@ public struct SignOutCleanup: Sendable {
             // Grants and the protocol log belong to the account. The keychain keys go with them, so a later start
             // cannot read an older file with a key that was meant for this account.
             let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-                .appendingPathComponent("PlingSource/mcp", isDirectory: true)
+                .appendingPathComponent("MessingNo/mcp", isDirectory: true)
             let store = GrantStore(directory: directory)
             try? await store.reset()
             let audit = AuditLog(directory: directory)
@@ -77,16 +77,16 @@ public struct SignOutCleanup: Sendable {
             // N12 and §10.6: the assistant's encrypted history, the transcript cache and the N11 sync key belong to
             // the account. The folder goes, and the keys with it.
             let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-                .appendingPathComponent("PlingSource/assistant", isDirectory: true)
+                .appendingPathComponent("MessingNo/assistant", isDirectory: true)
             try? FileManager.default.removeItem(at: directory)
-            let secrets = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.source.assistant")
+            let secrets = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.assistant")
             for account in Self.assistantKeyAccounts { secrets.delete(account) }
         },
         removeCockpitData: {
             // The cockpit chat's local history and its key belong to the account. The service's own state in the
             // same folder is not this clean-up's to remove (`removeCockpitAppData`).
             removeCockpitAppData(in: CockpitPaths.standard.directory)
-            SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.source.cockpit")
+            SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.cockpit")
                 .delete("cockpit.state.key")
             UserDefaults.standard.removeObject(forKey: "messingno.cockpit.room")
             UserDefaults.standard.removeObject(forKey: "messingno.cockpit.service")
@@ -123,11 +123,11 @@ public struct SignOutCleanup: Sendable {
             try? FileManager.default.removeItem(at: directory.appendingPathComponent(name))
         }
         // The SDK's protected working folder: the decrypted temporary file may outlive a crash.
-        try? FileManager.default.removeItem(at: directory.appendingPathComponent("pling-source-mn-medien", isDirectory: true))
+        try? FileManager.default.removeItem(at: directory.appendingPathComponent("mn-medien", isDirectory: true))
     }
 
     static func isOwnMedia(_ name: String) -> Bool {
         let uuid = "[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}"
-        return name.range(of: "^pling-source-(mn|mn-frame|mn-speech|mn-share|messingno|messingno-bildeditor|foto|video|kamera)-\(uuid)", options: .regularExpression) != nil
+        return name.range(of: "^(mn|mn-frame|mn-speech|mn-share|messingno|messingno-bildeditor|foto|video|kamera)-\(uuid)", options: .regularExpression) != nil
     }
 }

@@ -199,7 +199,7 @@ struct ChatListView: View {
             }
 
             // The search and the assistant button are one block: the button sits to the right of the field, in the
-
+            // same flow, so neither an open search nor a keyboard can be covered (docs/design/assistent-knopf).
             HStack(spacing: 8) {
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass").foregroundStyle(Theme.textSecondary)
@@ -389,6 +389,11 @@ struct ChatListView: View {
         // An empty result has no scroll left to report: its filter row must never stay folded with no way back.
         .onChange(of: model.inbox.visibleRooms.isEmpty) { _, leer in
             if leer { einklappen.aufklappen() }
+        }
+        .task {
+            // The inbox shows Apple Messages rows too, so it loads them itself instead of
+            // depending on the separate "Nachrichten" screen having been opened first.
+            await model.nativeMessages.loadChats()
         }
         .task(id: model.inbox.search) {
             // Debounce: `.task(id:)` cancels this task on the next keystroke, so the server search

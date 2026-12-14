@@ -262,7 +262,7 @@ public final class InboxModel {
     @ObservationIgnored private var pausierterClient: Client?
     /// Overlapping borrows of `pausierterClient` (Review N3).
     @ObservationIgnored private let leihzaehler = Leihzaehler()
-
+    /// Every `pause()` and `resume()` of the client, one after another (#81, `Hintergrundpause.nacheinander`).
     @ObservationIgnored private let speicherreihe = Sendereihe()
     /// Background sends one after another (Review W2-G4b M1).
     @ObservationIgnored private let sendereihe = Sendereihe()
@@ -365,7 +365,7 @@ public final class InboxModel {
     @ObservationIgnored private var bridgeRooms = BridgeRoomIndex()
     private static let bridgeRoomsKey = "messingno.bridgeRooms.v1"
     /// Rooms the app last saw joined, with their service. A deletion that arrived while the app was closed is still
-
+    /// recognised; old stock that was already left before this build is not (docs/GELOESCHTE-CHATS.md).
     @ObservationIgnored private var joinedRoomHistory: [String: String] = [:]
     private static let joinedRoomsKey = "messingno.joinedRooms.v1"
     /// Rooms the app removed itself. Their leave must not read as a service-side deletion and double-handle.
@@ -380,7 +380,7 @@ public final class InboxModel {
     @ObservationIgnored private var removalNotices: [String: String] = [:]
     private static let removalNoticesKey = "messingno.removalNotices.v1"
     /// Rooms a logout still has to remove, and rooms of a network without a login. Persisted: a restart or a later
-
+    /// sync must not bring those chats back (docs/MEHRFACHKONTEN.md, "Abmelden").
     @ObservationIgnored private var cleanup = BridgeCleanupState()
     private static let bridgeCleanupKey = "messingno.bridgeCleanup.v1"
     /// Rooms a logout only hid, per login. Persisted: a restart or a later sync must not bring them back, and the
@@ -564,6 +564,9 @@ public final class InboxModel {
     /// The global reaction rule did not reach the server. Room rules can be fine while the phone then misses
     /// closed-app hints only.
     public private(set) var reactionRuleFailed = false
+    /// The reaction rule is checked once per session even when the account has no saved notification setting: hints
+    /// are on by default, so the phone needs the rule without the user touching a switch first.
+    @ObservationIgnored private var reactionRuleChecked = false
     /// The moment the sync first stood ready in this session. A delta sync after a pause may replay older events; a
     /// reaction before this moment is not live news.
     @ObservationIgnored private var syncReadyAt: Date?
@@ -580,8 +583,11 @@ public final class InboxModel {
     /// Test seam: the retry tests move the due time instead of sleeping until it passes.
     @ObservationIgnored var pushRuleRetryAt: ContinuousClock.Instant?
     @ObservationIgnored var pushRuleRetryWait = InboxModel.firstRuleRetry
+    /// Runs when the setting came from another device, which goes first, see `takeNotificationPolicy`.
+    @ObservationIgnored private var remotePolicyTask: Task<Void, Never>?
     @ObservationIgnored private var policyReadAt: ContinuousClock.Instant?
     private static let policyReadSpacing = Duration.seconds(30)
+    static let otherDeviceHeadStart = Duration.seconds(60)
     private static let firstRuleRetry = Duration.seconds(30)
     private static let longestRuleRetry = Duration.seconds(3600)
 
@@ -722,7 +728,7 @@ public final class InboxModel {
     /// Where builds before the shared container kept the iPhone's store; an older build installed again writes there.
     static func phoneAltverzeichnis(fileManager: FileManager = .default) -> URL {
         fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("PlingSource/matrix", isDirectory: true)
+            .appendingPathComponent("MessingNo/matrix", isDirectory: true)
     }
 
     public init(store: SessionStore = SchluesselSpeicher.sitzung(), dataDirectory: URL? = nil, defaults: UserDefaults = .standard,
@@ -797,7 +803,7 @@ public final class InboxModel {
         }
         self.signOutCleanup = signOutCleanup
         self.dataDirectory = dataDirectory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("PlingSource/matrix", isDirectory: true)
+            .appendingPathComponent("MessingNo/matrix", isDirectory: true)
         ausgang = Sendeausgang(ordner: self.dataDirectory.appendingPathComponent("sendeabgang", isDirectory: true))
         medienIndex = MedienIndex(datei: self.dataDirectory.appendingPathComponent("medien-index.json"))
         filter = InboxFilterSelection(preferences.selectedFilters, labels: preferences.selectedLabels)
@@ -938,7 +944,7 @@ public final class InboxModel {
     @ObservationIgnored private var statusSeen: Set<String> = []
     @ObservationIgnored private var statusPreviewVersion: [String: Date] = [:]
     @ObservationIgnored private var statusPreviewTask: Task<Void, Never>?
-
+    /// A feed whose loaded window still lacked the room's newest event: room time and attempts so far (#66).
     @ObservationIgnored private var statusVeraltet: [String: (stempel: Date, versuche: Int)] = [:]
     @ObservationIgnored private var statusNachholTask: Task<Void, Never>?
     @ObservationIgnored private var statusFrameLoads: Set<String> = []
@@ -1009,7 +1015,7 @@ public final class InboxModel {
     /// Loads the newest story, its picture and the unseen count for every status room. Runs after the room list
     /// settles, not on every body pass; the timeline is opened silently (no receipt, nothing counts as seen).
     /// The newest story is the newest of any kind, a text status included, so picture, time and line of the row
-
+    /// belong to the same story (#66).
     public func refreshStatusPreviews() async {
         var bekannt: Set<String> = []
         var nachholen = false
@@ -1021,7 +1027,7 @@ public final class InboxModel {
             }
             guard let model = await vorwaermModell(fuer: room.id) else { continue }
             for _ in 0 ..< 20 where model.rows.isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
-
+            // A first window of older, locally stored stories must not win (#66): wait briefly for the room's newest
             // event, judged by the newest row of any kind (a deleted status at the top is the newest event, not a gap).
             // If it still lacks it, keep the previous preview and seen ids untouched and try again shortly.
             for _ in 0 ..< 20 where !StatusStoryState.fensterAktuell(neuesteZeile: Self.neuesteZeile(model.rows),
@@ -1285,7 +1291,7 @@ public final class InboxModel {
         // An older build installed in between signed in again at the old place: that store is this session's, so it
         // takes the shared place before the identity check below, instead of a new sign-in and a third device.
         // The winner stands, then the copy put aside and an old place left behind go: they hold keys of a device
-
+        // without a session (docs/MITTEILUNGEN.md, „Downgrade und erneutes Update“).
         if let gemeinsam = PushAblage.gemeinsam(), dataDirectory.standardizedFileURL == gemeinsam.standardizedFileURL {
             let start = PushAblage.zumStart(alt: Self.phoneAltverzeichnis(), neu: dataDirectory,
                                             userID: stored.userID, deviceID: stored.deviceID)
@@ -1328,7 +1334,7 @@ public final class InboxModel {
         case .adopt:
             // Never adopt a session without a local crypto store: that would create new keys for an existing
             // device id, which other clients reject. A deliberate new sign-in is the way back.
-            var allowFresh: Bool {
+            var allowFresh: Bool { 
                 #if DEBUG
                 return labAllowFreshStoreAdoption
                 #else
@@ -1392,10 +1398,6 @@ public final class InboxModel {
     }
 
     public func login(homeserver: String, username: String, password: String) async {
-        guard let server = Account.homeserverURL(homeserver) else {
-            errorMessage = "Bitte gib die HTTPS-Adresse des Matrix-Servers ohne Zugangsdaten an."
-            return
-        }
         errorMessage = nil
         // Before anything is deleted: the keychain must answer, or the new session could not be kept and the
         // store would be rebuilt for a device nobody can restore.
@@ -1413,7 +1415,7 @@ public final class InboxModel {
             StoreIdentity(userID: "", deviceID: "").write(in: dataDirectory)
             entferneSpeicherReste(schonen: session)
             medienIndex.leeren() // another account may follow: nothing of the old one stays in memory or on disk
-            let client = try await makeClient(homeserverURL: server.absoluteString)
+            let client = try await makeClient(discovering: homeserver)
             try await client.login(username: username, password: password, initialDeviceName: Self.deviceName, deviceId: nil)
             let new = try client.session()
             let stored = StoredSession(homeserverURL: new.homeserverUrl, userID: new.userId, deviceID: new.deviceId,
@@ -2554,7 +2556,7 @@ public final class InboxModel {
     }
 
     /// The user declined the rebuild or left the page: the retained key is dropped at once. A mismatch message without
-
+    /// its repair section would be a dead end (#54), so it turns into the step that leads back.
     public func discardPendingRecoveryKey() {
         pendingKeyAblauf?.cancel()
         pendingKeyAblauf = nil
@@ -2566,6 +2568,7 @@ public final class InboxModel {
         deviceKeyMismatch = false
     }
 
+    /// Pling went to the background while the repair waits for the password, e.g. to fetch it from 1Password (#54):
     /// the key stays in memory for `frist` only, then it is dropped as if the page were left. Coming back in time
     /// keeps it; `pendingRecoveryKeyBleibt` ends the countdown.
     public func pendingRecoveryKeyLaeuftAb(nach frist: Duration = .seconds(180)) {
@@ -2575,7 +2578,7 @@ public final class InboxModel {
             try? await Task.sleep(for: frist)
             guard !Task.isCancelled, let self else { return }
             // The one-button repair holds its own copy of the key while it waits for the password: end that
-
+            // question too, or the deadline from #54 would not bound the key's time in memory.
             if self.reparaturKnopfLaeuft || self.geraetReparaturLaeuft { self.reparaturAbbrechen() }
             self.discardPendingRecoveryKey()
         }
@@ -3241,7 +3244,7 @@ public final class InboxModel {
 
     /// Every service entry the filter and the rail offer. Each bridge login is its own entry, also when the service
     /// has only one: that is what makes a Slack workspace a service. The login-less network entry stays only for
-
+    /// rooms no login claims (docs/MEHRFACHKONTEN.md, "Altbestand"), or when the bridge knows no login at all.
     public var serviceEntries: [ServiceLoginRef] {
         beobachteDienstEingaben()
         dienstCacheAuffrischen()
@@ -3802,7 +3805,7 @@ public final class InboxModel {
         let loginsBefore = logins(for: login.network)
         let facts = await cleanupRooms()
         let targets = BridgeCleanupRule.rooms(of: login, among: facts, loginsOfNetwork: loginsBefore)
-
+        // The bridge must confirm the logout before any room is left (docs/BRIDGE-WEG.md, finding E).
         do {
             if let answer = bridgeLogoutAnswer {
                 try await answer(login.network, login.loginID)
@@ -4005,9 +4008,9 @@ public final class InboxModel {
     /// Leaves and forgets a room the app is giving up. An invitation must be rejected too: a server only forgets
     /// left or banned rooms, so forgetting alone would keep every unaccepted portal invite pending forever.
     /// The forget goes to the server directly: in SDK 26.10.27 `Room.forget()` resets the event cache of every
-
-
-
+    /// loaded room, so all other chats lose their last message and leave the list until news arrives (#84; fixed
+    /// upstream in 462f5e8934, release 26.11.11, which Pling pins since #85). The direct path stays: it is proven in the
+    /// lab of #84 and needs no SDK behaviour. The left room stays in the SDK store, which lists no left rooms.
     private func leaveAndForget(_ room: Room) async throws {
         let membership = room.membership()
         if membership == .joined || membership == .invited || membership == .knocked {
@@ -4468,6 +4471,7 @@ public final class InboxModel {
         actionsInFlight = []
         deleteOrders = [:]
         lastMessages.reset()
+        reactionRuleChecked = false
         reactionRuleFailed = false
         syncReadyAt = nil
         reactionInFlight.removeAll()
@@ -4723,6 +4727,7 @@ public final class InboxModel {
                               forRoom: id, focusEventID: focusEventID, silentOpen: false)
     }
 
+    /// A silent (warm-up or assistant) timeline is never kept for a normal open: the user's chat would never send
     /// a receipt. A normal timeline is not kept for a silent open either.
     nonisolated static func keepsOpenConversation(_ open: (roomID: String, focusEventID: String?, silentOpen: Bool)?,
                                                   forRoom id: String?, focusEventID: String?, silentOpen: Bool) -> Bool {
@@ -4883,7 +4888,7 @@ public final class InboxModel {
         messageHits = hits
         let elapsed = (ContinuousClock.now - started).components
         let ms = elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000
-        Logger(subsystem: "org.example.pling.source", category: "perf").info("search \(hits.count, privacy: .public) hits in \(ms, privacy: .public) ms")
+        Logger(subsystem: "org.example.pling", category: "perf").info("search \(hits.count, privacy: .public) hits in \(ms, privacy: .public) ms")
     }
 
     /// Pushes carry ids only, so the extension learns each room's origin from here. Debounced: sync delivers rooms in bursts.
@@ -4967,7 +4972,7 @@ public final class InboxModel {
     /// `pling.caf` lies in the app bundle; without it iOS plays the default sound. Devices that registered the old
     /// payload get this one with their next launch: the app sets the pusher again on every APNs registration, and the
     /// homeserver updates the pusher with the same app id and pushkey in place (`append: true`), nothing is deleted.
-
+    /// `content-available` wakes the app for each message, so it syncs it before the user opens the chat (#80).
     public static let pusherDefaultPayload = #"{"aps":{"alert":{"title":"Neue Nachricht","body":"Neue Nachricht"},"sound":"pling.caf","mutable-content":1,"content-available":1}}"#
 
     /// Registers this device's APNs token with the homeserver so the push gateway (Sygnal) can wake the phone.
@@ -4988,9 +4993,9 @@ public final class InboxModel {
             defaults.set(token, forKey: Self.pushTokenKey)
             defaults.set(sandbox, forKey: Self.pushSandboxKey)
             defaults.set(stored.deviceID, forKey: Self.pushDeviceKey)
-            Logger(subsystem: "org.example.pling.source", category: "push").info("pusher registered \(appID, privacy: .public)")
+            Logger(subsystem: "org.example.pling", category: "push").info("pusher registered \(appID, privacy: .public)")
         } catch {
-            Logger(subsystem: "org.example.pling.source", category: "push").error("pusher failed: \(String(describing: error), privacy: .private)")
+            Logger(subsystem: "org.example.pling", category: "push").error("pusher failed: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -5016,7 +5021,7 @@ public final class InboxModel {
     }
 
     public nonisolated static func pusherAppID(sandbox: Bool) -> String {
-        sandbox ? "org.example.pling.source.ios.dev" : "org.example.pling.source.ios"
+        sandbox ? "org.example.pling.ios.dev" : "org.example.pling.ios"
     }
 
     /// Which remembered pushers must go before this device registers `neu`. A device that switched between the dev
@@ -5049,7 +5054,7 @@ public final class InboxModel {
         }
         defaults.removeObject(forKey: Self.pushAltKey)
         let neu = PusherEintrag(pushkey: neuerPushkey, appID: Self.pusherAppID(sandbox: sandbox), geraet: geraet)
-        let log = Logger(subsystem: "org.example.pling.source", category: "push")
+        let log = Logger(subsystem: "org.example.pling", category: "push")
         for alt in Self.zuEntfernendePusher(gemerkt: gemerkt, neu: neu) {
             do {
                 try await client.deletePusher(identifiers: PusherIdentifiers(pushkey: alt.pushkey, appId: alt.appID))
@@ -5262,7 +5267,8 @@ public final class InboxModel {
         return true
     }
 
-    /// Expire local silences without rewriting server preferences on launch.
+    /// Ends a silence whose time has come and writes the remaining setting. Called by the timer while the app runs
+    /// and at every start: a phone may have slept past the end, the server rule then waits for this run.
     public func expireSilencesIfNeeded() async {
         // A choice still being saved is newer than any expiry; its own save follows through.
         guard pendingPolicy == nil else { return scheduleSilenceEnd() }
@@ -5275,7 +5281,11 @@ public final class InboxModel {
         let aktuell = notificationPolicy
         let sauber = aktuell.withoutEndedMutes()
         if sauber != aktuell {
-            preferences.notificationPolicy = sauber
+            if policyHeardFromServer {
+                await setNotificationPolicy(sauber)
+            } else {
+                preferences.notificationPolicy = sauber
+            }
         }
         silenceRetryWait = .seconds(60)
         scheduleSilenceEnd()
@@ -5378,7 +5388,7 @@ public final class InboxModel {
         guard let answer else {
             policyHeardFromServer = true
             if preferences.notificationPolicy != nil { preferences.notificationPolicy = nil }
-            followRoomsWithPushRules()
+            followRoomsWithPushRules() // the reaction rule is on by default and needs no saved setting
             return true
         }
         guard NotificationPolicy(encoded: answer) != nil else { return false }
@@ -5390,6 +5400,8 @@ public final class InboxModel {
     }
 
     /// `isCurrent` for what comes from the server itself, which is right even with an older stamp from a clock behind.
+    /// The device the user is on writes the rules. A second one in step with it could lose writes, since the server
+    /// rewrites the whole rule set on each, so it only looks later: an iPhone can go to sleep halfway through.
     func takeNotificationPolicy(_ data: Data, isCurrent: Bool = false) {
         scheduleSilenceEnd()
         guard pendingPolicy == nil, let remote = NotificationPolicy(encoded: data) else { return }
@@ -5397,6 +5409,13 @@ public final class InboxModel {
         guard isCurrent ? remote != local : remote.updatedAt > local?.updatedAt ?? -1 else { return }
         preferences.notificationPolicy = remote
         if client != nil { scheduleRefresh() }
+        remotePolicyTask?.cancel()
+        remotePolicyTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.otherDeviceHeadStart)
+            guard !Task.isCancelled else { return }
+            self?.remotePolicyTask = nil
+            self?.applyPushRules()
+        }
         scheduleSilenceEnd()
         // An end that passed while this device slept: clean it up and let the rules follow.
         if remote.withoutEndedMutes() != remote {
@@ -5443,6 +5462,36 @@ public final class InboxModel {
             } while self?.pushRulesAskedAgain == true && !Task.isCancelled
             if self?.pushRuleRun == run { self?.pushRuleTask = nil } // a run after a new sign-in is not this one
         }
+    }
+
+    /// The global reaction rule, independent of the per-room setting: read once, written only when it differs. A
+    /// failure leaves the room rules untouched and is stated on the notification page.
+    private func ensureReactionPushRule() async {
+        guard let stored = session, !Task.isCancelled else { return }
+        let transport = ruleTransport
+        let enabled = notificationPolicy.reactionsEnabled
+        guard let bestand = try? await PushRuleSync.readBestand(homeserver: stored.homeserverURL,
+                                                               accessToken: stored.accessToken,
+                                                               userID: stored.userID, with: transport) else { return }
+        guard !Task.isCancelled else { return }
+        // A bridge's invite to a chat it opens never reaches the phone as a notification of its own (#67).
+        if !bestand.einladung, !(await PushRuleSync.runEinladung(homeserver: stored.homeserverURL,
+                                                                 accessToken: stored.accessToken,
+                                                                 userID: stored.userID, bestand: bestand,
+                                                                 with: transport)) {
+            Self.log.error("bridge invite push rule not saved")
+        }
+        // On: the rule must exist, be enabled and carry the right content. Off: no rule may stay behind, even an old
+        // or disabled one that would otherwise start working again after an upgrade.
+        let passt = enabled ? bestand.reactions : !bestand.reactionsVorhanden
+        guard !passt else {
+            reactionRuleFailed = false
+            return
+        }
+        let ok = await PushRuleSync.runReaction(enabled: enabled, homeserver: stored.homeserverURL,
+                                                accessToken: stored.accessToken, userID: stored.userID,
+                                                bestand: bestand, with: transport)
+        reactionRuleFailed = !ok
     }
 
     /// Reads back after writing: the second round finds what a device working at the same time overwrote.
@@ -5540,7 +5589,19 @@ public final class InboxModel {
             policyReadAt = .now
             policyReadTask = Task { [weak self] in await self?.readPolicyAgain() }
         }
-        // Reading rooms never installs rules for the entire account.
+        // Hints are on by default: the one global reaction rule is checked even when the account has no saved
+        // notification setting, so a fresh install hears reactions on the phone with the app closed.
+        if policyHeardFromServer, !reactionRuleChecked {
+            reactionRuleChecked = true
+            Task { [weak self] in await self?.ensureReactionPushRule() }
+        }
+        guard remotePolicyTask == nil, pushRuleTask == nil else { return }
+        if let pushRuleRetryAt, .now < pushRuleRetryAt { return }
+        let hasStatus = rooms.contains(where: \.isStatusFeed)
+        guard policyHeardFromServer || hasStatus else { return }
+        let policy = preferences.notificationPolicy ?? NotificationPolicy()
+        guard PushRuleSync.target(rooms: rooms, policy: policy, index: bridgeRooms) != pushRuleTarget else { return }
+        applyPushRules()
     }
 
     // MARK: Organisation (pin/archive/mute sync via the server, snooze/schedule stay local)
@@ -5669,6 +5730,7 @@ public final class InboxModel {
         rooms[index].isFollowed = on
     }
 
+    // MARK: Chat actions (docs/CHAT-AKTIONEN.md)
 
     #if DEBUG
     /// Lab only: hands the extension the same session the app uses, so a simulator run can prove the count-only push
@@ -5701,7 +5763,7 @@ public final class InboxModel {
     /// Lab only: invented rooms and bridge facts, no server and no account. The app never calls this; the lab scene
     /// "aktionen" renders the real menu and dialog over it.
     #if DEBUG
-
+    /// Lab only: the real chat view with invented rows, without an SDK room or the network.
     public func labSeedConversation(roomID: String, summary: RoomSummary, rows: [TimelineRow]) {
         labConversationRoom = roomID
         conversation = ConversationModel(labRoomID: roomID, summary: summary, rows: rows)
@@ -5879,7 +5941,7 @@ public final class InboxModel {
 
         case .leave, .unfollow:
             guard sdkRoom(room.id) != nil else { return .failed("Der Chat ist nicht mehr geöffnet.") }
-
+            // Leave and forget (#84): a left room the SDK still holds came back after a sync or restart whenever the
             // sender read failed, and other devices kept it as a left room.
             guard await forgetRemovedRoom(room.id) == .removed else {
                 return .failed("Der Chat konnte nicht verlassen werden. Der Verlauf bleibt erhalten; ein neuer Versuch ist möglich.")
@@ -6412,6 +6474,7 @@ public final class InboxModel {
         }
     }
 
+    /// The own-ghost rules on one row: the newest message is the user's own line ("Du: …", issue #82) whatever the
     /// counts say, and `GhostLesestand` lowers the counts, carries a known answer on or asks the server.
     private func wendeGhostRegelAn(_ summary: inout RoomSummary, ghosts: Set<String>) {
         summary.erkenneEigenenGhost(ghosts)
@@ -6770,7 +6833,7 @@ public final class InboxModel {
     }
 
     /// The same for one login (or the whole service when the entry names no login). `hasUnread` like the two above:
-
+    /// a room that is unread only at the server or by the user's mark keeps the tile's number otherwise (#78).
     public func markAllRead(for entry: ServiceLoginRef) async {
         for room in rooms where loginMatches(entry, room) && room.hasUnread {
             await markRead(room.id, because: .markedAllRead)
@@ -6893,7 +6956,7 @@ public final class InboxModel {
     /// The user confirmed a changed registration in the setup on the Mac (2c). It still has to pass the check.
     public func adoptCockpitRegistration() async {
         acceptedCockpitRegistration = cockpitRegistration
-        await checkCockpitTransport()
+        await checkCockpitTransport(); scheduleRefresh()
     }
 
     // The setup on the Mac (`CockpitEinrichtung`, package 2c) drives the user's side of the coupling through these.
@@ -6919,7 +6982,7 @@ public final class InboxModel {
     /// the master key of the identity this verified device holds. Without a verified identity or on a failed read the offer is empty.
     public func cockpitOwnSignedDevices() async -> [CockpitGeraetVorschlag] {
         // Only against the identity this device verified itself; the server's keys alone are never trusted.
-        let log = Logger(subsystem: "org.example.pling.source", category: "cockpit")
+        let log = Logger(subsystem: "org.example.pling", category: "cockpit")
         guard let stored = session, let client else {
             log.info("geraeteangebot: keine Sitzung")
             return []
@@ -6982,13 +7045,14 @@ public final class InboxModel {
     }
 
     /// Whether this user holds the service's identity as verified; the SDK then refuses another verification
-
+    /// request, and the setup offers no coupling (#39). Without a client or an identity nothing is verified.
     public func cockpitServiceVerified(_ serviceUserID: String) async -> Bool {
         guard let client else { return false }
         return (try? await client.encryption().userIdentity(userId: serviceUserID, fallbackToServer: true))?
             .isVerified() == true
     }
 
+    /// This device as the service checks it before a coupling without emojis (#62).
     public func cockpitOwnKeys() async throws -> CockpitGeraeteSchluessel {
         guard let client, let curve = await client.encryption().curve25519Key(),
               let ed = await client.encryption().ed25519Key() else {
@@ -6997,6 +7061,7 @@ public final class InboxModel {
         return CockpitGeraeteSchluessel(deviceID: try client.deviceId(), curve25519Key: curve, ed25519Key: ed)
     }
 
+    /// #62: the service's device against the service identity this user verified, with keys read from the server
     /// now. Without a client nothing is proven.
     public func cockpitPruefeDienstgeraet(_ geraet: CockpitGeraeteSchluessel, von serviceUserID: String) async
         -> CockpitGeraeteNachweis.Ergebnis {
@@ -7052,7 +7117,7 @@ public final class InboxModel {
         cockpitProblem = problem
     }
 
-    private func matrixCockpitFacts(_ registration: CockpitRegistration) async
+    func matrixCockpitFacts(_ registration: CockpitRegistration) async
         -> (room: CockpitRoomFacts?, serviceVerified: Bool) {
         guard let client, let userID, let room = sdkRoom(registration.roomID), room.membership() == .joined else {
             return (nil, false)
@@ -7212,7 +7277,7 @@ public final class InboxModel {
     }
 
     /// Leaving is a membership event, and while the login lives the bridge reports everything up to it as read
-
+    /// (docs/BRIDGE-WEG.md, finding E). So the rooms go only after every logout is confirmed. Without a client
     /// there is no confirmation either. Returns whether the rooms were left.
     static func disconnecting(bridge: (logins: () async throws -> [String], logout: (String) async throws -> Void)?,
                               leaveRooms: () async -> Void) async -> Bool {
@@ -7248,8 +7313,10 @@ public final class InboxModel {
         return data
     }
 
-    /// Track explicitly accepted invitations until the SDK catches up. The server has no trusted bot list here.
-    private func refreshInviteSubscriptions() {
+    /// Joins pending bridge invites, one after the other: a new login brings hundreds at once. In a task of its own,
+    /// because every room update cancels the running refresh and a cancelled join would look like a failed one.
+    /// Asks the client's full room set, the list of `sdkRooms` is limited by its pages.
+    private func joinBridgeInvites() {
         guard joinTask == nil else {
             joinsAskedAgain = true
             return
@@ -7257,19 +7324,39 @@ public final class InboxModel {
         joinTask = Task { [weak self] in
             repeat {
                 self?.joinsAskedAgain = false
-                await self?.updateInviteSubscriptions()
+                await self?.runBridgeJoins()
             } while self?.joinsAskedAgain == true && !Task.isCancelled
             if !Task.isCancelled { self?.joinTask = nil }
         }
     }
 
-    private func updateInviteSubscriptions() async {
+    private func runBridgeJoins() async {
         guard let client else { return }
         let invited = await Raumliste.einladungen(client)
         guard !Task.isCancelled, self.client === client else { return }
         let invitedIDs = Set(invited.map { $0.id() })
         pendingJoins.keep(invited: invitedIDs)
         endFollowingJoins(except: invitedIDs)
+        var joined: [String] = []
+        for room in invited where !Task.isCancelled {
+            let id = room.id()
+            guard !pendingJoins.isHeld(id) else { continue }
+            let route = await joinRoute(for: room)
+            // No hold here: a new invite often comes before its inviter, and the next sync settles the route.
+            guard case .marker = route else {
+                if route == .refused { Self.log.debug("bridge invite left alone") }
+                continue
+            }
+            pendingJoins.hold(id, for: PendingJoins.afterJoin)
+            do {
+                try await join(room, route)
+                joined.append(id)
+            } catch {
+                pendingJoins.hold(id, for: PendingJoins.afterFailure)
+                Self.log.error("bridge join failed: \(Self.failureCode(error), privacy: .private)")
+            }
+        }
+        await followJoins(joined)
     }
 
     /// A join over REST goes past the SDK, and a sync already under way can miss it. The room would stay an invite
@@ -7386,7 +7473,7 @@ public final class InboxModel {
     // MARK: Service-side mute (com.beeper.mute)
 
     /// Reads the service's own mute for the three services that carry one. Nothing is written: the state only shows
-
+    /// in the room summary, so a read cannot become an order back to the bridge (docs/CHAT-AKTIONEN.md).
     func readBridgeMutesIfDue() {
         guard muteReadTask == nil, !needsSignIn, let stored = session else { return }
         let candidates = rooms.filter { !$0.isInvite && ChatActionCatalog.supportsMute($0.network) }.map(\.id)
@@ -7433,10 +7520,10 @@ public final class InboxModel {
 
     // MARK: Private
 
-    private nonisolated static let log = Logger(subsystem: "org.example.pling.source", category: "inbox")
+    private nonisolated static let log = Logger(subsystem: "org.example.pling", category: "inbox")
     /// Message texts and pictures pass through here, so nothing of it may reach the system's URL cache on disk.
     static let http = URLSession(configuration: .ephemeral)
-
+    /// Events per room in the room list. With fewer, a few late status events push a message out (docs/BRIDGE-WEG.md).
     private static let roomListWindow: UInt32 = 5
     private static let offlineText = "Keine Verbindung zum Server. Pling verbindet sich von selbst wieder."
     private static let signInText = "Deine Anmeldung ist abgelaufen. Melde dich neu an."
@@ -7459,6 +7546,10 @@ public final class InboxModel {
     /// A stored session needs no discovery: a start without network must still reach the local chats.
     private func makeClient(homeserverURL: String) async throws -> Client {
         try await clientBuilder().homeserverUrl(url: homeserverURL).build()
+    }
+
+    private func makeClient(discovering homeserver: String) async throws -> Client {
+        try await clientBuilder().serverNameOrHomeserverUrl(serverNameOrUrl: homeserver).build()
     }
 
     private func clientBuilder() throws -> ClientBuilder {
@@ -7487,6 +7578,7 @@ public final class InboxModel {
         #endif
     }
 
+    // Own sends need not move the unread count or the SDK room-list marker (#82, #93).
     private func sendevorschau(_ id: String, event: String?, txn: String?) {
         guard lastMessages.bestaetigt(id, event: event, txn: txn) else { return }
         raumLesestand.neu([id])
@@ -7795,6 +7887,7 @@ public final class InboxModel {
                                             fehler: { Self.log.error("client pause failed: \(String(describing: $0), privacy: .private)") })
     }
 
+    /// The client's pause in its line (#81): it runs only while `client` is still the paused one when its turn comes. A
     /// move to the front meanwhile (`appImVordergrund` clears `pausierterClient` before it resumes) drops it, so no
     /// pause lands after that resume and leaves the stores closed in front.
     private func pausiereImSpeicher(_ client: Client) async throws {
@@ -7811,6 +7904,7 @@ public final class InboxModel {
         }
     }
 
+    /// The client's resume in its line (#81): after any pause still on its way, never beside it.
     private func setzeImSpeicherFort(_ client: Client) async throws {
         try await Hintergrundpause.nacheinander(speicherreihe) {
             Self.log.notice("client resumes")
@@ -7877,6 +7971,8 @@ public final class InboxModel {
         muteReadTask = nil
         pushRuleTask?.cancel()
         pushRuleTask = nil
+        remotePolicyTask?.cancel()
+        remotePolicyTask = nil
         policyReadTask?.cancel()
         policyReadTask = nil
         policySave?.cancel()
@@ -7951,7 +8047,7 @@ public final class InboxModel {
         // its joined snapshot after this diff, especially while scrolling postpones the replacement refresh.
         refreshGeneration += 1
         Diff.apply(updates, to: &sdkRooms) { $0 }
-
+        // Only the rooms a diff brings in are asked for their id (issue #87): asking all of them on every diff was a
         // synchronous SDK call per room on the main thread, and a sync catching up sends many diffs.
         var genannt: [String] = []
         Diff.apply(updates, to: &sdkRoomIDs) { room in
@@ -7985,7 +8081,7 @@ public final class InboxModel {
     private func planeRefresh() {
         let seit = refreshWartetSeit ?? .now
         refreshWartetSeit = seit
-
+        // One refresh at a time (issue #87): a request during a running pass is noted above and served right after it.
         // Starting a second pass beside it read and walked every room again on the main thread while the first one
         // was still awaiting its SDK reads; under a sync backlog the start of build 1974 did little else.
         guard !refreshLaeuft else {
@@ -8029,7 +8125,7 @@ public final class InboxModel {
     }
 
     /// A pass that hangs on an SDK or server read must not hold the list: after `refreshHaengegrenze`, a request that
-
+    /// waits starts the next pass beside it, as every request did before issue #87. The newer pass supersedes the
     /// hanging one (`refreshGeneration`); its late end changes nothing.
     private func wacheUeberRefresh() {
         guard refreshWache == nil else { return }
@@ -8064,7 +8160,7 @@ public final class InboxModel {
     /// Every pass walks all rooms on the main thread and every publication redraws the list and the rail. After a
     /// start the requests keep coming for many seconds (room list pages, last-message checks, a sync catching up), and
     /// two to three publications per second left the main thread of build 1974 busy for a quarter of its time and more
-
+    /// under load (issue #87). While requests keep coming without a pause, or within a second after a pass, each pass
     /// raises the step; the first quiet second sets it back to none, so a single new message still shows after the
     /// short pause. The rows end with the same order, messages and counts; a busy phase only skips states in between.
     nonisolated static func refreshAbstand(_ stufe: Int) -> Duration {
@@ -8100,7 +8196,7 @@ public final class InboxModel {
     }
 
     func refreshSummaries() async {
-        refreshInviteSubscriptions()
+        joinBridgeInvites()
         refreshGeneration += 1
         let generation = refreshGeneration
         let sitzung = lesestandSitzung
@@ -8115,16 +8211,17 @@ public final class InboxModel {
         let eintraege = idsImAuftrag.map { id in
             let eingaben = RaumLesestand<RoomSummary>.Eingaben(art: bridgeRooms.type(of: id), ref: bridgeRooms.ref(of: id),
                                                                gefunden: lastMessages.found[id])
-            return (id, sdkRoomIndex[id].map(Zimmerbox.init), eingaben, raumLesestand.gespeichert(id, eingaben: eingaben, auftrag: auftrag))
+            return (id, sdkRoomIndex[id].map(Zimmerbox.init), eingaben, raumLesestand.gespeichert(id, eingaben: eingaben, auftrag: auftrag),
+                    raumLesestand.vorher(id)?.lookUpMarker?.bestaetigt)
         }
         let roh = await Task.detached(priority: .userInitiated) { () -> [RoomSummary?] in
             var werte: [RoomSummary?] = []
             werte.reserveCapacity(eintraege.count)
-            for (_, zimmer, eingaben, gespeichert) in eintraege {
+            for (_, zimmer, eingaben, gespeichert, vorher) in eintraege {
                 if let gespeichert { werte.append(gespeichert); continue }
                 guard let zimmer else { werte.append(nil); continue }
                 werte.append(await Self.summary(for: zimmer, bridgeType: eingaben.art, bridgeRef: eingaben.ref,
-                                                found: eingaben.gefunden))
+                                                found: eingaben.gefunden, vorher: vorher))
             }
             return werte
         }.value
@@ -8136,20 +8233,19 @@ public final class InboxModel {
         // lets this read replace a later one; only publishing below waits for the newest refresh.
         if sitzung == lesestandSitzung {
             var gelesen: [String: (RoomSummary?, RaumLesestand<RoomSummary>.Eingaben)] = [:]
-            for ((id, _, eingaben, gespeichert), wert) in zip(eintraege, roh) where gespeichert == nil {
+            for ((id, _, eingaben, gespeichert, _), wert) in zip(eintraege, roh) where gespeichert == nil {
                 gelesen[id] = (wert, eingaben)
             }
             raumLesestand.speichere(gelesen, behalte: Set(sdkRoomIndex.keys), auftrag: auftrag)
         }
-        // Superseded and not overdue: the newer pass shows its rows, this one would walk every room for nothing
-
+        // Keep superseded reads, but let the newer pass derive and publish the rows (#87).
         guard istNeuesterRefresh(generation) || zeigtUeberholt(generation, sitzung: sitzung) else { return }
         let now = Date()
         let ghosts = eigeneGhosts
-        for ((id, zimmer, _, _), summary) in zip(eintraege, roh) {
+        for ((id, zimmer, _, _, _), summary) in zip(eintraege, roh) {
             guard let room = zimmer?.raum, var summary else { continue }
             // A logout still owes this room, or it belongs to a network without a login: it stays out of the list
-
+            // until the server confirmed the leave (docs/MEHRFACHKONTEN.md, "Abmelden").
             // A logged-out login's rooms are only hidden until the same account answers again.
             guard !cleanup.hides(id), !hiddenRooms.hides(id) else { continue }
             summary.loginID = loginFor(summary)
@@ -8186,7 +8282,7 @@ public final class InboxModel {
                 summary.isMarkedUnread = true
                 summary.unread = max(summary.unread, 1)
             }
-            if let marker = summary.lookUpMarker, let source = lookUpSource(for: room, id: id, gelistet: marker.gelistet) {
+            if let marker = summary.lookUpMarker, let source = lookUpSource(for: room, id: id, gelistet: marker.abgleich) {
                 lookUps.append(.init(id: id, marker: marker, source: source))
             }
             next.append(summary)
@@ -8252,7 +8348,7 @@ public final class InboxModel {
         } else if !next.isEmpty {
             initialLoadDone = true
             let ms = (ContinuousClock.now - createdAt).components
-            Logger(subsystem: "org.example.pling.source", category: "perf")
+            Logger(subsystem: "org.example.pling", category: "perf")
                 .info("room list visible \(ms.seconds * 1000 + ms.attoseconds / 1_000_000_000_000_000, privacy: .public) ms after launch, rooms \(next.count, privacy: .public)")
         }
         onUnreadChange?()
@@ -8286,10 +8382,13 @@ public final class InboxModel {
             reactionListeners[id] = listener
             reactionHandles[id] = room.subscribeToMessageLikeEvents(
                 eventType: messageLikeEventTypeFromString(s: "m.reaction"), listener: listener)
-            // A reaction is taken back with a redaction; only another look makes the row fall back to the message.
             let ruecknahme = ReaktionsListener()
             ruecknahme.onEvent = { [weak self] _ in
-                Task { @MainActor [weak self] in self?.lastMessages.lookAgain(id) }
+                Task { @MainActor [weak self] in
+                    self?.raumLesestand.verwerfe(id)
+                    self?.lastMessages.nachAktualisierung(id)
+                    self?.planeRefresh()
+                }
             }
             redactionListeners[id] = (ruecknahme, room.subscribeToMessageLikeEvents(
                 eventType: messageLikeEventTypeFromString(s: "m.room.redaction"), listener: ruecknahme))
@@ -8373,7 +8472,7 @@ public final class InboxModel {
     }
 
     /// The reacted-to message: from the open timeline when it is there, else a focused read-only timeline. The focused
-
+    /// path sends no receipt and reports no undecryptable events (`docs/MCP-PLAN.md` §3); without an answer the hint is
     /// dropped rather than guessed.
     private func reactionTarget(roomID: String, eventID: String) async -> Reaktionsziel? {
         if let cached = reactionTargets[eventID] { return cached }
@@ -8490,14 +8589,14 @@ public final class InboxModel {
         let counts = BridgeRoomCounts(rooms: rooms, index: bridgeRooms)
         guard counts != loggedBridgeCounts else { return }
         loggedBridgeCounts = counts
-        counts.log(to: Logger(subsystem: "org.example.pling.source", category: "bridge"))
+        counts.log(to: Logger(subsystem: "org.example.pling", category: "bridge"))
     }
 
     private func logActivityCounts() {
         let counts = RoomActivityCounts(rooms: rooms)
         guard counts != loggedActivityCounts else { return }
         loggedActivityCounts = counts
-        counts.log(to: Logger(subsystem: "org.example.pling.source", category: "bridge"))
+        counts.log(to: Logger(subsystem: "org.example.pling", category: "bridge"))
     }
 
     private func lookUpSource(for room: Room, id: String, gelistet: LastMessagePage.Vorgaenger? = nil) -> LastMessageSource? {
@@ -8612,7 +8711,7 @@ public final class InboxModel {
     private func aktuelleListenmitglieder(_ next: [RoomSummary]) -> [RoomSummary] {
         next.filter { row in
             // A restored own-leave notice was decided with the own user as sender; after a restart whose sender read
-
+            // failed it still hides the row (review #52 F1). A rejoin changes the membership and lists it again.
             if row.membership == .left, row.removalNotice == ChatRemovalRule.ownLeaveNotice { return false }
             return row.removalNotice == "Chat konnte nicht entfernt werden."
                 || !ChatRemovalRule.hidesFromRoomList(membership: row.membership,
@@ -8626,7 +8725,7 @@ public final class InboxModel {
     ///
     /// `nur`: the rooms a diff named. A membership changes only with a diff that names its room, so the other rows
     /// keep what was read for them; a row not read since it was listed is always read. Reading every row on every diff
-
+    /// was a synchronous SDK call per room on the main thread (issue #87). Nil reads every row.
     func aktualisiereListenmitgliedschaften(nur genannt: Set<String>? = nil) {
         let ids = Set(rooms.map(\.id))
         for id in Array(listenMitgliedschaftTasks.keys) where !ids.contains(id) {
@@ -8686,6 +8785,7 @@ public final class InboxModel {
         if geaendert { show(next) }
     }
 
+    // MARK: Rooms the service removed (docs/GELOESCHTE-CHATS.md)
 
     /// Leaves and forgets rooms whose bridge removed them, and keeps a kicked Matrix room with its note. Only a room
     /// the app saw joined before is removed automatically; old stock stays for the deliberate cleanup in the settings.
@@ -8743,7 +8843,7 @@ public final class InboxModel {
                 if room.membership == .joined, !room.hasTombstone {
                     joinedRoomHistory[room.id] = room.network.rawValue
                     removalNotices[room.id] = nil
-
+                    // A group left in Pling and joined again by its bridge: the service refused the leave (#84).
                     if let note = ChatRemovalRule.noticeAfterReturn(leftIn: leftByUser.network(of: room.id),
                                                                    membership: room.membership) {
                         returned.append((room.name, note))
@@ -9105,14 +9205,16 @@ public final class InboxModel {
         return true
     }
 
-    /// Collects the room's facts. What they mean is `RoomClassifier`'s decision. `found` is what a look-up brought up
-    /// for a room the room list has no message for.
+    /// Collects SDK facts and lookup results for `RoomClassifier`.
     nonisolated static func summary(for zimmer: Zimmerbox, bridgeType: BridgeRoomType?,
-                                    bridgeRef: BridgeRoomRef? = nil, found: LastMessage? = nil) async -> RoomSummary? {
+                                    bridgeRef: BridgeRoomRef? = nil, found: LastMessage? = nil, vorher: LastMessage? = nil) async -> RoomSummary? {
         let room = zimmer.raum
         guard let info = try? await room.roomInfo() else { return nil }
         let isInvite = info.membership == .invited
-        let listed = LatestFact(await room.latestEvent())
+        let vorschau = ListenVorschau(await room.latestEvent(), vorher: isInvite ? nil : vorher,
+                                      unread: max(Int(info.numUnreadMessages), Int(info.notificationCount)),
+                                      behind: info.notificationCount > info.numUnreadMessages)
+        let listed = vorschau.gelistet
         let latest = isInvite ? listed : listed.completed(by: found)
         let name = Self.cleanRoomName(info.displayName ?? info.rawName ?? room.id())
         let canSend = info.powerLevels?.canOwnUserSendMessage(message: .roomMessage)
@@ -9186,12 +9288,7 @@ public final class InboxModel {
         if case .message(let shown) = latest { summary.reaktion = shown.reaktion }
         if info.membership == .joined {
             if case .invite = listed { summary.hasLeftoverInvite = true }
-            // More on the server than the SDK saw: late status events can push a message out of the room list's window.
-            // Every room's first look of the session checks the stored last message against the server (report
-            // 16.11.2026): a row must not keep Friday's message because the room list never saw today's.
-            summary.lookUpMarker = LastMessageMarker(listed, unread: max(Int(info.numUnreadMessages), Int(info.notificationCount)),
-                                                     behind: info.notificationCount > info.numUnreadMessages,
-                                                     startabgleich: true)
+            summary.lookUpMarker = vorschau.marker
         }
         return summary
     }
@@ -9285,7 +9382,7 @@ extension InboxModel {
     }
 
     /// One voice message for the assistant (F3), downloaded without the media cache and only into the assistant's own
-
+    /// folder. `getMediaContent` would fill the unencrypted SDK media store (`docs/MCP-PLAN.md` §10.9).
     public func assistantMediaFile(roomID: String, eventID: String,
                                    tempDir: URL) async -> (url: URL, seconds: Double?)? {
         guard let client, let room = sdkRooms.first(where: { $0.id() == roomID }) else { return nil }
@@ -9303,7 +9400,7 @@ extension InboxModel {
               let path = try? handle.path() else { return nil }
         // The handle deletes its file when it goes away; keep one copy inside the assistant's 0700 folder.
         let name = audio.filename.split(whereSeparator: { $0 == "/" || $0 == ":" }).last.map(String.init) ?? "sprachnachricht"
-        let target = tempDir.appendingPathComponent("pling-source-mn-\(UUID().uuidString)-\(name)")
+        let target = tempDir.appendingPathComponent("mn-\(UUID().uuidString)-\(name)")
         do { try FileManager.default.copyItem(at: URL(fileURLWithPath: path), to: target) } catch { return nil }
         return (target, audio.info?.duration)
     }
@@ -9422,6 +9519,7 @@ extension InboxModel {
         case failed
     }
 
+    /// The fixed read path from `docs/MCP-PLAN.md` §3: a focused timeline with no context, no receipt tracking and
     /// no UTD reports. It never uses the chat model, the room selection or a live timeline.
     private func mcpRead(_ id: String, in room: Room, names: [String: String], encrypted: Bool) async -> MCPRead {
         guard let timeline = try? await room.timelineWithConfiguration(configuration: TimelineConfiguration(
@@ -9509,7 +9607,7 @@ public struct NotificationException: Identifiable, Hashable, Sendable {
 /// Writes the read watermarks on one serial utility queue: a later snapshot can never be overwritten by an older
 /// one, and a flush on app termination loses nothing.
 final class Wasserzeichenablage: @unchecked Sendable {
-    private static let queue = DispatchQueue(label: "org.example.pling.source.wasserzeichen", qos: .utility)
+    private static let queue = DispatchQueue(label: "org.example.pling.wasserzeichen", qos: .utility)
     private let defaults: UserDefaults
     private let schluessel: String
     init(defaults: UserDefaults, schluessel: String) { self.defaults = defaults; self.schluessel = schluessel }

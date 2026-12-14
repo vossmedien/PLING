@@ -34,6 +34,7 @@ struct LastMessagePage: Equatable, Sendable {
         self.neuesteReaktion = neuesteReaktion
     }
 
+    /// The SDK list has no event id. A later server event can have an earlier clock (#93).
     /// Only displace a specific older entry proved by this same newest-first page.
     struct Vorgaenger: Hashable, Sendable {
         let date: Date

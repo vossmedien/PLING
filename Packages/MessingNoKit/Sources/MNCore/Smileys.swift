@@ -49,7 +49,7 @@ public enum SmileyWandler {
         Eintrag(kuerzel: "(H)", emoji: "❤️", brauchtLinksRand: true),
         Eintrag(kuerzel: "(k)", emoji: "😘", brauchtLinksRand: true),
         Eintrag(kuerzel: "(K)", emoji: "😘", brauchtLinksRand: true),
-
+        // Classic smileys, documented in docs/EMOJI.md.
         Eintrag(kuerzel: ":'-(", emoji: "😢", brauchtLinksRand: false),
         Eintrag(kuerzel: ":'(", emoji: "😢", brauchtLinksRand: false),
         Eintrag(kuerzel: ":-)", emoji: "🙂", brauchtLinksRand: false),

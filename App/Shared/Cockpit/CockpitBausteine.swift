@@ -1,9 +1,10 @@
 import MNCockpit
 import SwiftUI
 
+/// The cockpit chat's own colors (#65 B, Entscheidung 7). The accent stays the theme's turquoise (`Theme.cyan`).
 /// Amber only for "wartet auf dich", rose only for stop and failure; project tiles from blue, violet, green and rose,
 /// never amber. Every text pair reaches 4.5:1 on the card and list surfaces of all themes, dark and light
-
+/// (values and ratios: handoffs/2026-11-12-cockpit-chat-gestaltung/README.md).
 enum CockpitFarben {
     static let wartet = Color.dynamisch(GlitchFarbwert(dunkel: 0xF2B55C, hell: 0x8A5A00))
     static let wartetRahmen = Color.dynamisch(GlitchFarbwert(dunkel: 0xF2B55C, hell: 0xB77A0A))
@@ -152,8 +153,13 @@ struct CockpitStatusZeile: View {
     var body: some View {
         HStack(spacing: 5) {
             Circle().fill(model.statusLine == nil ? Theme.cyan : CockpitFarben.stopp).frame(width: 6, height: 6)
+            #if os(iOS)
+            Text(model.transportProblem != nil ? "Verbindung prüfen" : model.hasCurrentStatus ? "Details im Chat" : "Warte auf den Mac")
+                .font(.caption).textCase(nil).foregroundStyle(Theme.textSecondary)
+            #else
             Text(model.statusLine ?? "verbunden").font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
+            #endif
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("cockpit.status")

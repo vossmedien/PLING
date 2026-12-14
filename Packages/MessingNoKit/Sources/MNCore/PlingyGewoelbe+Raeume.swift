@@ -27,7 +27,7 @@ extension PlingyGewoelbe {
             staerkungen[staerkung] = neu
             if staerkung == .leben {
                 // Never below what the run brought in (A7): the strengthening adds one on top. It raises only the
-
+                // highest life and heals nothing (Konzept B.2, X1); the run's life limit (#25) holds here too.
                 maxLeben = min(PlingyDurchlauf.lebenGrenze,
                                max(maxLeben + 1, Self.lebenStart + neu + startLebenBonus))
             }

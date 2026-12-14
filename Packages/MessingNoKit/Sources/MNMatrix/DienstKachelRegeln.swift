@@ -8,7 +8,7 @@ public extension DienstEintrag {
     /// and "Alles als gelesen markieren" bring it to zero. Its web page shows the same account, and the service's own
     /// counter also holds what the app cannot read away: a chat the bridge has no room for, a reaction, a followed
     /// chat whose receipt stays private, a notification that is no message. Added on top, that left a number nothing
-
+    /// in the app could clear (#78). A web-only tile has no chats; there the page's counter is the number.
     func ungelesen(nativ: (ServiceLoginRef) -> Int, web: (UUID) -> Int) -> Int {
         if let eintrag = self.nativ { return nativ(eintrag) }
         return webKontoIDs.reduce(0) { $0 + web($1) }
@@ -92,7 +92,7 @@ public enum DienstKachelRegeln {
     /// The name of a tile's row in the settings list. With one tile of the service the service stands alone; with
     /// several, each row names its account — the bridge login, or the web account. A web-only tile must not read as
     /// the service itself: next to "Backseed - …" a second row "Slack" hid which account it was, while the first
-
+    /// row's state line spoke of another web account than that row (build 1824, #73).
     /// - Parameters:
     ///   - dienst: the service's display name ("Slack").
     ///   - mehrere: the service has more than one tile, so the rows need telling apart.

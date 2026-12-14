@@ -2,10 +2,11 @@
 import AVFoundation
 import MNMatrix
 
+/// Lab only (#64): the iPhone app sends an invented tone through the real `ConversationModel.sendVoice`, then loads
 /// its own voice note back and prepares it the way the bubble and the transcript do. Active only with
 /// `MN_DEBUG_SPRACHE=1`, for the lab login on a loopback homeserver and in the chat `MN_DEBUG_ROOM` names: a real
 /// account or another chat never gets the tone. No microphone, no real recording.
-
+/// Writes `sprachnachricht.txt` into the app's documents; `handoffs/2026-11-12-sprachnachricht-format/labor.sh`
 /// reads it and checks the uploaded file on the server.
 @MainActor
 enum LaborSprachnachricht {
@@ -75,7 +76,7 @@ enum LaborSprachnachricht {
 
     /// Two seconds of 440 Hz that grow from silence to full level, as AAC like the real recorder writes it.
     private static func aufnahme() throws -> URL {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("pling-source-messingno-\(UUID().uuidString).m4a")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("messingno-\(UUID().uuidString).m4a")
         let rate = 44_100.0
         let ziel = try AVAudioFile(forWriting: url, settings: [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: rate,
                                                                AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: 96_000])

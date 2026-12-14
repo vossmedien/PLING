@@ -1,7 +1,7 @@
 import Foundation
 
 /// What one model session said about one section. Text only: structured output is blocked by the content filter
-
+/// for intimate chats (`docs/MCP-PLAN.md` §10.2), and the answer is composed by code anyway.
 public enum AskModelRead: Equatable, Sendable {
     /// Short points that name what the section says. Never line numbers, never sources.
     case points([String])
@@ -15,7 +15,7 @@ public enum AskModelRead: Equatable, Sendable {
 
 /// The one model seam. `MNAsk` knows no framework, so the tests need no model and no network. The app has exactly
 /// one adapter (Apple's `SystemLanguageModel`, optionally Private Cloud Compute behind the N13 switch); there is no
-
+/// general `LanguageModel` import and no provider package (`docs/MCP-PLAN.md` §10.7).
 public protocol AskModel: Sendable {
     /// Whether a model can answer at all. `allowCloud` is the N13 switch; it never changes the room rules.
     func availability(allowCloud: Bool) async -> AskModelAvailability
@@ -77,6 +77,7 @@ public enum AskPrompt {
     }
 }
 
+/// Fixed patterns for a refusal that still arrives as text (`docs/MCP-PLAN.md` §10.2). The lab decides them; this
 /// list is deliberately short and visible.
 public enum AskRefusal {
     public static let patterns = [

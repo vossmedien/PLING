@@ -4,8 +4,8 @@ import Foundation
 /// with the room keys of this device, and those live in the SDK's crypto store; an extension reaches the app's files
 /// only through a shared App Group container. The Mac keeps its store where it was.
 public enum PushAblage {
-    public static let gruppe = "group.org.example.pling.source"
-    static let unterpfad = "Library/Application Support/PlingSource/matrix"
+    public static let gruppe = "group.org.example.pling"
+    static let unterpfad = "Library/Application Support/MessingNo/matrix"
     static let identitaet = "store-identity.json"
     static let reparatur = "repair-journal.json"
     static let kryptoSpeicher = "data/matrix-sdk-crypto.sqlite3"

@@ -8,6 +8,7 @@ public enum StatusStoryState {
     /// Across all feeds, the status family never carries more than this many ids.
     public static let maxSeenTotal = 200
 
+    /// What counts as a story in a status feed (#66): media and a plain text status alike. The row preview, the
     /// unseen count and both feeds use this one rule, so the row never shows an older picture as the newest story.
     /// A notice is the bridge bot speaking, not a contact's status, and stays out, as in the room list.
     public static func istStory(_ kind: MessageKind) -> Bool {
@@ -29,6 +30,7 @@ public enum StatusStoryState {
         }
     }
 
+    /// The loaded window already holds the room's newest event (#66). A timeline may first deliver older, locally
     /// stored stories; such a window must not fix the preview for this room time. One second covers the rounding of
     /// the two clocks. `neuesteZeile` is the newest message row of any kind, so a deleted status on top still counts.
     public static func fensterAktuell(neuesteZeile: Date?, raumZeit: Date?) -> Bool {

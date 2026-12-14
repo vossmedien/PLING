@@ -79,6 +79,13 @@ struct InboxView: View {
             .onChange(of: phase) { _, neu in
                 if neu == .background { model.inbox.releaseHeldRoom() }
             }
+            // AppKit also reports reactivation for a window hosted outside a SwiftUI Scene.
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                Task {
+                    await model.nativeMessages.loadChats()
+                    if let id = model.selectedIMChatID { await model.nativeMessages.loadMessages(for: id) }
+                }
+            }
             .background {
                 if let vorwaermModell {
                     // Covered and untouchable: builds the first chat's timeline and view once, so the user's first
@@ -171,7 +178,7 @@ private struct BreitenCursor: NSViewRepresentable {
 
 struct MatrixLoginView: View {
     @Environment(AppModel.self) private var model
-    @State private var homeserver = ""
+    @State private var homeserver = "https://messingno.46.225.219.193.sslip.io"
     @State private var username = ""
     @State private var password = ""
     @State private var busy = false
@@ -184,7 +191,7 @@ struct MatrixLoginView: View {
                 .font(.system(size: 13)).foregroundStyle(Theme.textSecondary).multilineTextAlignment(.center).frame(maxWidth: 380)
             Form {
                 TextField("Server", text: $homeserver)
-                TextField("Benutzer", text: $username, prompt: Text("Name")).accessibilityIdentifier("login.user")
+                TextField("Benutzer", text: $username, prompt: Text("chris")).accessibilityIdentifier("login.user")
                 SecureField("Passwort", text: $password).accessibilityIdentifier("login.password")
             }
             .formStyle(.grouped)
@@ -206,7 +213,7 @@ struct MatrixLoginView: View {
             .buttonStyle(AccentButtonStyle())
             .keyboardShortcut(.defaultAction)
             .accessibilityIdentifier("login.submit")
-            .disabled(busy || homeserver.isEmpty || username.isEmpty || password.isEmpty)
+            .disabled(busy || username.isEmpty || password.isEmpty)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

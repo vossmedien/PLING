@@ -228,6 +228,7 @@ public enum LinkText {
         return gleicheAdresse || sichtbar.contains(adresse) ? anzeige : "\(anzeige) (\(adresse))"
     }
 
+    /// The body a text, notice or emote shows (#86): `body` itself, unless its `formatted_body` links to a target the
     /// body does not name (a bot's `<a href="…">hier</a>`, a Telegram text link, a `mailto:` behind a name). Then the
     /// HTML's words with each link as `[text](href)` (`markdown(html:)`, the caption's rule), so the link stays
     /// tappable. Above `grenze` the body stays: the HTML would only be cut to its words.
@@ -247,7 +248,7 @@ public enum LinkText {
             let schema = ziel.lowercased()
             if schema.hasPrefix("http://") || schema.hasPrefix("https://") {
                 guard !istMatrixTo(ziel), !body.contains(ziel) else { return false }
-                // A host without a dot (`https://localhost/x`) has no key: the body does not name it.
+                // A host without a dot (`https://intranet/x`) has no key: the body does not name it.
                 guard let gesucht = schluessel(ziel) else { return true }
                 if woerter == nil {
                     woerter = Set(body.split(whereSeparator: \.isWhitespace).prefix(maxWoerter).compactMap { schluessel(String($0)) })
@@ -311,7 +312,7 @@ public enum LinkText {
     }()
 
     /// Every web address (also `www.…` without scheme), mail address and phone number in plain text, the one rule for
-
+    /// every message bubble and caption on Mac and iPhone (#86). Only `http`, `https`, `mailto` and `tel` targets: a
     /// `javascript:` or an app scheme never becomes tappable.
     ///
     /// A phone number opens `tel:` with its digits and a leading `+`; an extension (`;12`, `,12`) is not dialled. It

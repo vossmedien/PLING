@@ -108,7 +108,7 @@ private struct AccountForm: View {
                 TextField("Name", text: $draft.displayName, prompt: Text("z. B. Slack Firma"))
                     .accessibilityIdentifier("account.name")
                 if needsURL || draft.url != nil {
-                    TextField("Adresse", text: $urlText, prompt: Text("https://chat.example.org"))
+                    TextField("Adresse", text: $urlText, prompt: Text("https://chat.firma.de"))
                         .accessibilityIdentifier("account.url")
                 }
                 Toggle("Mitteilungen anzeigen", isOn: $draft.notificationsEnabled)

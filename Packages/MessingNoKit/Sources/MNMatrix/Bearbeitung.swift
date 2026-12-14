@@ -5,7 +5,7 @@ import Foundation
 /// A Matrix edit is an `m.replace`; the bridge forwards it and refuses what the room's `com.beeper.room_features`
 /// rule out (`mautrix-go bridgev2/portal.go:1645-1666`: `edit`, `edit_max_age`, `edit_max_count`). The room's own
 /// features therefore decide first. Without them the table below applies, read from the bridges' `GetCapabilities`
-
+/// at the running versions (docs/CHAT-AKTIONEN.md, „Nachrichten bearbeiten“). No guess: a service whose bridge source
 /// was not read, or whose ability depends on the chat (X without XChat keys), only offers editing when its room says so.
 public enum Bearbeitungsregel {
     public struct Regel: Equatable, Sendable {
@@ -39,6 +39,7 @@ public enum Bearbeitungsregel {
         return standard(netz)
     }
 
+    /// The bridge source defaults for a room without features (sources: docs/CHAT-AKTIONEN.md).
     public static func standard(_ netz: Network) -> Regel {
         switch netz {
         // mautrix-whatsapp `pkg/connector/capabilities.go:59,186-187`

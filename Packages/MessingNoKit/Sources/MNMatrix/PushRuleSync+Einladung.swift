@@ -1,16 +1,17 @@
 import Foundation
 
 /// WhatsApp opens a new chat by inviting the user from `@whatsappbot` and joins it at once by double puppeting
-
-
+/// (`fi.mau.will_auto_accept`, docs/BRIDGE-WEG.md). The server's `.m.rule.invite_for_me` still pushes that invite: a
+/// second notification next to the message that opened the chat, and one that says nothing (#67, a story reaction of
 /// somebody without a chat so far). This `override` stands before the server's rule and keeps exactly that invite off
 /// the phone; the message pushes because the account is already in the room.
 ///
 /// Only WhatsApp: the other bridges have no double puppeting, the account joins only when the app runs, and until
-
+/// then the invite is the only notification a new chat gets (review #67). An invite from a person is untouched.
 extension PushRuleSync {
-    static let einladungRuleID = "org.example.pling.source.bridgeinvite"
+    static let einladungRuleID = "org.example.pling.bridgeinvite"
 
+    /// The WhatsApp bridge's bot on the user's own server (`docs/BRIDGES.md`).
     static func einladungRule(userID: String) -> [String: Any] {
         let server = userID.split(separator: ":", maxSplits: 1).dropFirst().first.map(String.init) ?? "*"
         let conditions: [[String: Any]] = [

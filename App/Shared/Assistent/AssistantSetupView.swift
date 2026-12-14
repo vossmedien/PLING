@@ -66,7 +66,7 @@ struct AssistantSetupView: View {
                     Text("Externe KI (Amazon Bedrock, EU)").font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Text("Fragen und die dafür nötigen Nachrichtenausschnitte gehen verschlüsselt an Amazon Bedrock "
-                        + "in der EU (Stockholm). Die Prüfung des Schlüssels und Antworten können Kosten verursachen. "
+                        + "in der EU (Stockholm). Laut AWS werden sie nicht gespeichert und nicht zum Training verwendet. "
                         + "Bei externer KI werden auch die auf dem Gerät erkannten Sprach-Transkripte als Text gesendet.")
                         .font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)

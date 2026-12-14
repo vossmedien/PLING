@@ -2,6 +2,7 @@ import Foundation
 import MatrixRustSDK
 import MNCockpit
 
+/// The SDK side of `CockpitGeraeteNachweis` (#62). Pling runs it for the service's device, the service for
 /// Pling-Mac; both with their own client, so each end judges by the identity it verified itself in a SAS.
 public enum CockpitGeraetePruefung {
     public typealias Abruf = @Sendable (URLRequest) async throws -> (Data, URLResponse)

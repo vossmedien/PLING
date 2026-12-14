@@ -189,7 +189,7 @@ struct PlingMark: View {
 
     // The rest loop runs on the render server (`PlingRuheSchleife`), not in a `TimelineView`: the periodic
     // timeline kept the hosting window laying out on every display frame (about 240 passes per second, 24–38 %
-
+    // CPU of the idle Mac app, Build 1342), although its frame changes only every 0.3 s. The 2.4 s pling
     // had a timeline as well, about 100 window layouts per incoming message in front; it now runs on the render server
     // as well (`PlingRuheSchleife.plingAnimation`).
     var body: some View {
@@ -316,3 +316,4 @@ struct PlingLeerzustand: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
+

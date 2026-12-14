@@ -1,6 +1,7 @@
 import MNCockpit
 import SwiftUI
 
+/// Settings page of the cockpit chat on the Mac (package 2c, concept `docs/design/cockpit-chat-2c/`): service on,
 /// sign-in, coupling with Pling's own emojis, device pins, take-over. The rules live in `CockpitEinrichtung`;
 /// this page only shows its step. Without a setup (lab without a scene) it says so.
 struct SettingsCockpitPage: View {
@@ -24,6 +25,7 @@ private struct CockpitEinrichtungsFormular: View {
     @State private var zeigeToken = false
     @State private var detailOffen = Self.laborDetailOffen
 
+    /// Lab only: `MN_DEBUG_COCKPIT_DETAIL=1` opens the technical detail, for a picture of its content (#46).
     private static var laborDetailOffen: Bool {
         #if DEBUG
         ProcessInfo.processInfo.environment["MN_DEBUG_COCKPIT_DETAIL"] == "1"
@@ -35,7 +37,7 @@ private struct CockpitEinrichtungsFormular: View {
     var body: some View {
         Form {
             schritte
-
+            // #46: right under the steps, so a failed step is seen without scrolling past the form.
             if let fehler = einrichtung.fehler {
                 Section {
                     Label(fehler, systemImage: "exclamationmark.triangle.fill")
@@ -165,9 +167,10 @@ private struct CockpitEinrichtungsFormular: View {
         }
     }
 
+    /// #39: the SDK refuses to verify a verified account again. A button that cannot work is not offered; the page
     /// says when coupling becomes possible. Pling learns of a changed identity with its next sync, so the state
     /// shown can be older than the account's; "Erneut prüfen" reads it again.
-
+    /// #62: where a coupling is needed, the verified service can be coupled without emojis, on this button only.
     private var koppelnHinweis: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(einrichtung.ohneEmojisMoeglich ? CockpitEinrichtung.ohneEmojisHinweis : CockpitEinrichtung.koppelnNichtMoeglich,
@@ -193,6 +196,7 @@ private struct CockpitEinrichtungsFormular: View {
         }
     }
 
+    /// #46: the error as the service, socket or SDK reported it, cleaned of passwords, tokens and user IDs; only on
     /// request, selectable for a report.
     private func technischesDetail(_ detail: String) -> some View {
         DisclosureGroup("Technisches Detail", isExpanded: $detailOffen) {
@@ -260,7 +264,7 @@ private struct CockpitEinrichtungsFormular: View {
     private var geraeteSektion: some View {
         Group {
             if einrichtung.dienstGeraetAbweichend {
-
+                // The stored coupling names another service device: "Übernehmen" would refuse (#62).
                 Section {
                     Label(CockpitEinrichtung.dienstGeraetGeaendert, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(Theme.magenta).font(.system(size: 12))

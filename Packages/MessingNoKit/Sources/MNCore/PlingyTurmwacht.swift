@@ -1,5 +1,6 @@
 import Foundation
 
+/// Turmwacht (Tower Defense, ≈ 45 s; Board `docs/design/plingy-kurzspiele/board/Main.dc.html`): Spam-Pixel laufen
 /// einen Pfad zum Postfach. In 10 s Aufbau setzt man bis zu drei Filtertürme auf freie Plätze am Pfad, dann rollt
 /// eine Welle mit 20 Pixeln (die letzten drei gepanzert) und zum Schluss der Rauschkönig als langsamer Brocken.
 ///

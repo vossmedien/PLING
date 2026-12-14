@@ -116,6 +116,7 @@ enum SafeText {
         return result
     }
 
+    /// Web, mail and phone addresses become links by the one shared rule (`LinkText.erkannt`, #86).
     private static func erkannt(_ text: String, linkFarbe: Color) -> AttributedString {
         var result = AttributedString(text)
         for fund in LinkText.erkannt(text) {

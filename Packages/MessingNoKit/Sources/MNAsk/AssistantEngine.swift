@@ -432,7 +432,7 @@ public actor AssistantEngine {
                 progress(AssistantProgress(phase: .model, roomsTotal: contextSections.count,
                                            detail: usingExternal ? "Antwort von Amazon Bedrock …" : "Antwort schreiben …"))
                 let request = AskAnswerRequest(question: trimmed, periodTitle: period.title,
-                                               sections: contextSections, previous: usingExternal ? [] : Array(context.suffix(2)))
+                                               sections: contextSections, previous: Array(context.suffix(2)))
                 var read = await activeModel.answer(request, allowCloud: allowCloud, onPartial: onAnswer)
                 try Task.checkCancellation()
                 if await access.isScreenLocked() { throw AssistantEngineError.screenLocked }

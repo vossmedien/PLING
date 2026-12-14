@@ -1,6 +1,7 @@
 import MNMatrix
 import SwiftUI
 
+/// MSC2530 caption in a chat bubble, always whole: a message is never cut behind a "mehr" (#86). The text is
 /// selectable and links are detected like normal text. The caller passes the media width so the caption wraps inside
 /// the picture instead of stretching the bubble or truncating the link.
 struct CaptionText: View {

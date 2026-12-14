@@ -108,6 +108,7 @@ public struct AskSection: Equatable, Sendable, Identifiable {
     }
 }
 
+/// The prefilter from `docs/MCP-PLAN.md` §10.3, steps 4 and 5. All of it is code; the model only reads.
 public enum AskPrefilter {
     /// Words that say nothing about the topic. They would match nearly every message.
     public static let stopwords: Set<String> = [

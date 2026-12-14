@@ -169,7 +169,7 @@ final class AppModel {
         // reported events is the inbox's keychain entry, cleared with the session on sign-out.
         notifications = NotificationService(ablage: inbox.mitteilungsMerker)
         let cockpitStore = CockpitStore(paths: .standard,
-                                        secrets: SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.source.cockpit"))
+                                        secrets: SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.cockpit"))
         cockpit = CockpitModel(store: cockpitStore, mirror: nil, sender: nil)
         self.mcp = MCPHost(inbox: inbox)
         CockpitAnbindung.verbinde(cockpit, mit: inbox)
@@ -263,7 +263,7 @@ final class AppModel {
         }
         selection = inbox.hasStoredSession ? .inbox : accounts.first.map { .account($0.id) }
         leseCookieKennungen()
-
+        // Not every page at once (Build 1376): the selected account now, the rest staggered once the window rests.
         // Ceiling 15 s per wait, upgrade path in `kontenWecken`.
         kontenWecken()
         sleepTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
@@ -318,6 +318,7 @@ final class AppModel {
             // Not forced: the session's own start already asked, unless it is still held (recovery, offline).
             await inbox.refreshBridgeStatusIfNeeded()
         }
+        Task { await nativeMessages.loadChats() }
     }
 
     /// One assistant for the app: same read path, same signed room document as MCP. Its own history and key.
@@ -418,7 +419,7 @@ final class AppModel {
 
     /// The web accounts after the start: the selected one at once, the others one after another, each once the
     /// window rests again (`WebKontenWecken`). Every awake page draws even at alpha 0, and all of them loading together
-
+    /// kept the main thread busy past the start check (Build 1376). A click on an account still wakes it at once
     /// (`select`); the others' notifications arrive a few seconds later. Ceiling: each wait ends after 15 s even while
     /// the window stays busy, so accounts with pages that never settle still all wake, at most 15 s apart (six of
     /// them within 90 s); the upgrade path is to wait for the previous page's load state instead of a fixed bound.
@@ -426,7 +427,7 @@ final class AppModel {
         let gewaehlt: UUID? = if case .account(let id) = selection { id } else { nil }
         for account in accounts { _ = makeSession(for: account) }
         #if DEBUG
-
+        // Lab only: the old start, every page at once, as the red baseline of Scripts/startruhe-labor.sh.
         if ProcessInfo.processInfo.environment["MN_DEBUG_WECKEN_SOFORT"] == "1" {
             for account in accounts { sessions[account.id]?.wake() }
             return
@@ -819,7 +820,7 @@ final class AppModel {
     }
 
     /// Whether the app is in front for the incoming-message effects. `MN_LABOR_VORNE=1` (lab build only) counts the
-
+    /// lab app as in front without taking the focus from the desktop (`Scripts/sync-layouts-labor.sh`).
     private static var appVorne: Bool {
         #if LABOR
         if ProcessInfo.processInfo.environment["MN_LABOR_VORNE"] == "1" { return true }
@@ -827,6 +828,7 @@ final class AppModel {
         return NSApp.isActive
     }
 
+    /// Avoid AppKit status item snapshots for intermediate counts while typing (#92).
     private(set) var menuBarUnread = 0
 
     private func menuBarUnreadVerfolgen(nachAenderung: Bool = false) {
@@ -1000,10 +1002,10 @@ final class AppModel {
 }
 
 /// The local secret for `messingno://ask`. Pling creates it once, readable only by the user (0600), and compares it
-
+/// without an early exit, so a web page cannot use the user's chats by firing a link. The token itself never appears
 /// in a log, an error message, a chat or a file other than this one.
 enum AskToken {
-
+    /// The path the user hands to Raycast; printed in docs/ASSISTENT.md. It sits in the same application-support
     /// folder as the assistant's history, so one place names that path.
     static var file: URL {
         AssistantPaths.standard.directory

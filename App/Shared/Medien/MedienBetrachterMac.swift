@@ -36,7 +36,7 @@ struct MedienBetrachterMac: View {
     @State private var quickLook = QuickLookHandle()
     /// Two-finger horizontal swipes page the gallery; installed only while this viewer is on screen.
     @State private var wisch = MacWischHelfer()
-
+    /// The picture editor above the viewer (#41); paging rests while it is open.
     @State private var bearbeitet: BildEditorAuftrag?
 
     private var posten: MedienPosten? { auswahl.aktuell }
@@ -579,7 +579,7 @@ struct MedienBetrachterMac: View {
     }
 
     #if DEBUG
-
+    /// Lab proof for #83: a preview opened, switched and closed in quick succession, each step without a frame
     /// in between. Switching cleans up and shows a file again before SwiftUI draws; closing cleans up twice
     /// (the button, then the disappearing sheet). QuickLook aborts on a `close()` of a view that is not active.
     private func quickLookHast(_ runden: Int) async {

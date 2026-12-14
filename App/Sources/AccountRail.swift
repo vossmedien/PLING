@@ -82,7 +82,7 @@ struct AccountRail: View {
             PlingyLogoKnopf(breite: 56, pling: PlingSignal.shared.zaehler) { zeigtPlingy = true }
                 // The hidden title bar already keeps the content below the traffic lights (≈37 pt safe area in the
                 // lab shot), and the mark's own raster is empty above the envelope; a small gap is enough to keep it
-
+                // clear of them (#43: it sat 10 pt lower).
                 .padding(.top, 4)
                 .padding(.bottom, 4)
                 .sheet(isPresented: $zeigtPlingy) { plingyBlatt }
@@ -118,7 +118,7 @@ struct AccountRail: View {
                             }
                         }
                         // The folder frames share the rows' frame as well: behind the outer stack they sat 10 pt
-
+                        // above their rows, over the caption before the folder and short of its last caption (#43).
                         .background(alignment: .top) { ordnerSchalen(rows, raster: raster) }
                         .onChange(of: arten, initial: true) { _, neu in RailAblage.laborZeilen = neu }
                         .overlay(alignment: .top) { floatingTile }
@@ -481,11 +481,11 @@ struct AccountRail: View {
     }
 
     /// A small globe in the tile's corner: this service also has a web account, reachable through the same tile.
-
+    /// It stands out to the left only: above the tile it would narrow the gap to the row before (#43).
     @ViewBuilder
     private func webMark(_ kachel: DienstEintrag?) -> some View {
         if let konto = kachel?.konto, kachel?.hatWeb == true {
-
+            // A web side the service signed out is marked in the same place, in the error colour (#73).
             let abgemeldet = model.session(for: konto.id)?.anmeldung == .abgemeldet
             Image(systemName: abgemeldet ? "exclamationmark" : "globe")
                 .font(.system(size: 7, weight: .bold))
@@ -494,7 +494,7 @@ struct AccountRail: View {
                 .background(Circle().fill(Theme.bgRail))
                 .offset(x: -3)
                 // The mark sits on a bridge tile whose caption is the login: it names the web account it speaks of,
-
+                // so it cannot be read as the workspace's or another web account's state (build 1824, #73).
                 .help(abgemeldet
                       ? "Web-Konto „\(DienstKacheln.webName(konto))“ abgemeldet – Rechtsklick: Neu anmelden"
                       : "Web-Konto „\(DienstKacheln.webName(konto))“")
@@ -1209,6 +1209,7 @@ struct AccountRail: View {
 
     // MARK: - Folder mutations
 
+    /// Opening a folder of one service in the chat list also shows that service; a web page stays where it is (#72).
     private func toggleFolder(_ id: UUID) {
         let oeffnet = collapsedFolderIDs.contains(id)
         withAnimation(reorderAnimation) { layout.toggleCollapsed(id) }
@@ -1887,7 +1888,7 @@ private struct AccountTile: View {
                         Circle().fill(Theme.error).frame(width: 10, height: 10)
                             .overlay(Circle().stroke(Theme.bgRail, lineWidth: 2))
                     } else if session?.anmeldung == .abgemeldet {
-
+                        // The service ended the session: the page shows its sign-in (#73).
                         Image(systemName: "exclamationmark")
                             .font(.system(size: 7, weight: .heavy)).foregroundStyle(.white)
                             .frame(width: 12, height: 12)
@@ -1952,13 +1953,13 @@ struct RailButton<Content: View>: View {
 
     private var ruhig: Bool { RuhigeDarstellung.shared.istAktiv }
     /// Centred in its line, a caption's baseline stands 2–2.5 pt above the line's lower edge (the font's descent),
-
+    /// so a name read 12.5 pt above the next tile while two tiles stand 10 pt apart (#43, build 1582). Lowered by
     /// this much, the visible gap under a caption is the gap under a tile; the row keeps its height.
     private static var grundlinienVersatz: CGFloat { 2 }
     /// A contained service's row is as high as its smaller picture and its caption (`RailRaster`), so the gap to the
     /// next picture is the gap between two services.
     private var feld: CGFloat { feldHoehe ?? (kachelGroesse < 40 ? kachelGroesse : Theme.tileSize) }
-
+    /// The caption line and its gap, or nothing for a tile without a caption (#43, build 1582: the empty line made
     /// the gap under a service 24 pt, under a folder's name 10 pt).
     private var beschriftungszeile: CGFloat {
         caption != nil || leereZeileHalten ? RailRaster.bildabstand + RailRaster.beschriftung : 0
@@ -2057,6 +2058,7 @@ enum RailLaborZaehler {
     static var kachelbauten = 0
 }
 
+/// Debug and lab only: body runs of the views a sync update can reach (`Scripts/sync-layouts-labor.sh`). A body that
 /// runs for an update that changes nothing it shows is the waste the lab counts.
 enum SyncLaborZaehler {
     static var koerper: [String: Int] = [:]

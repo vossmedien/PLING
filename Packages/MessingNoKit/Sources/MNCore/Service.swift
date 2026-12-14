@@ -22,7 +22,7 @@ public struct Service: Identifiable, Hashable, Sendable {
     /// Host suffixes that belong to this service (links to them stay in the account's view).
     public let hostHints: [String]
     /// User agent this service needs instead of the system's Safari string. Nil for every service today:
-
+    /// none is known to reject Safari (see docs/WERBEBLOCKER.md); an account override still wins.
     public let userAgentOverride: String?
 
     public init(id: String, name: String, symbol: String, tintHex: String, integration: Integration,

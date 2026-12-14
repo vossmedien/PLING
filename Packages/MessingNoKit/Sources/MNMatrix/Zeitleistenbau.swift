@@ -14,7 +14,7 @@ struct DiffPaket: @unchecked Sendable {
 ///
 /// `TimelineItem.uniqueId()` is only unique inside the timeline instance that issued it: the SDK offers
 /// `internalIdPrefix` exactly so different instances can be told apart. The lab
-
+/// (`Scripts/zeitleisten-identitaet-labor.sh`, 4.11.2026) shows it: of sixteen events of one invented room, four
 /// carried a different `uniqueId` in the second instance. A remembered window from the last visit and a focused
 /// window of another instance therefore bring ids that name *other* messages, and SwiftUI keeps a row's state for
 /// the wrong one.

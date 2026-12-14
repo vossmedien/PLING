@@ -182,7 +182,7 @@ extension PlingySpielView {
                 if let ziel = lauf.wechsel?.ziel {
                     ansage(PlingyText.format("plingy.ansage.modus", ziel.name))
                 }
-
+            // The round bonus (#25): its banner is announced with the other banners above.
             case .bonusLeben:
                 PlingyHaptik.schlag()
             // Die Ansagen der Inhaltsereignisse (U5) kommen mit den Bannern ihres Modus, wie beim Rundenbonus.

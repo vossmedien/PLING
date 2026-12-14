@@ -71,8 +71,8 @@ struct ConversationView: View {
 /// message), and the first chat of this view.
 @MainActor @Observable
 final class Wechselstaffel {
-    /// `defaults write org.example.pling.source messingno.messung.ohneStaffel -bool true` turns the stages and the
-
+    /// `defaults write org.example.pling messingno.messung.ohneStaffel -bool true` turns the stages and the
+    /// timeline's slices off (`Zeitleistenscheibe`), so `Scripts/perf/chatwechsel-app.sh --ohne-staffel` measures
     /// before and after on the same installed build. Read at every switch.
     static let ohneSchalter = "messingno.messung.ohneStaffel"
     static var aus: Bool { UserDefaults.standard.bool(forKey: ohneSchalter) }
@@ -232,7 +232,7 @@ private struct ChatRaumAnsicht: View {
         .sheet(isPresented: $chat.showProfile) {
             ProfileSheet(summary: conversation.summary, roomID: conversation.roomID)
         }
-
+        // An edited copy from the viewer or from another chat's „Weiterleiten“ takes the usual preview (#41).
         .bildKopieAnnahme(raum: conversation.roomID, verdeckt: { chat.showGallery },
                           raeumeWeg: { chat.showGallery = false }) { url in
             uebernimmAnhang([url], aufraeumen: { BildExport.entfernen(url) })
@@ -1030,7 +1030,7 @@ private struct TimelineView: View {
                 ? ende.stapel(anzahl: conversation.rows.count, neueste: conversation.rows.last?.id, ruht: !nutzerRollt)
                 : 0)
             // The album's column, from the scroll view's own width and never from its content: measured inside, it
-
+            // changed with a classic scroll bar, and the bar with the album's height (`Zeitleistenspalte`, #79).
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { breite in
                 rollbereichBreite = breite
                 spaltenBreite = Zeitleistenspalte.breite(rollbereich: breite, rand: 22)
@@ -1077,7 +1077,7 @@ private struct TimelineView: View {
                     // A detached window around a found message has no live end to follow.
                     let neueste = conversation.rows.last?.id
                     // A hover bar growing its row must not pull that row from under the pointer; a new row at the end
-
+                    // (an own message, an incoming one) still does, or a chat at its end hid what just arrived (#89).
                     let hoverHaelt = conversation.zeilenauswahl.aktiv != nil && neueste == ende.neuesteAmEnde
                     let aufbau = scheibe.regel.halteEnde(folgte: vorher, uebernommen: nutzerRollt || !ende.start.offen,
                                                          waechst: lage.inhalt > alt.lage.inhalt + ChatFolgen.ruhe,
@@ -1131,7 +1131,7 @@ private struct TimelineView: View {
                 RueckkehrAnsEnde(conversation: conversation, ende: ende, ruhe: { nutzerRollt = false },
                                  sichtPruefen: { sichtbarkeitAktualisieren() })
             }
-
+            // A timeline built with its rows already in place gets no change of rows to decide on (issue #79): a
             // remembered window whose first delivery came before this view, a warm chat that gets a new view.
             .onAppear { entscheideStart() }
             .onChange(of: conversation.startetAnMarke) { entscheideStart() }
@@ -1298,7 +1298,7 @@ private struct TimelineView: View {
         // When SwiftUI's geometry handler just delivered a fresh distance (`gemessenesUnten`), trust it: AppKit's
         // clip view can still report the pre-scroll bounds synchronously during `proxy.scrollTo("bottom")`. For
         // deferred or native-scroll checks (`gemessenesUnten == nil`), keep reading the native scroll view first
-
+        // so a follow scroll that SwiftUI did not report still marks the open chat read (issue #26).
         let unten = gemessenesUnten ?? anker.sichtUnten() ?? ende.inhaltUnten
         let sichtbar = ChatSichtbarkeit.neuesteSichtbar(unten: unten)
         if conversation.amEndeSichtbar != sichtbar { conversation.amEndeSichtbar = sichtbar }
@@ -1359,7 +1359,7 @@ private struct TimelineView: View {
     /// its found message (`ChatStartposition`). Asked when the timeline is built and at every change of its rows; the
     /// marker may find its place a page after the first rows.
     ///
-
+    /// Asked only at a change, a timeline built with rows never decided (issue #79): it stayed with a reader who
     /// holds the position, the slices put the older rows above the first picture, and the chat stood at the top of
     /// its loaded rows until the next message.
     private func entscheideStart() {
@@ -1477,7 +1477,7 @@ final class Zeitleistenende {
     /// Part of the chat below the really visible area (`visibleRect`); the jump button only appears when it is large.
     @ObservationIgnored var inhaltUnten: CGFloat = 0 { didSet { leiteAb() } }
     /// The newest row while the chat last stood at its end. A row beyond it is new and is followed even under a
-
+    /// hover bar (#89).
     @ObservationIgnored var neuesteAmEnde: String?
     /// The loaded rows do not fill the visible area: nothing to scroll, so older pages load without a scroll. It flips
     /// while a chat lays out; only the sentinel above the oldest row reads it (`AeltereSeiteLader`).
@@ -1647,7 +1647,7 @@ private struct MessageBubble: View {
     /// button (`Leistenplatz`).
     @State private var masse = Zeilenmasse()
     /// Frame of the corner button in the row's own coordinates while it shows, else nil. It may stand above the row,
-
+    /// and the row's hit area takes in exactly this rectangle, so its upper half takes clicks and hover too (#29).
     @State private var knopfRahmen: CGRect?
 
     /// The service and bridge limits of this room; the bar and the picker read only this.
@@ -1804,7 +1804,7 @@ private struct MessageBubble: View {
             // Bar, badge, hover, right click and menu anchor hang on the bubble's own bounds, not on the 560 pt
             // width cap below: on the cap the bar sat at its far edge, far from a short bubble.
             // The hover controls are an overlay and never take space or change the row's height. They never lie on
-
+            // text, so selecting text keeps working under the pointer (#29): the bar beside the bubble at its top
             // in the free part of the row, and in a row too narrow for that the corner button (Leistenort).
             .overlay(alignment: message.angezeigtEigen ? .topLeading : .topTrailing) {
                 AbZweitemBild(stufe: zusaetze) {
@@ -1824,14 +1824,7 @@ private struct MessageBubble: View {
             #endif
             // Existing reactions stick to the bubble like a messenger badge: a few points over the lower edge,
             // own bottom-right, incoming bottom-left.
-            .overlay(alignment: message.angezeigtEigen ? .bottomTrailing : .bottomLeading) {
-                if !message.reactions.isEmpty {
-                    ReaktionsAbzeichen(reaktionen: message.reactions) { key in
-                        Task { await conversation.toggleReaction(key, on: message) }
-                    }
-                    .offset(x: message.angezeigtEigen ? ReaktionsAbzeichenLayout.seitenVersatz : -ReaktionsAbzeichenLayout.seitenVersatz)
-                }
-            }
+            .reaktionsAbzeichen(message, eigen: message.angezeigtEigen, in: conversation)
             // Hover lives on the row (`HoverRegelModifier` below), so the bar that floats over the bubble never takes
             // the pointer away from its own row.
             .overlay { AbZweitemBild(stufe: zusaetze) { RechtsklickFang { zeigeReaktionen = true } } }
@@ -1846,7 +1839,7 @@ private struct MessageBubble: View {
                         .popover(isPresented: $zeigeReaktionen, arrowEdge: .top) {
                             ReaktionsMenue(message: message, regel: reaktionsregel,
                                            onWaehlen: reagiere, onAlle: oeffneAlle,
-                                           aktionen: menueAktionen)
+                                           aktionen: menueAktionen, namen: conversation.reaktionsNamen)
                         }
                 }
             }
@@ -1860,7 +1853,7 @@ private struct MessageBubble: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { masse.zeilenBreite = $0 }
         .coordinateSpace(.named(ZeilenTreffer.raum))
         // The hit area is the row itself, so it never takes clicks or drags meant for the text of the row above
-
+        // (#29). Only while the corner button shows does it take in that button's rectangle above the row: a hit
         // shape limits its overlays too, and without it the button's upper half took neither click nor hover.
         .contentShape(ZeilenTreffer(knopf: knopfRahmen))
         // The one hover rule of the row (350 ms first bar, neighbour immediately, short grace). It wraps the bubble,
@@ -2346,14 +2339,7 @@ private struct AlbumBubble: View {
             .overlay(alignment: erste.angezeigtEigen || albumBreite >= SchwebendeLeisteMass.breite ? .topTrailing : .topLeading) {
                 schwebendeLeiste.padding(.top, SchwebendeLeisteMass.rand)
             }
-            .overlay(alignment: erste.angezeigtEigen ? .bottomTrailing : .bottomLeading) {
-                if !letzte.reactions.isEmpty {
-                    ReaktionsAbzeichen(reaktionen: letzte.reactions) { key in
-                        Task { await conversation.toggleReaction(key, on: letzte) }
-                    }
-                    .offset(x: erste.angezeigtEigen ? ReaktionsAbzeichenLayout.seitenVersatz : -ReaktionsAbzeichenLayout.seitenVersatz)
-                }
-            }
+            .reaktionsAbzeichen(letzte, eigen: erste.angezeigtEigen, in: conversation)
             .overlay(RechtsklickFang { zeigeReaktionen = true })
             .overlay(alignment: .bottom) {
                 // The bubble menu hangs below the album, not over a picture.
@@ -2365,7 +2351,7 @@ private struct AlbumBubble: View {
                                            Task { await conversation.toggleReaction(emoji, on: letzte) }
                                        },
                                        onAlle: { zeigeReaktionen = false },
-                                       aktionen: albumAktionen)
+                                       aktionen: albumAktionen, namen: conversation.reaktionsNamen)
                     }
             }
             .alert(loeschKandidat?.isOwn == true ? "Für alle löschen?" : "Nachricht löschen?",
@@ -2448,14 +2434,12 @@ private struct AlbumBubble: View {
 
 }
 
-/// The composer's text field for one room, with the keyboard focus. Its own view for two reasons: it is rebuilt per
-/// room while the composer around it stays (see where the composer builds it), and the focus is its state alone, so
-/// taking or losing the keyboard runs this small body and not the composer's.
+/// Composer text field for one room; it is rebuilt per room and owns focus state.
 private struct ComposerFeld: View {
     @Environment(AppModel.self) private var model
     let conversation: ConversationModel
     let chat: ChatRaumStand
-    let senden: () -> Void
+    let beiReturnSenden: () -> Void
     @FocusState private var focused: Bool
     @AppStorage(SmileyWandler.einstellungSchluessel) private var smileysAn = true
     private var eingabe: Eingabefeld { chat.eingabe }
@@ -2486,7 +2470,7 @@ private struct ComposerFeld: View {
             .overlay(alignment: .trailing) { PufferPlatzhalter(eingabe: eingabe) }
             .accessibilityIdentifier("composer.field")
             .smileysUmwandeln(Bindable(eingabe).text, aktiv: smileysAn, feldFokussiert: focused,
-                              beimSenden: senden)
+                               beiReturnSenden: beiReturnSenden)
             // Escape leaves the edit mode and brings the draft back.
             .onExitCommand { if conversation.bearbeitung != nil { conversation.bearbeitenAbbrechen() } }
             // Not in `onAppear`: the field is not in the window yet and the list's search field would keep the focus.
@@ -2523,7 +2507,7 @@ enum ComposerTextfeld {
     private static let felder = NSMapTable<NSTextField, NSString>.weakToStrongObjects()
 
     /// A caret the picker asked for, kept until the field has really taken the keyboard back: SwiftUI hands the
-
+    /// focus over some turns later and the field selects all of its text then (#90). Only briefly, so a later click
     /// into the field keeps its own caret. Counted from the end of the text: a smiley shortcut before the caret that
     /// converts once the emoji follows it shortens the text in front, not behind.
     private static var offen: (vomEnde: Int, raum: String, bis: TimeInterval)?
@@ -2538,7 +2522,7 @@ enum ComposerTextfeld {
     }
 
     /// The field editor that has just taken the keyboard: the key window's first, then any other window's. An app in
-
+    /// the background has neither a key nor a main window, and its fields still take focus (#90).
     static func fokussierterEditor() -> NSTextView? {
         let fenster = [NSApp.keyWindow, NSApp.mainWindow].compactMap { $0 } + NSApp.orderedWindows
         return fenster.lazy.compactMap { $0.firstResponder as? NSTextView }.first { $0.delegate is NSTextField }
@@ -2650,7 +2634,7 @@ private struct Composer: View {
     /// An emoji from the picker goes where the caret stands, as typed. The popover is the key window meanwhile; the
     /// chat window keeps the composer's field editor with its selection. Without it (field not focused) at the end.
     /// Only the composer's own editor counts: an empty search field also matched an empty draft and took the emoji
-
+    /// (#91). Returns how far the caret behind the emoji stands from the end of the text, in UTF-16 units.
     private func fuegeEin(_ symbol: String) -> Int {
         if let editor = ComposerTextfeld.editor(raum: conversation.roomID),
            editor.string == text {
@@ -2694,7 +2678,7 @@ private struct Composer: View {
                     Button { conversation.replyingTo = nil } label: { Image(systemName: "xmark.circle.fill") }
                         .buttonStyle(.plain).foregroundStyle(Theme.textSecondary).accessibilityLabel("Antwort abbrechen")
                 }
-
+                // The bar is as tall as its text: the stripe takes any height offered and would push the chat away (#33).
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 16)
             }
@@ -2735,7 +2719,7 @@ private struct Composer: View {
                 Text(dictationError).font(.system(size: 12)).foregroundStyle(Theme.error).padding(.horizontal, 16)
             }
             HStack(alignment: .bottom, spacing: 8) {
-
+                // No microphone where the service takes no voice message (`DienstSprachregeln`, #64).
                 if conversation.sprachnachrichtErlaubt {
                     Button(action: toggleRecording) {
                         Image(systemName: recorder.isRecording ? "stop.fill" : "mic")
@@ -2793,7 +2777,7 @@ private struct Composer: View {
                     .background(RoundedRectangle(cornerRadius: 12).fill(Theme.bgElevated))
                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.error.opacity(0.6)))
                 } else {
-                    ComposerFeld(conversation: conversation, chat: chat, senden: submit)
+                    ComposerFeld(conversation: conversation, chat: chat, beiReturnSenden: submit)
                         // The one part of the composer that is rebuilt per room: the field with its focus, its
                         // editor, its key monitor and its smiley state. A field that stayed kept writing through
                         // the binding of a chat before, and typed text reached the draft of the wrong chat (lab
@@ -2820,7 +2804,7 @@ private struct Composer: View {
                         DispatchQueue.main.async {
                             chat.fokusAnfragen()
                             // The field selects all of its text when it takes the keyboard back; the caret belongs
-
+                            // behind the emoji, with nothing selected (#90).
                             NaechsteRunde.danach {
                                 ComposerTextfeld.setzeMarke(vomEnde: vomEnde, raum: raum)
                             }
@@ -2889,8 +2873,9 @@ private struct Composer: View {
                         .glitchJitter(bei: jitterZaehler)
                 }
                 .buttonStyle(.plain)
-                .disabled(eingabe.istLeer)
+                .opacity(eingabe.istLeer ? 0.45 : 1).accessibilityHidden(eingabe.istLeer)
                 .accessibilityLabel(conversation.bearbeitung == nil ? "Senden" : "Änderung senden")
+                .accessibilityIdentifier("composer.send")
             }
             .padding(.horizontal, 16)
         }
@@ -3036,7 +3021,7 @@ private struct Composer: View {
     }
 
     private func schedule(at date: Date) {
-        let message = smileysAn ? SmileyWandler.umwandeln(text, ende: true).text : text
+        let message = SmileyFeld.sendetext(text, aktiv: smileysAn, editor: ComposerTextfeld.editor(raum: chat.raum))
         let gesendet = message.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !gesendet.isEmpty else { return }
         leereNachSenden()
@@ -3047,15 +3032,16 @@ private struct Composer: View {
     /// Its recogniser reports again after the send; that result brought the sent text back (13.11.2026).
     private func leereNachSenden() {
         if eingabe.gesendet() { _ = dictation.stop() }
+        if let editor = ComposerTextfeld.editor(raum: chat.raum), !editor.hasMarkedText(), !editor.string.isEmpty {
+            SmileyFeld.zeigeLeerenEntwurf(in: editor)
+        }
     }
 
     private func submit() {
-        // For the turns after a switch this may still be the composer of the chat before (`Wechselstaffel`), with a
-        // key monitor that has not heard yet that its field gave the keyboard up: a Return of those turns sends
-        // nothing into a chat whose timeline is no longer in front.
+        // Check the room and live text here. After a paste the button's rendered state can still be stale.
         guard model.inbox.conversation.map({ $0.roomID == chat.raum }) ?? true else { return }
         // Sending counts as a word boundary: a trailing `:)` turns into an emoji too.
-        let message = smileysAn ? SmileyWandler.umwandeln(text, ende: true).text : text
+        let message = SmileyFeld.sendetext(text, aktiv: smileysAn, editor: ComposerTextfeld.editor(raum: chat.raum))
         guard !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         if let ziel = conversation.bearbeitung {
             // Edit mode ends only after a successful edit; the field then gets its draft back through `onChange`.
@@ -3173,6 +3159,7 @@ private struct ZeilenhoeheSonde: View {
 }
 #endif
 
+/// Hit shape of a message row: the row, plus the corner button's rectangle while that button shows (#29).
 private nonisolated struct ZeilenTreffer: Shape {
     /// The row's coordinate space, in which the corner button reports its frame.
     static let raum = "nachrichtenzeile"
@@ -3663,7 +3650,7 @@ final class MacCameraController: NSObject, AVCapturePhotoCaptureDelegate, AVCapt
     func startVideo(_ completion: @escaping (URL?, String?) -> Void) {
         guard configured else { completion(nil, "Kamera nicht bereit."); return }
         videoCompletion = completion
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("pling-source-video-\(UUID().uuidString).mov")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("video-\(UUID().uuidString).mov")
         movieOutput.startRecording(to: url, recordingDelegate: self)
     }
 
@@ -3684,7 +3671,7 @@ final class MacCameraController: NSObject, AVCapturePhotoCaptureDelegate, AVCapt
     nonisolated private static func gespeichertesFoto(_ photo: AVCapturePhoto, error: Error?) -> (url: URL?, fehler: String?) {
         if let error { return (nil, "Foto fehlgeschlagen: \(error.localizedDescription)") }
         guard let data = photo.fileDataRepresentation() else { return (nil, "Foto konnte nicht gespeichert werden.") }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("pling-source-foto-\(UUID().uuidString).jpg")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("foto-\(UUID().uuidString).jpg")
         do {
             try data.write(to: url)
             return (url, nil)
@@ -3720,7 +3707,7 @@ struct StoryFeedView: View {
     @State private var geoeffnet = Date()
 
     private var stories: [ChatMessage] {
-
+        // One rule with the list preview (#66): a text status is a story too.
         conversation.rows.compactMap { row in
             guard case .message(let message) = row, StatusStoryState.istStory(message.kind) else { return nil }
             return message

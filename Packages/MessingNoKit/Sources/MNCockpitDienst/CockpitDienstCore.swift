@@ -5,21 +5,6 @@ import MNAccess
 import MNCockpit
 import MNCockpitMatrix
 
-/// What the service remembers besides its secrets. No token, no password, no key: those live in the keychain.
-public struct CockpitDienstConfig: Codable, Equatable, Sendable {
-    public var homeserver: String
-    public var serviceUserID: String
-    public var owner: String
-    public var roomID: String
-    /// True after a finished SAS coupling; switches the key strategy to trusted devices only (§1.3 Nr. 4).
-    public var coupled: Bool
-    /// The service's fixed thread ID towards the Cockpit (`source_thread_id`), created once.
-    public var sourceThreadID: String
-    /// When the whole conversation list last went into the room (`CockpitAnnouncementRule`); nil announces at the
-    /// next start.
-    public var announcedAt: Date?
-}
-
 /// The Mac service of the cockpit chat (ARCHITEKTUR §1.2): the service account, the encrypted room, the engine
 /// and the Cockpit port, steered over the local socket. The product binary and the lab run exactly this code;
 /// they differ only in the secrets store, the socket's peer check and the Cockpit port they pass in.
@@ -381,7 +366,7 @@ public actor CockpitDienstCore {
         await shutdown()
         guard let config else { return }
         // The store can go under a running service (16.11.); restored into an empty one the session would publish new
-
+        // keys under its old device ID (#62). Like `start`, the service names the loss and waits for the new setup.
         guard storeVorhanden else {
             self.config = nil
             problem = CockpitDienstStand.verlorenText
@@ -398,6 +383,7 @@ public actor CockpitDienstCore {
     /// key, user or room ID and no content of the room ever goes in (`DienstProtokoll.bereinigt` is the second net).
     private func melde(_ zeile: String) { environment.log(zeile) }
 
+    /// An error for the log: its kind and the plain sentence, cleaned as for Settings › Cockpit (#46).
     static func fehlerText(_ error: any Error) -> String {
         let meldung = CockpitFehlerMeldung.aus(error)
         let detail = meldung.detail.map { " detail=\($0.prefix(160))" } ?? ""
@@ -591,6 +577,20 @@ public actor CockpitDienstCore {
             case .koppelnBestaetigen: return try await confirmCoupling(request.emojis ?? [])
             case .koppelnOhneSAS: return try await coupleWithoutSAS(request)
             case .pins: return await setPins(request.pins ?? [])
+            case .addSignedDevices:
+                guard let original = config, request.matchesCoupling(await status()),
+                      let current = config, Self.selbeEinrichtung(original, current) else {
+                    return .failure(Self.waehrendPruefungGeaendert)
+                }
+                let added = await store.mutate { state -> Bool? in
+                    guard let next = request.addingSignedDevices(to: state.pins) else { return nil }
+                    guard next != state.pins else { return false }
+                    state.pins = next
+                    return true
+                }
+                guard let added, await store.health() == .ok else { return .failure("Geräteabgleich fehlgeschlagen.") }
+                if added { announceSoon() }
+                return CockpitSocketResponse(ok: true, status: await status())
             case .token: return try await setToken(request.token)
             case .abmelden: return await signOut()
             }
@@ -654,7 +654,7 @@ public actor CockpitDienstCore {
         await shutdown()
         // A session from an interrupted setup is reused, but only together with its store. A session whose store
         // is gone (§1.2 "Store verloren, Schlüsselbund da") names a device whose keys are lost: restored into an
-
+        // empty store it would publish new keys under the old device ID, which other clients refuse (#62, lab).
         // Then step 1 runs anew: a new device, and the new start password must be replaced like the first one.
         let client: Client
         let alt = account.session()
@@ -798,7 +798,7 @@ public actor CockpitDienstCore {
     }
 
     /// The owner's identity is verified: the service stores `coupled`, restarts with trusted devices only and
-
+    /// renews its room key. The end of a confirmed SAS and of a coupling without one (#62).
     private func finishCoupling(_ coupled: CockpitDienstConfig) async throws {
         var config = coupled
         config.coupled = true
@@ -814,10 +814,11 @@ public actor CockpitDienstCore {
         if let room = try? self.client?.getRoom(roomId: config.roomID) { try await CockpitSAS.renewRoomKey(room) }
     }
 
+    /// #62: a coupling without a SAS, the mirror of Pling's own check (`CockpitEinrichtung.koppelnOhneEmojis`). The
     /// service agrees only while it holds the owner's identity as verified from an earlier SAS, the server still
     /// names that identity, and the device Pling names is cross-signed by it with exactly the keys named
     /// (`CockpitGeraetePruefung`). Anything else, and anything unknown, changes nothing. After a reset of the owner's
-
+    /// identity the identity is not verified, so this refuses and only a SAS couples again (#39).
     private func coupleWithoutSAS(_ request: CockpitSocketRequest) async throws -> CockpitSocketResponse {
         guard let vorher = config else { return .failure("Der Dienst ist nicht angemeldet.") }
         guard let device = request.deviceID, let curve = request.curve25519Key, let ed = request.ed25519Key,

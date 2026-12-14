@@ -1,9 +1,10 @@
 import CryptoKit
 import Foundation
 
+/// The cockpit chat's wire contract (`docs/design/cockpit-chat/ARCHITEKTUR.md` §1.6): one encrypted Matrix
 /// room, custom event types, a `conversation` field. Service and mirror decode exactly these types.
 public enum CockpitEventType {
-    public static let prefix = "org.example.pling.source.cockpit."
+    public static let prefix = "de.vossmedien.pling.cockpit."
     public static let order = prefix + "order"
     public static let confirm = prefix + "confirm"
     public static let confirmRequest = prefix + "confirm_request"
@@ -11,10 +12,11 @@ public enum CockpitEventType {
     public static let reply = prefix + "reply"
     public static let meta = prefix + "meta"
     public static let status = prefix + "status"
+    public static let imagePart = prefix + "image_part"
 
-    public static let all: Set<String> = [order, confirm, confirmRequest, stage, reply, meta, status]
-    /// The only types the service ever treats as the user's order.
-    public static let fromUser: Set<String> = [order, confirm]
+    public static let refresh = prefix + "refresh"
+    public static let all: Set<String> = [order, confirm, confirmRequest, stage, reply, meta, status, imagePart, refresh]
+    public static let fromUser: Set<String> = [order, confirm, imagePart, refresh]
 }
 
 public enum CockpitConversationKind: String, Codable, Sendable, CaseIterable {
@@ -86,16 +88,23 @@ public enum CockpitIntent: String, Codable, Sendable, CaseIterable {
 public struct CockpitTarget: Codable, Hashable, Sendable {
     public var eventID: String?
     public var eventRevision: Int?
+    public var binding: String?
+    /// SHA-256 (lowercase hex) for a separately delivered cockpit image. V2 clients require it before accepting parts.
+    public var imageSHA256: String?
     public var watchDays: Int?
 
-    public init(eventID: String? = nil, eventRevision: Int? = nil, watchDays: Int? = nil) {
+    public init(eventID: String? = nil, eventRevision: Int? = nil, binding: String? = nil,
+                imageSHA256: String? = nil, watchDays: Int? = nil) {
         self.eventID = eventID
         self.eventRevision = eventRevision
+        self.binding = binding
+        self.imageSHA256 = imageSHA256
         self.watchDays = watchDays
     }
 
     private enum CodingKeys: String, CodingKey {
-        case eventID = "event_id", eventRevision = "event_revision", watchDays = "watch_days"
+        case binding, imageSHA256 = "image_sha256", eventID = "event_id", eventRevision = "event_revision",
+             watchDays = "watch_days"
     }
 }
 
@@ -119,7 +128,7 @@ public enum CockpitCoding {
     }
 }
 
-/// `org.example.pling.source.cockpit.order { v:1, request_id, conversation, intent, text?, target?, sent_at }`
+/// `de.vossmedien.pling.cockpit.order { v:1, request_id, conversation, intent, text?, target?, sent_at }`
 public struct CockpitOrderEvent: Codable, Equatable, Sendable {
     /// `cockpit_orchestrator_message`/`_task` allow 3 000 characters, `cockpit_note` 1 000.
     public static let maximumTextCharacters = 3_000
@@ -133,10 +142,10 @@ public struct CockpitOrderEvent: Codable, Equatable, Sendable {
     public var target: CockpitTarget?
     public var sentAt: Date
 
-    public init(requestID: String = UUID().uuidString.lowercased(), conversation: CockpitConversationID,
+    public init(v: Int = 1, requestID: String = UUID().uuidString.lowercased(), conversation: CockpitConversationID,
                 intent: CockpitIntent = .info, text: String?, target: CockpitTarget? = nil,
                 sentAt: Date = Date()) {
-        v = 1
+        self.v = v
         self.requestID = requestID
         self.conversation = conversation
         self.intent = intent
@@ -153,7 +162,7 @@ public struct CockpitOrderEvent: Codable, Equatable, Sendable {
 
     /// The shape rules of §1.6 "Auftragsprüfung". Trust (room, device, shield) is checked before.
     public func validated(now: Date) -> CockpitRejection? {
-        guard v == 1 else { return .malformed }
+        guard v == 1 || v == 2 else { return .malformed }
         guard UUID(uuidString: requestID) != nil, requestID == requestID.lowercased() else { return .badRequestID }
         if sentAt.timeIntervalSince(now) > 300 { return .futureTimestamp }
         let limit = intent == .note ? Self.maximumNoteCharacters : Self.maximumTextCharacters
@@ -173,11 +182,54 @@ public struct CockpitOrderEvent: Codable, Equatable, Sendable {
         case .watch:
             guard conversation.kind == .session else { return .watchNeedsSession }
         }
+        if let imageSHA256 = target?.imageSHA256 {
+            guard v == 2, intent == .note, conversation.kind == .session,
+                  let binding = target?.binding, !binding.isEmpty,
+                  Self.isLowercaseSHA256(imageSHA256) else { return .malformed }
+        }
         return nil
+    }
+
+    private static func isLowercaseSHA256(_ value: String) -> Bool {
+        value.count == 64 && value.allSatisfy { "0123456789abcdef".contains($0) }
     }
 }
 
-/// `org.example.pling.source.cockpit.confirm { v:1, request_id, conversation, action_id, params_hash, sent_at }`
+/// A bounded JPEG fragment carried in a separate encrypted cockpit event. The accompanying order supplies the
+/// expected SHA-256; a part is never sufficient to authorize a command or a delivery by itself.
+public struct CockpitImagePart: Codable, Equatable, Sendable {
+    public static let maximumPartCount = 16
+    public static let maximumPartBytes = 20_000
+    public static let maximumImageBytes = 320_000
+    public static let maximumAge: TimeInterval = 5 * 60
+
+    public var requestID: String
+    public var index: Int
+    public var count: Int
+    public var bytes: Data
+    public var sentAt: Date
+
+    public init(requestID: String, index: Int, count: Int, bytes: Data, sentAt: Date = Date()) {
+        self.requestID = requestID
+        self.index = index
+        self.count = count
+        self.bytes = bytes
+        self.sentAt = sentAt
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case requestID = "request_id", index, count, bytes, sentAt = "sent_at"
+    }
+
+    public func isValid(now: Date) -> Bool {
+        UUID(uuidString: requestID) != nil && requestID == requestID.lowercased()
+            && count > 0 && count <= Self.maximumPartCount && index >= 0 && index < count
+            && !bytes.isEmpty && bytes.count <= Self.maximumPartBytes
+            && abs(now.timeIntervalSince(sentAt)) <= Self.maximumAge
+    }
+}
+
+/// `de.vossmedien.pling.cockpit.confirm { v:1, request_id, conversation, action_id, params_hash, sent_at }`
 public struct CockpitConfirmEvent: Codable, Equatable, Sendable {
     public var v: Int
     public var requestID: String
@@ -377,6 +429,7 @@ public struct CockpitStatusEvent: Codable, Equatable, Sendable {
     /// The Cockpit event ids of every question open at `at`, from the service's last successful read. The apps close
     /// what is missing, so a lost `questionClosed` no longer leaves an answered question standing. Nil: not read yet.
     public var open: [String]?
+    public var recipients: [CockpitRecipient]?
 
     public init(service: CockpitServiceState, cockpit: CockpitReachability, since: Date, at: Date,
                 gap: Bool? = nil, rejected: String? = nil, open: [String]? = nil) {
@@ -474,7 +527,7 @@ public enum CockpitRejection: String, Codable, Equatable, Sendable, Error {
         case .notEncrypted: "Nicht verschlüsselt."
         case .redacted: "Zurückgezogene Nachricht."
         case .wrongSender: "Nicht dein Konto."
-        case .unknownDevice: "Gerät nicht gekoppelt."
+        case .unknownDevice: "Gerät nicht gekoppelt. Öffne am Mac Pling → Einstellungen → Cockpit, um bestätigte Geräte abzugleichen."
         case .untrustedShield: "Gerät oder Schlüssel nicht vertraut."
         case .identityChanged: "Identität geändert – neu koppeln."
         case .badRequestID: "Ungültige Vorgangs-ID."
@@ -506,10 +559,11 @@ public enum CockpitHash {
     }
 }
 
+/// What the coupling stores in the user's account data (ARCHITEKTUR §1.3): the room the service created, the
 /// service account and its pinned device. Pling never creates, joins or guesses a cockpit room on its own; without
 /// a valid registration the area stays hidden and nothing is sent.
 public struct CockpitRegistration: Codable, Equatable, Sendable {
-    public static let eventType = "org.example.pling.source.cockpit"
+    public static let eventType = "de.vossmedien.pling.cockpit"
 
     public var roomID: String
     public var serviceUserID: String
@@ -525,13 +579,24 @@ public struct CockpitRegistration: Codable, Equatable, Sendable {
         case roomID = "room_id", serviceUserID = "service_user_id", servicePin = "service_pin"
     }
 
+    public var comparisonCode: String {
+        Self.code(for: CockpitMirror.origin(roomID: roomID, serviceUserID: serviceUserID, pin: servicePin))
+    }
+
+    static func code(for origin: String) -> String {
+        let bytes = Array(SHA256.hash(data: Data(origin.utf8)).prefix(6))
+        return stride(from: 0, to: 6, by: 2).map {
+            String(format: "%02X%02X", bytes[$0], bytes[$0 + 1])
+        }.joined(separator: " ")
+    }
+
     /// The same coupling: room, service account and its device with its key. The pin's `confirmedAt` does not count;
     /// it goes through JSON as fractional seconds and does not come back bit for bit, so a stored registration would
     /// otherwise never equal the one it was made from.
     public static func == (lhs: CockpitRegistration, rhs: CockpitRegistration) -> Bool {
         lhs.roomID == rhs.roomID && lhs.serviceUserID == rhs.serviceUserID
             && lhs.servicePin.deviceID == rhs.servicePin.deviceID
-            && lhs.servicePin.curve25519Key == rhs.servicePin.curve25519Key
+            && lhs.servicePin.curve25519Key == rhs.servicePin.curve25519Key // gitleaks:allow
     }
 
     /// Account data is written by any device of the account; only a complete entry with Matrix IDs counts.
@@ -542,3 +607,5 @@ public struct CockpitRegistration: Codable, Equatable, Sendable {
         return value
     }
 }
+
+struct CockpitRefresh: Codable, Sendable { let at: Date }

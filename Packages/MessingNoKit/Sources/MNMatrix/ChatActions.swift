@@ -1,7 +1,7 @@
 import Foundation
 
 /// What happens to a chat action once it has left the app. The app offers only what the bridge really hands to
-
+/// the service, and says so when a change stays in Pling (docs/CHAT-AKTIONEN.md).
 public enum ChatActionReach: String, Codable, Sendable {
     /// The bridge passes it to the service.
     case network
@@ -28,7 +28,7 @@ public enum ChatAction: String, CaseIterable, Codable, Sendable, Identifiable {
     case unblock
     case deleteChat
     /// Leave and forget in Pling, without deleting anything at the service. For leftovers whose bridge never
-
+    /// reported a deletion (docs/GELOESCHTE-CHATS.md).
     case removeChat
 
     public var id: String { rawValue }
@@ -240,7 +240,7 @@ public enum ChatActionCatalog {
     /// What a bridge proves about its service without a per-room event: only the actions whose Matrix event is a
     /// regular room event (a receipt, a membership or an explicit command) work on this deployment. Mutes also work
     /// for WhatsApp, Telegram and Instagram through the bridge's mute PDU (ChatMuteCommand); tags stay room account
-
+    /// data and are not synced back (docs/CHAT-AKTIONEN.md, "Stumm / Stumm aus").
     public static func capability(_ action: ChatAction, in facts: ChatActionFacts) -> ChatActionCapability {
         // An invite has no chat yet: no message to read and nothing to leave, block or delete.
         guard !facts.isInvite else {
@@ -375,13 +375,13 @@ public enum ChatActionCatalog {
         }
         // No leave for a chat whose kind is unknown: the catalog has no honest word for it.
         // "Chat entfernen" is the deliberate way out for every joined chat, including services whose bridge never
-
+        // reports a deletion (docs/GELOESCHTE-CHATS.md).
         actions.append(.removeChat)
         return actions.map { capability($0, in: facts) }.filter(\.isAvailable)
     }
 
     /// WhatsApp, Signal, Telegram, Messenger and Instagram implement `com.beeper.block_user` in their bridge
-
+    /// (`HandleMatrixBlockUser`, docs/CHAT-AKTIONEN.md). Slack has no such handler.
     static func supportsBlock(_ network: Network) -> Bool {
         switch network {
         case .whatsapp, .signal, .telegram, .messenger, .instagram, .x, .reddit, .discord: true
@@ -401,7 +401,7 @@ public enum ChatActionCatalog {
     /// The bridges with a mute handler (`HandleMute`): WhatsApp, Telegram, Instagram, X and Discord.
     /// The others have none, and their silence stays in Pling. The app reaches them over
     /// `ChatMuteCommand`, because the bridge reads account data only from a PDU
-
+    /// (docs/CHAT-AKTIONEN.md, "Anheften, Stumm, Archiv").
     static func supportsMute(_ network: Network) -> Bool {
         switch network {
         case .whatsapp, .telegram, .instagram, .x, .discord: true
@@ -419,7 +419,7 @@ public enum ChatActionCatalog {
     }
 
     /// Bridges with `ImplicitReadReceipts` report everything up to an event the user sends as read to the contact
-
+    /// (docs/BRIDGE-WEG.md, finding E). The confirmation names it, because no action can avoid it.
     public static func sendsImplicitReadReceipt(_ network: Network) -> Bool {
         switch network {
         case .whatsapp, .signal, .messenger, .instagram: true
@@ -428,13 +428,13 @@ public enum ChatActionCatalog {
     }
 }
 
-/// The one room event that carries a mute to the patched bridge: `org.example.pling.source.mute` with
+/// The one room event that carries a mute to the patched bridge: `org.example.pling.mute` with
 /// `{"muted_until": <int64>}`. `-1` is forever, `0` lifts it, any other value is Unix milliseconds.
 ///
 /// The bridge hands it to the service's existing `HandleMute`; account data would never arrive (Tuwunel sends an
-
+/// appservice only PDUs, docs/CHAT-AKTIONEN.md). The event is transport only and must not show up as a message.
 public enum ChatMuteCommand {
-    public static let eventType = "org.example.pling.source.mute"
+    public static let eventType = "org.example.pling.mute"
 
     /// Forever (`-1`) or no longer muted (`0`).
     public static func mutedUntil(_ on: Bool) -> Int64 { on ? -1 : 0 }

@@ -34,7 +34,7 @@ enum SDKMapping {
     }
 
     /// The bubble's text of a text, notice or emote: its body, or the HTML's words with their links when the
-
+    /// `formatted_body` links somewhere the body does not name (`LinkText.text(body:html:)`, #86). The bridge's bot
     /// button paragraph is dropped first, as for a caption. Room list, replies and notifications keep `kind`'s body.
     static func mitLinks(_ body: String, kind: MsgLikeKind, tastatur: BotTastatur?) -> String {
         guard case .message(let content) = kind else { return body }
@@ -118,7 +118,7 @@ enum SDKMapping {
         // room list or a notification.
         let caption = caption.map { LinkText.klar(cleanBody($0)) }
         return switch kind {
-
+        // A story reaction says what it refers to, not only „😍“ (#67).
         case .text, .notice: StoryBezug.vorschau(body) ?? Weiterleitung.vorschau(body) ?? body
         case .emote: "* \(body)"
         case .image: caption.map { "📷 \($0)" } ?? "📷 Bild"
@@ -286,7 +286,7 @@ enum SDKMapping {
         let transactionID: String? = if case .transactionId(let id) = event.eventOrTransactionId { id } else { nil }
         var (reply, replyToOwn) = zitat(msg, ownUserID: ownUserID)
         // A reaction or an answer to a story: the bubble shows the emoji or the answer, the quote line names the story
-
+        // the bridge cannot link to (#67, docs/STORY-REAKTIONEN.md).
         let story: StoryBezug.Erkannt? = switch mapped.kind {
         case .text, .notice: weiterleitung == nil ? StoryBezug.erkenne(mapped.body) : nil
         default: nil
@@ -342,7 +342,8 @@ enum SDKMapping {
             sendFortschritt = min(1, Double(fortschritt.progress.current) / Double(fortschritt.progress.total))
         }
         let reactions = event.reactions.map {
-            ChatMessage.Reaction(key: $0.key, count: $0.senders.count, mine: $0.senders.contains { $0.senderId == ownUserID })
+            ChatMessage.Reaction(key: $0.key, count: $0.senders.count, mine: $0.senders.contains { $0.senderId == ownUserID },
+                                 senders: $0.senders.map(\.senderId))
         }
         let keyFailure = keyFailure(of: event.content)
         // Standort und Umfrage tragen ihren Zustand selbst; die Karte liest ihn, statt ihn aus dem Text zu raten.
@@ -362,7 +363,7 @@ enum SDKMapping {
         default:
             break
         }
-
+        // Bot buttons (docs/bot-buttons-20261119/): the typed SDK drops the bridge's key, so the raw event is read,
         // only for received messages; an own press shows the button's label instead of its bare number.
         var botTastatur: BotTastatur?
         var knopfDruck: String?
@@ -520,7 +521,7 @@ enum SDKMapping {
 
 /// Applies SDK vector diffs to a local array (shared by room list and timeline).
 enum Diff {
-    private static let log = Logger(subsystem: "org.example.pling.source", category: "timeline")
+    private static let log = Logger(subsystem: "org.example.pling", category: "timeline")
 
     /// A diff whose index lies outside the array means the items and the diffs drifted apart (a late diff of a
     /// replaced timeline instance, see `Zeitleistenstufe`). It is logged and then applied as before: a crash would

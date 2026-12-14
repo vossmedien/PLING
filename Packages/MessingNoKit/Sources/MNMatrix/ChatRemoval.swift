@@ -72,7 +72,7 @@ enum ChatRemovalDecision: Equatable, Sendable {
 }
 
 /// The one place that decides whether a room disappears because the service deleted it, or stays because the user,
-
+/// a Matrix admin or a bridge resync ended the membership (docs/GELOESCHTE-CHATS.md).
 ///
 /// - Only the own bridge bot's `Deleting portal` (mautrix-go `bridgev2/matrix/intent.go`) proves a service delete;
 ///   only then is the room forgotten automatically.
@@ -255,3 +255,5 @@ enum RoomRemovalOutcome: Equatable {
     case abortedRejoin
     case noServerRoom
 }
+
+

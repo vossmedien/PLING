@@ -3,7 +3,7 @@ import Foundation
 
 /// The service's way into the Cockpit: the existing stdio helper `TerminalCockpitMemoryServer`, spoken to as
 /// any external agent does. Field names, tools and answers follow the real schemas
-
+/// (`Scripts/cockpit-lab/cockpit-tools.schema.json`, captured from the installed helper).
 public actor MCPCockpitPort: CockpitPort {
     public struct Configuration: Sendable {
         public var executable: URL
@@ -40,11 +40,11 @@ public actor MCPCockpitPort: CockpitPort {
         }
     }
 
-    /// `DelegationInbox.standard` of the Cockpit: Application Support + `PlingSource/Delegations`.
-    /// The source build uses a separate directory.
+    /// `DelegationInbox.standard` of the Cockpit: Application Support + `Pling/Delegations`.
+    /// The service runs without App Sandbox, so this is the user's real folder (P1).
     public static var standardInbox: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("PlingSource/Delegations", isDirectory: true)
+            .appendingPathComponent("Pling/Delegations", isDirectory: true)
     }
 
     /// The helper's whole environment: an allowlist, nothing inherited. Never an account, session or
@@ -183,6 +183,7 @@ public actor MCPCockpitPort: CockpitPort {
         return (structured["sessions"] as? [[String: Any]] ?? []).compactMap { row in
             guard let id = row["id"] as? String else { return nil }
             return CockpitSessionRow(sessionID: id, name: row["name"] as? String ?? "", role: row["role"] as? String ?? "",
+                                     status: row["status"] as? String,
                                      accountID: row["account_id"] as? String, threadID: row["thread_id"] as? String,
                                      projectID: row["project_id"] as? String, project: row["project"] as? String,
                                      goal: row["goal"] as? String,

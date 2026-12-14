@@ -5,7 +5,7 @@ import Foundation
 ///
 /// Every key is read once per row, then only small keys are sorted. Comparing whole rows read the section, the pin and
 /// the display time anew in every comparison and copied the rows around: on a busy start that sort ran on the main
-
+/// thread for each refresh and again in the list's body (issue #87, start samples of build 1974).
 public enum InboxOrder {
     /// `id` only breaks a tie between equal positions in `rows`, which two different rows never share; it is kept so
     /// every caller states the rows' identity, as before.

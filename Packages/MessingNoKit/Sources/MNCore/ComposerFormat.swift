@@ -1,47 +1,27 @@
 import Foundation
 
-/// What Return in the composer means. The iPhone asks this from `onKeyPress`, the Mac from its window monitor,
-/// because the vertical field would otherwise just insert a newline. One rule for both, so they cannot drift apart.
+/// A composer opts into Return-to-send explicitly; all other fields keep Return as a line break.
 public enum ComposerReturn {
     public enum Aktion: Sendable, Equatable {
-        /// The composer sends the message.
-        case senden
-        /// An open `:name` list takes the highlighted suggestion instead.
         case vorschlagUebernehmen
-        /// Shift+Return: the composer inserts a line break at the caret.
+        case senden
         case zeilenumbruch
-        /// The field keeps the key: a running input-method composition, or no focus.
         case durchlassen
     }
 
     public static func entscheide(shift: Bool, feldFokussiert: Bool, vorschlaegeOffen: Bool,
-                                  kannSenden: Bool, imMarkiertenText: Bool) -> Aktion {
-        // A marked composition belongs to the input method until it commits.
-        if imMarkiertenText { return .durchlassen }
-        guard feldFokussiert else { return .durchlassen }
-        // Shift is the line break, even with an open suggestion list. The vertical field ignores that key on its
-        // own on the Mac, so the composer has to insert the break itself.
-        if shift { return .zeilenumbruch }
-        if vorschlaegeOffen { return .vorschlagUebernehmen }
-        return kannSenden ? .senden : .durchlassen
-    }
-
-    /// A Return that the text field itself reports as its submit action. Such a report carries no modifiers, so it
-    /// can never mean a line break; it takes an open suggestion or sends. It arrives only after the field committed
-    /// a pending composition, so the submit itself is never part of one.
-    public static func entscheideEingabe(feldFokussiert: Bool, vorschlaegeOffen: Bool,
-                                         kannSenden: Bool) -> Aktion {
-        entscheide(shift: false, feldFokussiert: feldFokussiert, vorschlaegeOffen: vorschlaegeOffen,
-                   kannSenden: kannSenden, imMarkiertenText: false)
+                                  imMarkiertenText: Bool, sendetBeiReturn: Bool = false) -> Aktion {
+        guard feldFokussiert, !imMarkiertenText else { return .durchlassen }
+        if !shift && vorschlaegeOffen { return .vorschlagUebernehmen }
+        if !shift && sendetBeiReturn { return .senden }
+        return .zeilenumbruch
     }
 
     /// The iPhone's vertical composer field turns the software keyboard's Return into a newline in the text instead
     /// of a submit. This recognises exactly that one inserted break, so the composer can ask `entscheide` with it.
     /// A pasted block of lines changes more than one character and stays text.
     ///
-    /// The break is found where the two texts first differ, not by its own value: text that already holds a break
-    /// (Shift+Return, a pasted line, a draft) must still send on the next Return, and `firstIndex(of: "\n")` would
-    /// pick that older break and reject the real one.
+    /// Look at the first difference so a line break already in the draft does not hide a new one.
     public static func eingefuegterUmbruch(alt: String, neu: String) -> Bool {
         guard neu.count == alt.count + 1 else { return false }
         var a = alt.startIndex, n = neu.startIndex
@@ -55,35 +35,13 @@ public enum ComposerReturn {
     }
 }
 
-/// The live state behind a Return monitor that is installed once per window. It reads focus and the send action at
-/// the key press, never a copy from the first body: otherwise a monitor installed before the field had focus keeps
-/// letting Return through, and a later chat change keeps the first send action.
+/// The Mac monitor outlives the first body. Focus and the active conversation can both change.
 public final class ComposerTasten {
     public var feldFokussiert: Bool
-    public var beimSenden: (() -> Void)?
+    public var beiReturnSenden: (() -> Void)?
 
-    public init(feldFokussiert: Bool = true, beimSenden: (() -> Void)? = nil) {
+    public init(feldFokussiert: Bool = true) {
         self.feldFokussiert = feldFokussiert
-        self.beimSenden = beimSenden
-    }
-
-    /// The decision for one Return press with the values that hold right now.
-    public func returnAktion(shift: Bool, vorschlaegeOffen: Bool, imMarkiertenText: Bool) -> ComposerReturn.Aktion {
-        ComposerReturn.entscheide(shift: shift, feldFokussiert: feldFokussiert, vorschlaegeOffen: vorschlaegeOffen,
-                                  kannSenden: beimSenden != nil, imMarkiertenText: imMarkiertenText)
-    }
-
-    /// Sends if the current state allows it and reports whether Return was taken. The monitor swallows the key
-    /// exactly when this returns `true`.
-    @discardableResult
-    public func returnTaste(shift: Bool, vorschlaegeOffen: Bool, imMarkiertenText: Bool) -> Bool {
-        switch returnAktion(shift: shift, vorschlaegeOffen: vorschlaegeOffen, imMarkiertenText: imMarkiertenText) {
-        case .senden:
-            beimSenden?()
-            return true
-        case .vorschlagUebernehmen, .zeilenumbruch, .durchlassen:
-            return false
-        }
     }
 }
 

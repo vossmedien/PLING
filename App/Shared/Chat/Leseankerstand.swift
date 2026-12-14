@@ -44,6 +44,22 @@ final class Leseankerstand {
         rahmen[zeile] = Leseanker.Rahmen(oben: neu.minY, unten: neu.maxY)
         melder[zeile] = sonde
         messen()
+        nachDurchgangWaehlen()
+    }
+
+    private var wahlAngesetzt = false
+
+    /// After a jump the rows report one by one, and the first one became the anchor even below the visible area. The
+    /// choice is made again in the next main-actor turn, from the rows reported by then; a row that reports later asks
+    /// for another one. Nothing tells that a layout pass is complete (#107).
+    private func nachDurchgangWaehlen() {
+        guard !wahlAngesetzt else { return }
+        wahlAngesetzt = true
+        Task { [weak self] in
+            guard let self else { return }
+            wahlAngesetzt = false
+            if let oben = sichtOben() { regel.waehle(rahmen, sichtOben: oben) }
+        }
     }
 
     func verschwunden(_ zeile: String, von sonde: UUID) {

@@ -110,7 +110,7 @@ enum Leistenlage: Equatable {
 }
 
 /// Mac: where the hover controls of a row sit so they never lie on text, neither the bubble's own nor a
-
+/// neighbour's, and text stays selectable under the pointer (#29). With room in the row the whole bar hangs beside
 /// the bubble at its top (own bubbles to the left, incoming ones to the right). Without that room a small button
 /// takes its place at the bubble's free top corner and opens the reaction menu on a click: as far beside the bubble
 /// as the row allows, the rest over the corner, where a bubble only has padding.

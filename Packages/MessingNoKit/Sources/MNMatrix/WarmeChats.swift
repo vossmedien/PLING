@@ -5,7 +5,7 @@ import MNCore
 ///
 /// A chat switch used to build the whole timeline again: a new model, then every visible bubble and its layout in one
 /// turn of the main thread. In the installed app that was the block the user felt, 180 to 700 ms with real chats
-
+/// (`docs/design/chatwechsel/PLAN.md`, Paket 4). A warm chat keeps its model with its live timeline, and the view keeps
 /// its built rows (`ConversationView`); switching back only shows it again.
 ///
 /// - Only a plain open stays warm: no message to jump to (`focusEventID`), no silent open (assistant, warm-up), no
@@ -17,8 +17,8 @@ import MNCore
 /// - In the background a warm chat reads nothing (`ConversationModel.ruhen`); coming back it places the read marker
 ///   for the room's unread count of that moment (`ConversationModel.aufwachen`).
 public enum WarmeChats {
-    /// `defaults write org.example.pling.source messingno.messung.ohneWarmeChats -bool true` turns the warm chats off
-
+    /// `defaults write org.example.pling messingno.messung.ohneWarmeChats -bool true` turns the warm chats off
+    /// (limit 1: every switch takes the old path), so `Scripts/perf/chatwechsel-app.sh --ohne-warm` measures the
     /// before and after on the same installed build and the same chats. Read at every switch.
     public static let ohneSchalter = "messingno.messung.ohneWarmeChats"
     /// Mac only: the iPhone shows one chat at a time and keeps its old path (limit 1).

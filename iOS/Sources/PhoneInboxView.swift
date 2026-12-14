@@ -116,16 +116,10 @@ struct PhoneInboxView: View {
                                         try await OnDeviceTranscribe.textLocally(fileURL: url)
                                     })
                             } label: {
-                                CockpitReihe(model: cockpit, conversation: conversation, isSelected: false)
+                                PhoneCockpitRow(model: cockpit, conversation: conversation)
                             }
+                            .listRowBackground(GlitchZeilenHintergrund(id: "cockpit", fuellung: Theme.cyan.opacity(0.08)))
                             .accessibilityIdentifier("cockpit.\(conversation.kind.rawValue)")
-                        }
-                    } header: {
-                        HStack(spacing: 6) {
-                            Text("Cockpit").textCase(nil).font(.footnote.weight(.semibold))
-                            Spacer()
-                            // The connection state stands in the chat's header; here only a problem shows.
-                            if cockpit.statusLine != nil { CockpitStatusZeile(model: cockpit) }
                         }
                     }
                 }
@@ -304,7 +298,7 @@ struct PhoneInboxView: View {
                 }
                 // iOS 26: the search lives in the bottom bar. The assistant sits to its right in the same bar. While
                 // the search or the keyboard is open the button steps aside, so it can cover neither
-
+                // (docs/design/assistent-knopf).
                 if #available(iOS 26.0, *) {
                     DefaultToolbarItem(kind: .search, placement: .bottomBar)
                     if !suchfeldAktiv {
@@ -615,7 +609,7 @@ struct PhoneStoryFeed: View {
     @State private var geoeffnet = Date()
 
     private var stories: [ChatMessage] {
-
+        // One rule with the list preview (#66): a text status is a story too.
         conversation.rows.compactMap { row in
             guard case .message(let message) = row, StatusStoryState.istStory(message.kind) else { return nil }
             return message
@@ -1197,14 +1191,7 @@ struct PhoneAlbumBubble: View {
             .background(GlitchBlasenHintergrund(id: "album-\(erste.id)", eigen: erste.angezeigtEigen, ausblenden: true,
                                                 raumID: conversation.roomID, absenderID: erste.senderID,
                                                 spitze: gruppe?.endet ?? false))
-            .overlay(alignment: erste.angezeigtEigen ? .bottomTrailing : .bottomLeading) {
-                if !letzte.reactions.isEmpty {
-                    ReaktionsAbzeichen(reaktionen: letzte.reactions) { key in
-                        Task { await conversation.toggleReaction(key, on: letzte) }
-                    }
-                    .offset(x: erste.angezeigtEigen ? ReaktionsAbzeichenLayout.seitenVersatz : -ReaktionsAbzeichenLayout.seitenVersatz)
-                }
-            }
+            .reaktionsAbzeichen(letzte, eigen: erste.angezeigtEigen, in: conversation)
             .alert(loeschKandidat?.isOwn == true ? "Für alle löschen?" : "Nachricht löschen?",
                    isPresented: Binding(get: { loeschKandidat != nil },
                                         set: { if !$0 { loeschKandidat = nil } })) {
@@ -1553,14 +1540,14 @@ struct CameraPicker: UIViewControllerRepresentable {
                                    didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
             if let video = info[.mediaURL] as? URL {
                 let target = FileManager.default.temporaryDirectory
-                    .appendingPathComponent("pling-source-kamera-\(UUID().uuidString).mov")
+                    .appendingPathComponent("kamera-\(UUID().uuidString).mov")
                 if (try? FileManager.default.copyItem(at: video, to: target)) != nil {
                     parent.onCapture(target)
                 }
             } else if let image = info[.originalImage] as? UIImage,
                       let data = image.jpegData(compressionQuality: 0.9) {
                 let target = FileManager.default.temporaryDirectory
-                    .appendingPathComponent("pling-source-kamera-\(UUID().uuidString).jpg")
+                    .appendingPathComponent("kamera-\(UUID().uuidString).jpg")
                 try? data.write(to: target)
                 parent.onCapture(target)
             }

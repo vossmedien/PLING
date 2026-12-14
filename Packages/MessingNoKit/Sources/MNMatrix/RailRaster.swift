@@ -6,8 +6,8 @@ import MNCore
 /// its caption line (12); a service without a caption ends with its tile, so its row is the tile alone. Inside an open folder the rows are as high as what they show: the head is its cap and its
 /// name, a member its smaller picture and its caption. The folder's frame keeps the same margin above its head and
 /// below its last member. Pure numbers, so a measurement test covers the layout without a window (user findings
-
-
+/// 4.11.2026 and 10.11.2026, #43: with every row on one pitch the smaller pictures stood 18 pt apart, the name
+/// 39 pt above the first service, while two services stand 10 pt apart; build 1582, #43: an empty caption line kept
 /// 14 pt under every service without a caption, so a closed folder, whose name always shows, stood 24 pt below such
 /// a service and 10 pt above the next).
 public enum RailRaster {

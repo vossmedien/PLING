@@ -41,7 +41,7 @@ public enum SuchIndexFehler: Error, Equatable {
 /// Known ceiling: every change rewrites the whole sealed file (`sqlite3_serialize`), and the in-memory database is
 /// bounded by SQLite's memdb limit (1 GiB by default). That is fine for a few hundred thousand short messages; if
 /// the index grows past that, the upgrade path is a page-level encrypted store (SQLCipher or an encrypting VFS)
-
+/// behind the same API. While the app runs, key and plaintext live in this process (docs/MCP-PLAN.md).
 ///
 /// One writer: exactly one instance per folder, in the app process. A second process writing the same file would
 /// overwrite the other's changes (whole-file writes). `SecretStorage.read` cannot tell a missing key from a locked

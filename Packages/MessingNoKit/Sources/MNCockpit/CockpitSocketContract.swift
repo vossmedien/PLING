@@ -2,8 +2,8 @@ import Foundation
 
 /// The local channel between Pling-Mac and the service (ARCHITEKTUR §1.2 "Kein Netzwerkport"). One JSON object per
 /// line in each direction. It carries status, sign-in, coupling, device pins, the control token and sign-out,
-/// **never an order**: orders only come through the encrypted room.
-
+/// **never an order**: orders only come through the encrypted room. `koppeln_ohne_sas` couples without a SAS while
+/// both identities still hold each other as verified (#62, `CockpitGeraeteNachweis`).
 public enum CockpitSocketOperation: String, Codable, Sendable, CaseIterable {
     case status
     case anmelden
@@ -12,6 +12,7 @@ public enum CockpitSocketOperation: String, Codable, Sendable, CaseIterable {
     case koppelnBestaetigen = "koppeln_bestaetigen"
     case koppelnOhneSAS = "koppeln_ohne_sas"
     case pins
+    case addSignedDevices = "add_signed_devices"
     case token
     case abmelden
 }
@@ -39,6 +40,7 @@ public struct CockpitSocketRequest: Codable, Sendable {
     public var owner: String?
     /// The emojis Pling showed and the user confirmed (`koppeln_bestaetigen`).
     public var emojis: [String]?
+    public var registration: CockpitRegistration?
     public var pins: [CockpitSocketPin]?
     public var token: String?
     /// The device of Pling-Mac that will ask for the SAS (`koppeln_start`); the service answers no other. In
@@ -73,7 +75,7 @@ public struct CockpitDienstStatus: Codable, Equatable, Sendable {
     public var roomID: String?
     /// The service's own device: Pling-Mac pins it for the mirror (§1.3 Nr. 5).
     public var servicePin: CockpitSocketPin?
-
+    /// The Ed25519 fingerprint of that device; a coupling without emojis compares it with the server's copy (#62).
     public var serviceEd25519Key: String?
     public var coupled: Bool
     public var pins: Int
@@ -133,4 +135,31 @@ public struct CockpitSocketResponse: Codable, Sendable {
     }
 
     public static func failure(_ text: String) -> CockpitSocketResponse { CockpitSocketResponse(ok: false, error: text) }
+}
+
+extension CockpitSocketRequest {
+    /// Only a still trusted Mac can extend its own existing setup. The app supplies fresh cross-signed
+    /// devices. The service checks the binding again and never replaces an existing device or key.
+    public func matchesCoupling(_ status: CockpitDienstStatus) -> Bool {
+        guard op == .addSignedDevices, let registration, let owner, let pin = status.servicePin else { return false }
+        return status.signedIn && status.coupled && status.ownerVerified == true && status.roomUsable == true
+            && status.owner == owner && status.roomID == registration.roomID
+            && status.serviceUserID == registration.serviceUserID && pin.deviceID == registration.servicePin.deviceID
+            && pin.curve25519Key == registration.servicePin.curve25519Key
+    }
+
+    public func addingSignedDevices(to existing: [CockpitDevicePin]) -> [CockpitDevicePin]? {
+        guard op == .addSignedDevices, let pins, !pins.isEmpty,
+              existing.contains(where: { $0.deviceID == deviceID && $0.curve25519Key == curve25519Key }) else { return nil }
+        var result = existing
+        for pin in pins {
+            guard !pin.deviceID.isEmpty, !pin.curve25519Key.isEmpty else { return nil }
+            if let prior = result.first(where: { $0.deviceID == pin.deviceID }) {
+                if prior.curve25519Key != pin.curve25519Key { return nil }
+            } else {
+                result.append(.init(deviceID: pin.deviceID, curve25519Key: pin.curve25519Key))
+            }
+        }
+        return result
+    }
 }

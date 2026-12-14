@@ -1,5 +1,6 @@
 import Foundation
 
+/// Schwarm 2.0 (`docs/design/plingy-kurzspiele/SCHWARM2.md`): Ereignisse und Wände der Wellenphase. Beide werden beim
 /// Start aus dem Seed geplant und stehen im Spielstand; ihr Ablauf hängt danach allein an der Uhr. Sie nutzen einen
 /// eigenen Zufallsstrom, damit der Plan nicht vom Spielverlauf abhängt.
 extension PlingySchwarm {

@@ -96,7 +96,7 @@ struct PhoneMedienBetrachter: View {
     /// Counts share runs: an overtaken write deletes its file instead of becoming `shareURL`.
     @State private var teilenLauf = 0
     @State private var neutraleDatei: URL?
-
+    /// The picture editor above the viewer (#41).
     @State private var bearbeitet: BildEditorAuftrag?
     @FocusState private var tastenFokus: Bool
 
@@ -784,7 +784,7 @@ final class PhoneBildScroll: UIScrollView, UIScrollViewDelegate, UIGestureRecogn
     /// Paging swaps the picture inside the same scroll view: reset zoom and fit the new one.
     func setzeBild(_ bild: UIImage) {
         // Compare with the last handed-in picture, not the shown one: after the full image or a GIF took
-
+        // its place, every SwiftUI update would otherwise swap the preview back and reset the zoom (#40).
         guard vorschau !== bild else { return }
         vorschau = bild
         bildAnsicht.image = bild
@@ -850,7 +850,7 @@ final class PhoneBildScroll: UIScrollView, UIScrollViewDelegate, UIGestureRecogn
         let faktor = min(bounds.width / groesse.width, bounds.height / groesse.height)
         let ziel = CGSize(width: groesse.width * faktor, height: groesse.height * faktor)
         // `frame` carries the zoom transform and differs on every zoom step; compare the unscaled bounds,
-
+        // or each layout pass during a pinch or double tap would snap back to 1× (#40).
         guard bounds.size != gemessen || bildAnsicht.bounds.size != ziel else { return }
         gemessen = bounds.size
         if !behalteZoom { zoomScale = 1 }

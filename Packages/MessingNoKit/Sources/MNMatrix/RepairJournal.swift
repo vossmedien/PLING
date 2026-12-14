@@ -124,7 +124,7 @@ extension SchluesselSpeicher {
     /// helper process gets memory, so a default `InboxModel()` never reaches the user's keychain there.
     public static func reparaturToken() -> any RepairTokenStore {
         SecretRepairTokenStore(secrets: SchluesselSpeicher.geheimerSpeicher(
-            service: "org.example.pling.source.repair",
+            service: "org.example.pling.repair",
             dataProtectionKeychain: SchluesselSpeicher.reparaturTokenDataProtection))
     }
 }

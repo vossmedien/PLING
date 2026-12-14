@@ -64,7 +64,7 @@ public struct HTTPDeviceKeysPort: ServerDeviceKeysPort {
             let signiert = (value as? [String: Any]).map { Self.signedBySelfSigning($0, root: root, userID: userID) } ?? false
             return "\(id.prefix(4)):\(signiert ? "s" : "u")"
         }.sorted().joined(separator: ",")
-        Logger(subsystem: "org.example.pling.source", category: "cockpit").info(
+        Logger(subsystem: "org.example.pling", category: "cockpit").info(
             "geraeteangebot: Server \(kurz, privacy: .public), Kette \(chain, privacy: .public)")
         guard chain, let devices = all else { return [] }
         return devices.compactMap { id, value in

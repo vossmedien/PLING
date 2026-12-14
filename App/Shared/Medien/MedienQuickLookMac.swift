@@ -6,7 +6,7 @@ import SwiftUI
 /// QuickLook on the Mac renders PDF, Office, audio, text and unknown files in place. Active content never
 /// reaches it: the viewer reads it as text instead.
 ///
-
+/// QuickLook aborts the app in `-[QLPreviewView deactivate]` (build 1922, #83) whenever `close()` reaches a
 /// view that is not active, and on a `previewItem` set after `close()`. A view is active only while it is in a
 /// window: not yet before it gets there, not after a first `close()`, not after it left the window. So each view
 /// shows exactly one item, the handle closes it at most once and only while it is active, and after a close the

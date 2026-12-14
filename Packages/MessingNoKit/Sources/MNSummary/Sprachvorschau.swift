@@ -3,7 +3,7 @@ import Foundation
 /// The one-line preview of a voice message, made on this device from its transcript.
 ///
 /// Pure code: the caller transcribes locally and hands the text over. The short version is extractive, never
-
+/// generated, so the row cannot claim anything the speaker did not say (`docs/MCP-PLAN.md`, "Nie").
 public enum Sprachvorschau {
     /// One inbox row holds about this many characters at the platform's preview size. Long enough for a sentence,
     /// short enough to be cut by the row's single line instead of pushing the unread badge aside.

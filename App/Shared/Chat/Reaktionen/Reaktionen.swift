@@ -115,10 +115,12 @@ struct ReaktionsMenue: View {
     let onWaehlen: (String) -> Void
     let onAlle: () -> Void
     var aktionen: [ReaktionsAktion] = []
+    var namen: (ChatMessage.Reaction) -> [String] = { _ in [] }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Reaktionsleiste(message: message, regel: regel, onWaehlen: onWaehlen, onAlle: onAlle)
+            ReaktionsPersonen(reaktionen: message.reactions, namen: namen)
             if regel.verfuegbar, let hinweis = regel.hinweis {
                 Text(hinweis).font(.system(size: 10.5)).foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -187,6 +189,8 @@ struct RechtsklickFang: NSViewRepresentable {
 /// itself: Dynamic Type may change its height, and the offset keeps the visible top three points inside the bubble.
 struct ReaktionsAbzeichen: View {
     let reaktionen: [ChatMessage.Reaction]
+    /// Who set a reaction; the chip names them (`ReaktionsKnopf`).
+    var namen: (ChatMessage.Reaction) -> [String] = { _ in [] }
     let onWaehlen: (String) -> Void
     @State private var hoehe: CGFloat = 0
 
@@ -202,7 +206,7 @@ struct ReaktionsAbzeichen: View {
     var body: some View {
         HStack(spacing: 2) {
             ForEach(reaktionen, id: \.key) { reaktion in
-                Button { onWaehlen(reaktion.key) } label: {
+                ReaktionsKnopf(reaktion: reaktion, namen: namen(reaktion), onWaehlen: onWaehlen) {
                     HStack(spacing: 2) {
                         Text(reaktion.key).font(.caption)
                         Text("\(reaktion.count)")
@@ -217,8 +221,8 @@ struct ReaktionsAbzeichen: View {
                     .padding(.bottom, trefferUnten)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
                 .accessibilityLabel("Reaktion \(reaktion.key), \(reaktion.count)\(reaktion.mine ? ", von dir gewählt" : "")")
+                .accessibilityValue(namen(reaktion).joined(separator: ", "))
                 .accessibilityHint(reaktion.mine ? "Entfernt deine Reaktion." : "Setzt diese Reaktion.")
             }
         }

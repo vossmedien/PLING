@@ -2,7 +2,7 @@ import Foundation
 
 /// A reaction or a reply to a story (Instagram story, WhatsApp status) arrives as an ordinary message. The bridges
 /// write what it refers to into the first paragraph of `body`, the way mautrix-meta does for Instagram and the
-
+/// MessingNo patch of mautrix-whatsapp does for a status (`bridges/mautrix-whatsapp-status`, docs/STORY-REAKTIONEN.md):
 ///
 ///     Reacted 😍 to your story
 ///
@@ -10,7 +10,7 @@ import Foundation
 ///
 /// That line is the one marker that reaches the room list, the open chat and the phone's push alike, without reading
 /// the raw event. This file turns it into German words; the same file runs in the app and in the notification
-
+/// extension, so list, chat and push say the same (#67).
 public enum StoryBezug {
     public enum Art: Equatable, Sendable {
         /// An emoji on the story; `emoji` is what the person picked.
@@ -100,11 +100,11 @@ public enum StoryBezug {
         }
     }
 
-    /// The story's small picture, when the bridge uploaded one (`org.example.pling.source.story.thumbnail`, an
+    /// The story's small picture, when the bridge uploaded one (`org.example.pling.story.thumbnail`, an
     /// `mxc://` URI). Only for a text that is a story reaction or answer (`roh`, the event's own words) and only from
-
+    /// the sender's own server: no other message may put a picture into a notification (review #67).
     public static func vorschaubild(content: [String: Any]?, sender: String?, roh: String?) -> String? {
-        let story = content?["org.example.pling.source.story"] as? [String: Any]
+        let story = content?["org.example.pling.story"] as? [String: Any]
         guard let uri = story?["thumbnail"] as? String, let roh, erkenne(roh) != nil,
               let server = sender?.split(separator: ":", maxSplits: 1).dropFirst().first,
               uri.hasPrefix("mxc://\(server)/") else { return nil }

@@ -140,7 +140,7 @@ public final class NotificationService: NSObject, UNUserNotificationCenterDelega
 
     /// Daily overview at 18:00 (local): unread chats and mentions across all services. The host calls this with every
     /// tick (30 s); the system is asked only when text or hour differ from what it already holds, not to remove and
-
+    /// add the same pending request each time (#34, 12 Nov 2026).
     public func scheduleDailyDigest(title: String, body: String, hour: Int = 18) {
         let plan = Tagesplan(title: title, body: body, hour: hour)
         guard plan != tagesplan else { return }
@@ -168,7 +168,7 @@ public final class NotificationService: NSObject, UNUserNotificationCenterDelega
         zentrale.wartendeEntfernen([Self.tagesKennung])
     }
 
-    private nonisolated static let log = Logger(subsystem: "org.example.pling.source", category: "mitteilung")
+    private nonisolated static let log = Logger(subsystem: "org.example.pling", category: "mitteilung")
 
     private nonisolated static func systemprotokoll(_ zeile: String) {
         log.notice("\(zeile, privacy: .public)")
@@ -328,7 +328,7 @@ public final class NotificationService: NSObject, UNUserNotificationCenterDelega
         content.body = inhalt.body
         content.sound = ton ? Self.pling : nil
         // A report that takes the place of a page's notice already on screen goes to the list only: shown as a banner,
-
+        // it was the second banner for one message (#70).
         if !ton { content.interruptionLevel = .passive }
         content.threadIdentifier = inhalt.thread
         content.categoryIdentifier = inhalt.canReply ? Self.replyCategory : Self.plainCategory
@@ -378,7 +378,7 @@ public final class NotificationService: NSObject, UNUserNotificationCenterDelega
     /// decided once in `MitteilungsRaum`. A thread filter here would be the second, divergent rule the read path
     /// had. Only this app's own notifications are removable; Apple offers no API for another app's. The effective
     /// way to clear the provider app's notification is the public `m.read` receipt the bridges forward (see
-
+    /// `docs/MITTEILUNGEN.md`).
     public nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async
         -> UNNotificationPresentationOptions {
         [.banner, .list, .sound]

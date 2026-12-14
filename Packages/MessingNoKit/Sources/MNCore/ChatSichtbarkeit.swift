@@ -103,7 +103,7 @@ public struct ChatFolgen: Equatable, Sendable {
         switch zustand {
         case .folgt:
             // A lazy row can shrink under the viewport, then the next slice arrives as the offset
-
+            // snaps back. Discount only the part that was past the old end (#92).
             let rueckfederung = min(max(0, -alt.unten), max(0, alt.versatz))
             if weg + rueckfederung < min(0, wachstum) - Self.ruhe, !amEnde { zustand = .ausgesetzt }
         case .ausgesetzt:
@@ -184,6 +184,15 @@ public struct Leseanker: Equatable, Sendable {
             self.sicht = sichtOben + weg
             return weg
         }
+        waehle(rahmen, sichtOben: sichtOben)
+        return 0
+    }
+
+    /// Chooses the anchor from the rows reported so far. `messe` does it on the reader's scroll; the stand repeats it
+    /// after new reports: after a jump none of the new rows is known yet, and `messe` alone kept whichever reported
+    /// first, also one below the visible area. Growth between the read text and that row then moved the text up by the
+    /// same amount (#107).
+    public mutating func waehle(_ rahmen: [String: Rahmen], sichtOben: CGFloat) {
         // Ties on the same top (a zero-height marker) go to the smaller id, so the choice never depends on dictionary order.
         func oberste(_ bedingung: (Rahmen) -> Bool) -> (key: String, value: Rahmen)? {
             rahmen.filter { bedingung($0.value) }.min { ($0.value.oben, $0.key) < ($1.value.oben, $1.key) }
@@ -192,7 +201,6 @@ public struct Leseanker: Equatable, Sendable {
         zeile = neu?.key
         oben = neu?.value.oben ?? 0
         sicht = sichtOben
-        return 0
     }
 
     /// The offset after a correction, kept inside the scrollable range: never above the start and never past the end,

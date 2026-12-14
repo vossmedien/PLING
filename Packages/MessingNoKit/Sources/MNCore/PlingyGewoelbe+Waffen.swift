@@ -20,6 +20,7 @@ extension PlingyGewoelbe {
             }
         }
 
+        /// Die Waffen der Bahn G2; der Katalog und die Abnahme nennen sie einzeln.
         public var istNeu: Bool {
             switch self {
             case .stakkato, .streuschuss, .durchschlag, .bumerang: false

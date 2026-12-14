@@ -127,7 +127,7 @@ public enum CockpitDirektRaum {
 
     /// The server's own copy, `GET /_matrix/client/v3/user/{userId}/account_data/m.direct`. FFI 26.10.27 exports no
     /// such read (`Client.accountData` reads the store), and a second sync loop next to Pling's sliding sync would
-
+    /// pull the whole account and its to-device events (review #49/#51). Ceiling: 15 s, the same as `festlegen`.
     public static func serverAnfrage(homeserver: String, nutzer: String, token: String) throws -> URLRequest {
         let segment = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~@:"))
         let basis = homeserver.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
@@ -231,6 +231,7 @@ public struct CockpitGeraeteSchluessel: Equatable, Sendable {
     }
 }
 
+/// The proof a coupling without emojis rests on (#62): the device belongs to the identity an earlier SAS verified.
 /// FFI 26.10.27 hands out no other user's devices, so the keys come from the server (`POST /keys/query`, never a
 /// cache) and the chain is checked here: the server's master key is the one the SDK holds as verified
 /// (`UserIdentity.masterKey()` of an identity with `isVerified()`), that key signed the self-signing key (named so

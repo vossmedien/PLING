@@ -66,7 +66,7 @@ extension GlitchForm {
 ///
 /// One structure at rest and in a rift. A branch between „no offset“ and „offset“ gave the block a new identity at the
 /// start and the end of every rift, so SwiftUI built and drew it anew twice per rift (a whole rail tile, a bubble edge).
-
+/// Measured in the lab (Scripts/leerlauf-glitch-labor.sh scene): the inbox list keeps its 524 layers at rest, the open
 /// chat goes from 921 to 975. A plain `.offset` instead would cost the chat 1269 layers.
 private struct GlitchSichtversatz: ViewModifier {
     let versatz: CGSize

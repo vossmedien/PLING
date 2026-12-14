@@ -39,11 +39,11 @@ public extension CockpitEigeneSAS {
     /// to be this room (`CockpitDirektRaum`).
     func cockpitRequestVerification(of serviceUserID: String, in roomID: String) async throws -> any CockpitEigeneSAS
     /// Whether this user holds the service's identity as verified. The SDK refuses to verify a verified user again
-
+    /// (`requestUserVerification`: "User is already verified"), so no SAS can start while this is true (#39).
     func cockpitServiceVerified(_ serviceUserID: String) async -> Bool
-
+    /// This device with both public keys; the service checks it before a coupling without emojis (#62).
     func cockpitOwnKeys() async throws -> CockpitGeraeteSchluessel
-
+    /// #62: whether `geraet`, as the service names it over the socket, belongs to the service identity this user
     /// verified: identity still verified, keys fetched from the server now, chain checked (`CockpitGeraeteNachweis`).
     /// No default: a missing check must not compile into a passing one.
     func cockpitPruefeDienstgeraet(_ geraet: CockpitGeraeteSchluessel, von serviceUserID: String) async
@@ -88,9 +88,9 @@ public struct CockpitGeraetVorschlag: Hashable, Sendable {
 /// and the registration is written only when the service's pin from the socket still is the one confirmed in the
 /// coupling (B1). That pin lives in the app's sealed `CockpitStore`, so a restart neither forgets nor re-learns it
 /// from the socket (C2); a new coupling replaces it only after its SAS is confirmed. A coupling is offered and
-
+/// started only while Pling does not hold the service as verified, because the SDK refuses any other (#39). While it
 /// does and a coupling is needed, `koppelnOhneEmojis` stores one without a SAS, on the user's click and only with the
-
+/// proof of `CockpitGeraeteNachweis` from both ends (#62).
 @Observable
 @MainActor
 public final class CockpitEinrichtung {
@@ -112,7 +112,7 @@ public final class CockpitEinrichtung {
         bestaetigteGeraete.filter { v in v.deviceID != eigenesGeraet && !geraete.contains { $0.deviceID == v.deviceID } }
     }
     private var bestaetigteGeraete: [CockpitGeraetVorschlag] = []
-
+    /// The failed step in plain words, the technical detail only to unfold (#46, `CockpitFehlerMeldung`).
     public private(set) var meldung: CockpitFehlerMeldung?
     public var fehler: String? { meldung?.text }
     public var fehlerDetail: String? { meldung?.detail }
@@ -123,9 +123,9 @@ public final class CockpitEinrichtung {
     /// The socket reports another service device than the one of the stored coupling: only "Neu koppeln" helps.
     public private(set) var dienstGeraetAbweichend = false
     /// A SAS can start: Pling does not hold the service's identity as verified. While it does, the SDK refuses the
-
+    /// request, so the page offers no coupling button and says when one becomes possible (#39).
     public private(set) var koppelnMoeglich = true
-
+    /// #62: a coupling is needed (step "Koppeln", or another service device than the stored one) and no SAS can
     /// start because the service is verified. Only then the page offers "Ohne Emojis koppeln".
     public var ohneEmojisMoeglich: Bool {
         !koppelnMoeglich && status?.signedIn == true && sas == nil && (schritt == .koppeln || dienstGeraetAbweichend)
@@ -153,7 +153,7 @@ public final class CockpitEinrichtung {
     /// The account data names another coupling than the one this device took over (§1.4).
     public var aenderungWartet: Bool { konto.cockpitProblem == CockpitTransportCheck.changed }
     public var problem: String? { konto.cockpitProblem }
-
+    /// Service problems use the same plain-language mapping and cleaning as failed setup steps (#46).
     public var dienstProblem: String? { status?.problem.map { CockpitFehlerMeldung.aus(roh: $0).text } }
     public var vorgeschlagenerServer: String { konto.cockpitHomeserver ?? "" }
 
@@ -203,7 +203,7 @@ public final class CockpitEinrichtung {
                     if let problem = status.problem { throw DienstFehler(text: problem) }
                     throw Fehler("Der Dienst meldet kein Gerät.")
                 }
-
+                // #39: the SDK refuses to verify a verified user again. Asked for anyway (the state changed after the
                 // page was drawn), nothing starts: the service would restart its client for a SAS that cannot come.
                 self.koppelnMoeglich = await !self.konto.cockpitServiceVerified(service)
                 guard self.koppelnMoeglich else { throw Fehler(Self.koppelnNichtMoeglich) }
@@ -302,6 +302,7 @@ public final class CockpitEinrichtung {
         await aktualisieren()
     }
 
+    /// #62: the coupling without a SAS, for a service whose identity an earlier SAS verified. Pling checks the
     /// service's device first; refused, the service is not even asked. Then the service checks this user and this
     /// Mac the same way, and only its `coupled` answer for the checked device is stored. Every failure leaves the
     /// stored coupling and the registration as they were. After a reset of either identity both ends refuse.
@@ -349,7 +350,7 @@ public final class CockpitEinrichtung {
     }
 
     /// Closes an open SAS. One that ended after Pling's own part went through leaves the service verified, so the
-
+    /// offer is read anew: the page must not ask for a coupling that cannot start (#39).
     private func beendeSAS() async {
         await sas?.cancel()
         sas = nil
@@ -374,10 +375,29 @@ public final class CockpitEinrichtung {
     /// The user's own confirmed devices (cross-signed by their identity, e.g. the iPhone) may give orders without a
     /// further step: in the devices step they are added and taken over at once. A failed read adds nothing.
     public func eigeneGeraeteEintragen() async {
+        if schritt == .fertig, fehler == nil, !dienstGeraetAbweichend, konto.cockpitProblem == nil,
+           let status, let owner = konto.cockpitOwnerID, let room = konto.cockpitAcceptedRoomID,
+           let service = status.serviceUserID, let pin = konto.cockpitAcceptedServicePin {
+            await ausfuehren {
+                let mac = try await self.konto.cockpitOwnPin()
+                var request = CockpitSocketRequest(op: .addSignedDevices, owner: owner, deviceID: mac.deviceID,
+                                                   curve25519Key: mac.curve25519Key)
+                request.registration = .init(roomID: room, serviceUserID: service, servicePin: pin)
+                guard request.matchesCoupling(status) else { return }
+                let devices = await self.konto.cockpitOwnSignedDevices()
+                guard !devices.isEmpty, self.konto.cockpitOwnerID == owner, self.konto.cockpitProblem == nil,
+                      self.konto.cockpitAcceptedRoomID == room, let current = self.konto.cockpitAcceptedServicePin,
+                      current.deviceID == pin.deviceID, current.curve25519Key == pin.curve25519Key,
+                      self.schritt == .fertig else { return }
+                request.pins = devices.map { .init(deviceID: $0.deviceID, curve25519Key: $0.curve25519Key) }
+                self.status = try await self.frage(request).status
+            }
+            return
+        }
         guard schritt == .geraete else { return }
         bestaetigteGeraete = await konto.cockpitOwnSignedDevices()
         let neu = vorschlaege
-        Logger(subsystem: "org.example.pling.source", category: "cockpit").info(
+        Logger(subsystem: "org.example.pling", category: "cockpit").info(
             "geraeteangebot: eigenes \((self.eigenesGeraet ?? "-").prefix(4), privacy: .public), neu \(neu.map { String($0.deviceID.prefix(4)) }.joined(separator: ","), privacy: .public)")
         guard !neu.isEmpty else { return }
         neu.forEach { geraetHinzufuegen(id: $0.deviceID, schluessel: $0.curve25519Key) }
@@ -412,13 +432,15 @@ public final class CockpitEinrichtung {
         }
     }
 
+    /// Says what is needed, not that it can start: whether a coupling is possible is `koppelnMoeglich` (#39).
     public nonisolated static let dienstGeraetGeaendert =
         "Das Gerät des Dienstes ist nicht mehr das aus der Kopplung. Es wurde nichts übernommen; nötig ist eine neue Kopplung."
-
+    /// Shown instead of a coupling button, and as the error of a coupling asked for anyway (#39). Signing the service
     /// out removes its recovery key, so the next sign-in gives the service account a new identity (§1.2).
     public nonisolated static let koppelnNichtMoeglich =
         "Pling führt das Dienstkonto als verifiziert, und eine geltende Verifizierung lässt sich nicht wiederholen. Koppeln ist erst wieder möglich, wenn sie nicht mehr gilt: nach einer neuen Einrichtung des Dienstes (ausschalten, dann mit einem neuen Startpasswort anmelden) oder nach dem Zurücksetzen deiner Identität."
 
+    /// #62: shown with the button "Ohne Emojis koppeln".
     public nonisolated static let ohneEmojisHinweis =
         "Du hast das Dienstkonto schon mit Emojis bestätigt. Auf Klick prüft Pling, ob das Gerät des Dienstes zu diesem Konto gehört, und koppelt dann ohne neuen Vergleich."
     /// The way out when that check refuses: a new setup gives the service account a new identity, which is coupled
@@ -466,6 +488,7 @@ public final class CockpitEinrichtung {
         var errorDescription: String? { text }
     }
 
+    /// The service's own text: mapped like any foreign error, since it can carry the SDK's (#46).
     private struct DienstFehler: LocalizedError {
         let text: String
         var errorDescription: String? { text }
@@ -478,7 +501,7 @@ public final class CockpitEinrichtung {
     }
 
     /// Runs one step; its error becomes a `meldung`. Pling's own sentences stay as they are; everything from the
-
+    /// service, the socket or the SDK goes through `CockpitFehlerMeldung`, with `geheim` cut out (#46).
     private func ausfuehren(geheim: [String] = [], _ arbeit: @MainActor () async throws -> Void) async {
         guard !beschaeftigt else { return }
         beschaeftigt = true
@@ -532,7 +555,7 @@ public final class CockpitEinrichtung {
         }
         var kopplung = await ablage.load().kopplung
         // A registration from before the stored coupling (C2) names the service device it took over; while the
-
+        // service still reports that device, it becomes the stored, taken-over coupling (review #24).
         let alt = konto.cockpitAcceptedRoomID == status.roomID
             ? konto.cockpitAcceptedServicePin.map { CockpitKopplungsStand(servicePin: $0, uebernommen: true) } : nil
         if kopplung == nil, let alt, alt.passt(status.servicePin) {
@@ -540,7 +563,7 @@ public final class CockpitEinrichtung {
             kopplung = await ablage.load().kopplung
         }
         // The device the service has to report: the one of the stored coupling, else the one of that registration.
-
+        // A setup from before C2 whose service reports another device carried nothing over and warns too (#39).
         // A service that names no device right now (its client is starting) has not changed its device.
         dienstGeraetAbweichend = status.servicePin.flatMap { pin in (kopplung ?? alt).map { !$0.passt(pin) } } ?? false
         // A changed registration waits on the last page for the user's confirmation (§1.4). A coupling confirmed but
@@ -551,7 +574,7 @@ public final class CockpitEinrichtung {
         }
         // The service is coupled, but Pling holds no coupling of its own to take over (its SAS went through and the
         // coupling was not saved): "Übernehmen" could never register anything. Only a coupling helps; that step shows
-
+        // the button or says why there is none (#39).
         guard kopplung != nil else {
             schritt = .koppeln
             return

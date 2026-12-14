@@ -8,7 +8,7 @@ import UserNotifications
 /// (`InboxModel.raumMitteilungen` → `PhoneMitteilungen` → `NotificationCleanup` → `MitteilungsRaum`), for a pushed
 /// notification with and without a thread and for "als gelesen markieren". Afterwards the start/foreground sweep
 /// (`clear(rooms: readRoomIDs)`, the path a read on the other device takes) runs on a later arrival. Invented rooms
-
+/// from the fake homeserver, invented texts; the result file is checked by `Scripts/mitteilung-gelesen-lab.sh`.
 ///
 /// Two launches, so nothing races: `zustellen` delivers the inventions and lists them, `lesen` opens chat A through
 /// the real `MN_DEBUG_ROOM` navigation hook and verifies the removal.

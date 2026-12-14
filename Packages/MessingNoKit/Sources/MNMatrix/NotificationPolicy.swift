@@ -3,7 +3,7 @@ import Foundation
 /// Which services and chat types the user wants to hear about. It holds only what is switched off: anything it does
 /// not name stays on, so a new service, or an event from a newer app, cannot silence a chat.
 ///
-
+/// One value for the account, shared by Mac and iPhone as account data. docs/MITTEILUNGEN.md has the decision table.
 public struct NotificationPolicy: Equatable, Sendable {
     public enum ChatType: String, CaseIterable, Sendable {
         case direct, group, followed, status
@@ -12,7 +12,7 @@ public struct NotificationPolicy: Equatable, Sendable {
         var canBeMentioned: Bool { self == .group || self == .followed }
     }
 
-    static let eventType = "org.example.pling.source.notifications"
+    static let eventType = "org.example.pling.notifications"
     private static let version = 1
 
     /// Raw values, so that a service this build does not know survives a save.

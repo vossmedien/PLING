@@ -154,7 +154,7 @@ public struct Reaktionshaeufigkeit {
 }
 
 /// The complete emoji catalogue. The data comes from the pinned Unicode `emoji-test.txt` 16.0 and the CLDR 49
-
+/// annotations; `Scripts/emoji-katalog.py` regenerates it. Only fully-qualified forms are in the file, and the picker
 /// hides a base the running system's emoji font does not contain. Nothing is downloaded at runtime.
 public enum EmojiKatalog {
     public struct Eintrag: Sendable, Equatable, Decodable {

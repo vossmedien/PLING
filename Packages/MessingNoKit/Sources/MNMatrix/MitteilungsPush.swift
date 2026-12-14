@@ -117,7 +117,7 @@ public enum MitteilungsPush {
     /// The text of one push. `gespeichert` may only be handed in when it belongs to the pushed event
     /// (`MitteilungsCache.text` proves that); `absender` is the pushed event's sender, `raumName` the room's name.
     /// `fruehTitel` is what the extension named before the fetch (group name, a direct chat's partner): an event the
-
+    /// homeserver did not hand out keeps it instead of turning back into „Neue Nachricht“ (#86, `kein-ereignis`).
     public static func text(gespeichert: (title: String, body: String)?, eventText: String?,
                             absender: String?, raumName: String?, fruehTitel: String? = nil) -> Text {
         if let gespeichert, !gespeichert.title.isEmpty, !gespeichert.body.isEmpty {
@@ -171,7 +171,7 @@ extension MitteilungsPush {
     }
 
     /// A voice message or a picture without caption has an empty `body` (WhatsApp sends them so); the notification
-
+    /// names its kind with the room list's words (`SDKMapping.preview`) instead of „Neue Nachricht“ (#86). The result
     /// word stays `kein-text-anderer-typ`, the diagnosis still tells these pushes apart.
     public static func medienText(type: String?, msgtype: String?) -> String? {
         if type == "m.sticker" { return "Sticker" }
@@ -339,7 +339,7 @@ public enum Mitteilungsereignis {
         public let emoji: String?
         /// The message's `msgtype` for media labels in a reaction hint.
         public let msgtype: String?
-
+        /// The story's small picture (`mxc://`) of a story reaction or answer, when the bridge uploaded one (#67).
         public var storyBild: String? = nil
 
         /// Still ciphertext: the text needs the room key, which only the SDK's store holds.
@@ -352,7 +352,7 @@ public enum Mitteilungsereignis {
         let relation = relates?["rel_type"] as? String
         let type = json["type"] as? String
         let isMessage = istMitteilung(type: type, relation: relation)
-
+        // A story reaction speaks as „Hat mit 😍 auf deine Story reagiert“, the room list's words (#67).
         let body = isMessage && !istDateiname(content: content) ? text(content: content).map { StoryBezug.vorschau($0) ?? $0 } : nil
         return Gelesen(senderID: json["sender"] as? String, body: body?.isEmpty == false ? body : nil,
                        isMessage: isMessage, type: type, relType: relation,
@@ -365,7 +365,7 @@ public enum Mitteilungsereignis {
 
     /// MSC2530 (same rule as `MedienUnterschrift`): a picture, video or voice message whose `filename` is missing,
     /// blank or equal to `body` carries its file name in `body`, not a caption (Telegram bridge: „image.jpg“,
-
+    /// „Voice message.ogg“). It must not speak as text; the push then names the kind like the room list (#86).
     /// Files keep their name: the room list shows it too („📎 report.pdf“).
     static func istDateiname(content: [String: Any]?) -> Bool {
         guard let content, ["m.image", "m.video", "m.audio"].contains(content["msgtype"] as? String ?? ""),
@@ -413,7 +413,7 @@ public enum Mitteilungsereignis {
         // A tag ends at the first `>` outside a quoted attribute value.
         text = text.replacingOccurrences(of: #"<[a-zA-Z/!][^>"']*(?:(?:"[^"]*"|'[^']*')[^>"']*)*>"#, with: "",
                                          options: .regularExpression)
-
+        // Entities in one pass, so `&amp;#34;` stays `&#34;` and nothing decodes twice. Go bridges write `&#34;`.
         text = entitaeten(text).trimmingCharacters(in: .whitespacesAndNewlines)
         return gekuerzt ? text + "…" : text
     }
@@ -429,6 +429,7 @@ public enum Mitteilungsereignis {
         return ergebnis + rest
     }
 
+    /// Numeric (`&#34;`, `&#x27;`) and the common named entities as their characters, in one pass. Only valid scalars;
     /// anything else stays as written.
     private static func entitaeten(_ text: String) -> String {
         let benannt = ["nbsp": " ", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "amp": "&"]
@@ -481,7 +482,7 @@ public enum MitteilungsVorschau: String, CaseIterable, Sendable, Codable {
     public var erlaubtAntwort: Bool { self == .text }
 
     /// Text zeigen < Nur Absender < Nur „Neue Nachricht“. Where a push's service is not certain, the strictest choice
-
+    /// that could apply wins: a push never shows more than one of them allows (docs/MITTEILUNGEN.md).
     public static func strengste(_ wahlen: some Sequence<MitteilungsVorschau>) -> MitteilungsVorschau {
         wahlen.max { $0.strenge < $1.strenge } ?? .text
     }

@@ -2,7 +2,7 @@ import MNCockpit
 import MNMatrix
 import SwiftUI
 
-/// The cockpit's one row at the top of the chat list, on both platforms; the chat itself is a normal chat
+/// The cockpit's one row at the top of the Mac chat list; the chat itself is a normal chat
 /// surface, not a second cockpit. Its line is the newest card with its project, the amber mark counts what waits
 /// for the user (Entscheidung 8).
 struct CockpitReihe: View {
@@ -95,16 +95,56 @@ struct CockpitChatAnsicht: View {
     var transcribe: (@Sendable (URL) async throws -> String)?
 
     @State private var recorder = VoiceRecorder()
+    @State private var aufnahmeZiel: String?
+    @State private var mikrofonStart: Task<Void, Never>?
     @State private var transcribing = false
     @State private var voiceError: String?
     /// The question an answer goes to; set by "Antworten" on its card (a Matrix reply, N12).
     @State private var answering: CockpitQuestionState?
-
-    private var key: String { conversation.rawValue }
+    @State private var foto: CockpitFotoAnhang?
+    @State private var fotoLaedt = false
+    @State private var sending = false
+    private var key: String {
+        if let answering { return "answer:" + answering.info.eventID + ":" + String(answering.info.eventRevision) }
+        return recipient.map { CockpitConversationID.session($0.id).rawValue } ?? conversation.rawValue
+    }
+    private var recipient: CockpitRecipient? { model.selectedRecipient }
+    private var recipientKey: String? { recipient.map { $0.id + "\u{0}" + $0.run } }
+    private var recipientMenu: some View {
+        Menu {
+            Button("Orchestrator") { model.selectRecipient(nil) }
+            ForEach(model.recipients) { target in
+                Button {
+                    model.selectRecipient(target)
+                } label: {
+                    Label(target.label + " · " + target.activity,
+                          systemImage: target.id == recipient?.id ? "checkmark" : "terminal")
+                }
+            }
+            #if os(macOS)
+            if let code = model.comparisonCode {
+                Divider()
+                Text("Prüfcode: \(code)")
+            }
+            #endif
+        } label: {
+            Label("An: " + (recipient?.label ?? "Orchestrator"), systemImage: "paperplane")
+                .lineLimit(1).font(.subheadline).foregroundStyle(Theme.cyan)
+        }
+        #if os(macOS)
+        .menuStyle(.borderlessButton)
+        #endif
+        .accessibilityIdentifier("cockpit.recipient")
+        .disabled(sending || aufnahmeZiel != nil || transcribing)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 14).padding(.top, 8)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
-            #if os(macOS)
+            #if os(iOS)
+            CockpitVerbindung(model: model)
+            #else
             kopf
                 .padding(.horizontal, 16).padding(.vertical, 10)
                 .background(Theme.bgSurface)
@@ -118,7 +158,7 @@ struct CockpitChatAnsicht: View {
                         let verlauf = verlauf
                         let fehler = model.fehlerJeAuftrag
                         LazyVStack(alignment: .leading, spacing: 10) {
-                            if verlauf.isEmpty && model.openQuestions(conversation).isEmpty {
+                            if verlauf.isEmpty && model.currentQuestions(conversation).isEmpty {
                                 Text("Schreib einen Auftrag. Der Dienst am Mac fragt vor dem Senden nach und meldet "
                                      + "jeden Schritt hier zurück.")
                                     .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
@@ -146,17 +186,18 @@ struct CockpitChatAnsicht: View {
         }
         .background(Theme.bgBase)
         #if os(iOS)
-        // One header (Entscheidung 3): the navigation bar carries title, summary and the connection state.
+        .navigationTitle("Cockpit")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) { kopf.frame(maxWidth: .infinity) }
-        }
         // A solid bar with its line, as the board draws it: the history does not show through the header.
         .toolbarBackground(Theme.bgSurface, for: .navigationBar)
         .toolbarBackgroundVisibility(.visible, for: .navigationBar)
         #endif
         // On appear, and again when something new arrives while the chat is on screen: it is seen.
         .task(id: model.conversations.first?.unread) { await model.open() }
+        .onChange(of: key) { _, _ in aufnahmeAbbrechen(); if answering != nil { foto = nil } }
+        .onChange(of: recipientKey) { _, _ in foto = nil }
+        .onChange(of: model.selectedRecipientIsCurrent) { _, aktuell in if !aktuell { foto = nil } }
+        .onDisappear { aufnahmeAbbrechen() }
         .alert("Sprache", isPresented: Binding(get: { voiceError != nil },
                                                set: { if !$0 { voiceError = nil } })) {
             Button("OK") { voiceError = nil }
@@ -221,7 +262,7 @@ struct CockpitChatAnsicht: View {
     /// is never read against the wrong day.
     private func zeilen(_ verlauf: [CockpitVerlaufEintrag]) -> [CockpitVerlaufEintrag] {
         // By time, so the days below the history stay in order; a question without a time keeps its place last.
-        let fragen = model.openQuestions(conversation).map { CockpitVerlaufEintrag.frage($0, model.questionDate($0)) }
+        let fragen = model.currentQuestions(conversation).map { CockpitVerlaufEintrag.frage($0, model.questionDate($0)) }
             .enumerated().sorted {
                 ($0.element.date ?? .distantFuture, $0.offset) < ($1.element.date ?? .distantFuture, $1.offset)
             }.map(\.element)
@@ -263,6 +304,11 @@ struct CockpitChatAnsicht: View {
         let record = model.request(message.requestID)
         switch message.role {
         case .user:
+            if record?.target?.binding != nil {
+                Text("An " + model.kopf(eintrag.source).name)
+                    .font(.caption).foregroundStyle(Theme.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
             CockpitEigeneNachricht(message: message, record: record,
                                    unaccepted: record.map(model.isUnaccepted) ?? false,
                                    fehler: message.requestID.flatMap { fehler[$0] },
@@ -285,8 +331,17 @@ struct CockpitChatAnsicht: View {
     private var composer: some View {
         VStack(spacing: 0) {
             Rectangle().fill(Theme.line).frame(height: 1)
+            #if os(macOS)
             if !model.canCompose {
                 CockpitSperre(grund: model.transportProblem ?? model.statusLine ?? "Dienst meldet sich noch nicht")
+            }
+            #endif
+            if answering == nil, !model.recipients.isEmpty || recipient != nil {
+                recipientMenu
+                if let recipient, !model.recipients.contains(where: { $0.id == recipient.id && $0.run == recipient.run }) {
+                    Text("Session geändert oder beendet. Bitte erneut auswählen.")
+                        .font(.caption).foregroundStyle(Theme.magenta)
+                }
             }
             if let answering {
                 HStack(spacing: 6) {
@@ -299,19 +354,24 @@ struct CockpitChatAnsicht: View {
                 .foregroundStyle(Theme.textSecondary)
                 .padding(.horizontal, 14).padding(.top, 7)
             }
+            if fotoZiel != nil {
+                CockpitFotoAuswahl(anhang: $foto, bereitetVor: $fotoLaedt, istGesperrt: sending).id(recipientKey)
+                    .padding(.horizontal, 14).padding(.top, 7)
+            }
             HStack(alignment: .bottom, spacing: 8) {
-                Button { Task { await toggleVoice() } } label: {
+                Button { toggleVoice() } label: {
                     Image(systemName: recorder.isRecording ? "stop.circle.fill" : "mic")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(recorder.isRecording ? Theme.magenta : Theme.textSecondary)
                         .frame(width: 30, height: 30)
                 }
                 .buttonStyle(.plain)
-                .disabled(transcribing || (!model.canCompose && !recorder.isRecording))
-                .accessibilityLabel(recorder.isRecording ? "Aufnahme beenden" : "Sprachnachricht")
+                .disabled(sending || mikrofonStart != nil || transcribing || (!model.canCompose && !recorder.isRecording))
+                .accessibilityLabel(recorder.isRecording ? "Aufnahme beenden" : "Text diktieren")
                 .accessibilityIdentifier("cockpit.mic")
 
                 TextField(placeholder, text: draft, axis: .vertical)
+                    .id(key)
                     .textFieldStyle(.plain)
                     .font(.system(size: 13))
                     .lineLimit(1...5)
@@ -320,27 +380,42 @@ struct CockpitChatAnsicht: View {
                     .overlay(RoundedRectangle(cornerRadius: 9).stroke(Theme.line))
                     .clipShape(RoundedRectangle(cornerRadius: 9))
                     .disabled(recorder.isRecording || !model.canCompose)
+                    .umbruchImNachrichtenfeld(beiReturnSenden: { sendeAusEingabe() })
                     .accessibilityIdentifier("cockpit.composer")
 
-                Menu {
-                    if answering != nil {
-                        Button("Als Antwort senden") { Task { await send(.answer) } }
-                    } else {
-                        Button("Als Auftrag senden (mit Bestätigung)") { Task { await send(.task) } }
-                        Button("Als Information senden") { Task { await send(.info) } }
+                if let recipient, answering == nil {
+                    Button {
+                        sendeAusEingabe()
+                    } label: {
+                        Image(systemName: "arrow.up.circle.fill").font(.system(size: 23))
+                            .foregroundStyle(canSend || kannFotoSenden ? Theme.cyan : Theme.textSecondary)
+                            .frame(minWidth: 44, minHeight: 44)
                     }
-                } label: {
-                    Image(systemName: "arrow.up.circle.fill")
-                        .font(.system(size: 22))
-                        .foregroundStyle(canSend ? Theme.cyan : Theme.textSecondary.opacity(0.5))
+                    .buttonStyle(.plain)
+                    .disabled(!(canSend || kannFotoSenden) || !model.selectedRecipientIsCurrent)
+                    .accessibilityLabel("Nachricht an " + recipient.label)
+                    .accessibilityIdentifier("cockpit.direct")
+                } else {
+                    Menu {
+                        if answering != nil {
+                            Button("Als Antwort senden") { sendeAusEingabe(.answer) }
+                        } else {
+                            Button("Als Auftrag senden (mit Bestätigung)") { sendeAusEingabe(.task) }
+                            Button("Als Information senden") { sendeAusEingabe(.info) }
+                        }
+                    } label: {
+                        Image(systemName: "arrow.up.circle.fill")
+                            .font(.system(size: 22))
+                            .foregroundStyle(canSend ? Theme.cyan : Theme.textSecondary.opacity(0.5))
+                    }
+                    #if os(macOS)
+                    .menuStyle(.borderlessButton)
+                    #endif
+                    .fixedSize()
+                    .disabled(!canSend)
+                    .accessibilityLabel("Senden")
+                    .accessibilityIdentifier("cockpit.send")
                 }
-                #if os(macOS)
-                .menuStyle(.borderlessButton)
-                #endif
-                .fixedSize()
-                .disabled(!canSend)
-                .accessibilityLabel("Senden")
-                .accessibilityIdentifier("cockpit.send")
             }
             .padding(.horizontal, 12).padding(.vertical, 9)
 
@@ -363,8 +438,9 @@ struct CockpitChatAnsicht: View {
     }
 
     private var placeholder: String {
-        if !model.canCompose { return "Gesperrt, bis der Dienst bereit ist" }
+        if !model.canCompose { return "Noch keine Verbindung" }
         if answering != nil { return "Antwort" }
+        if recipient != nil { return "Nachricht schreiben" }
         return "Auftrag an den Orchestrator"
     }
 
@@ -373,45 +449,120 @@ struct CockpitChatAnsicht: View {
     }
 
     private var canSend: Bool {
-        model.canCompose && !(model.drafts[key] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !recorder.isRecording
+        if let answering, !model.currentQuestions(conversation).contains(where: {
+            $0.sessionID == answering.sessionID && $0.info.eventID == answering.info.eventID
+                && $0.info.eventRevision == answering.info.eventRevision
+        }) { return false }
+        return !sending && !fotoLaedt && !transcribing && aufnahmeZiel == nil && model.canCompose
+            && (answering != nil || recipient == nil || model.selectedRecipientIsCurrent)
+            && !(model.drafts[key] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
-
-    private func send(_ intent: CockpitIntent) async {
-        let text = model.drafts[key] ?? ""
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        switch intent {
-        case .task: await model.sendAsTask(text)
-        case .answer:
-            if await model.answer(text, to: answering, in: conversation, fromComposer: true) { answering = nil }
-        default: await model.send(text, in: conversation)
+    private var fotoZiel: CockpitRecipient? {
+        guard answering == nil, let recipient, recipient.provider == "Codex", model.selectedRecipientIsCurrent else { return nil }
+        return recipient
+    }
+    private var kannFotoSenden: Bool {
+        foto != nil && fotoZiel != nil && !sending && !transcribing && aufnahmeZiel == nil && model.canCompose
+    }
+    /// Capture the draft and its destination before another key or a changed selection can intervene.
+    private func sendeAusEingabe(_ intent: CockpitIntent? = nil) {
+        if kannFotoSenden { sendeBild(); return }
+        guard canSend, let text = model.drafts[key] else { return }
+        let saved = key
+        let question = answering
+        let target = recipient
+        if let intent {
+            guard (intent == .answer) == (question != nil), question != nil || target == nil else { return }
+        }
+        sending = true
+        Task {
+            defer { sending = false }
+            if let question {
+                if await model.answer(text, to: question, in: conversation) {
+                    if model.drafts[saved] == text { model.drafts[saved] = nil }
+                    if key == saved { answering = nil }
+                }
+            } else if let target {
+                // direct() checks that both the id and the run are still current.
+                await model.direct(text, to: target)
+            } else if intent == .info {
+                await model.send(text, in: conversation)
+            } else {
+                // The orchestrator still asks for confirmation before starting a task.
+                await model.sendAsTask(text)
+            }
         }
     }
 
-    private func toggleVoice() async {
-        if recorder.isRecording {
-            guard let result = recorder.stop() else { return }
-            guard let transcribe else {
-                voiceError = "Sprache ist in diesem Bau nicht verfügbar; schreib den Auftrag bitte."
+    private func sendeBild() {
+        guard let foto, let target = fotoZiel, !sending else { return }
+        sending = true
+        let text = model.drafts[key] ?? ""
+        Task {
+            defer { sending = false }
+            guard await model.sendImage(foto.jpeg, text: text, to: target),
+                  model.selectedRecipient?.id == target.id, model.selectedRecipient?.run == target.run,
+                  self.foto == foto else { return }
+            self.foto = nil
+        }
+    }
+
+    private func aufnahmeAbbrechen() {
+        mikrofonStart?.cancel()
+        if recorder.isRecording { recorder.cancel() }
+        aufnahmeZiel = nil
+    }
+
+    private func toggleVoice() {
+        guard mikrofonStart == nil, !transcribing, !sending else { return }
+        voiceError = nil
+        if let ziel = aufnahmeZiel {
+            aufnahmeZiel = nil
+            guard let result = recorder.stop() else {
+                voiceError = "Die Aufnahme war zu kurz oder nicht lesbar. Bitte erneut diktieren."
                 return
             }
             transcribing = true
-            defer { transcribing = false }
-            do {
-                let text = try await transcribe(result.url)
-                try? FileManager.default.removeItem(at: result.url)
-                let existing = model.drafts[key] ?? ""
-                model.drafts[key] = existing.isEmpty ? text : existing + " " + text
-            } catch {
-                voiceError = error.localizedDescription
+            Task {
+                defer { transcribing = false }
+                await uebernehmeDiktat(result.url, ziel: ziel)
             }
         } else {
-            guard transcribe != nil else {
-                voiceError = "Sprache ist in diesem Bau nicht verfügbar; schreib den Auftrag bitte."
+            guard transcribe != nil, model.canCompose else {
+                voiceError = "Diktieren ist derzeit nicht verfügbar."
                 return
             }
-            if await recorder.start() == false {
-                voiceError = "Kein Zugriff auf das Mikrofon."
+            aufnahmeZiel = key
+            mikrofonStart = Task { @MainActor in
+                defer { mikrofonStart = nil }
+                let gestartet = await recorder.start()
+                if Task.isCancelled {
+                    if gestartet { recorder.cancel() }
+                } else if !gestartet {
+                    aufnahmeZiel = nil
+                    voiceError = "Das Mikrofon konnte nicht gestartet werden."
+                }
             }
+        }
+    }
+
+    /// The recorder hands ownership of its temporary file to this operation.
+    func uebernehmeDiktat(_ url: URL, ziel: String) async {
+        defer { try? FileManager.default.removeItem(at: url) }
+        guard let transcribe else {
+            voiceError = "Diktieren ist derzeit nicht verfügbar."
+            return
+        }
+        do {
+            let text = try await transcribe(url).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else {
+                voiceError = "Keine Sprache erkannt. Bitte erneut diktieren."
+                return
+            }
+            let existing = model.drafts[ziel] ?? ""
+            model.drafts[ziel] = existing.isEmpty ? text : existing + " " + text
+        } catch {
+            voiceError = error.localizedDescription
         }
     }
 }

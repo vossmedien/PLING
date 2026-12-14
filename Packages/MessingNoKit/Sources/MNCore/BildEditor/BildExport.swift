@@ -67,7 +67,7 @@ public enum BildExport {
         return String(stamm.prefix(max(1, grenze))) + zusatz + "." + endung
     }
 
-    public static let ordnerpraefix = "pling-source-messingno-bildeditor-"
+    public static let ordnerpraefix = "messingno-bildeditor-"
 
     /// Writes the result into an own temporary folder, so the file keeps its readable name. The caller removes the
     /// folder with `entfernen` once the picture is sent or discarded.

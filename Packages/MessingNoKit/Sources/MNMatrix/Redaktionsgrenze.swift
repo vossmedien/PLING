@@ -92,3 +92,4 @@ public enum Loeschtexte {
         eigen ? "Für alle löschen?" : "Nachricht löschen?"
     }
 }
+

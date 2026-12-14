@@ -5,15 +5,15 @@ import os
 
 /// Measures a chat switch in the running app, also in the installed release build.
 ///
-/// Always on: one signpost interval per switch (`Chatwechsel`, subsystem `org.example.pling.source`, category
+/// Always on: one signpost interval per switch (`Chatwechsel`, subsystem `org.example.pling`, category
 /// `PointsOfInterest`) from the press in the chat list to the first picture with rows, with an event per step. That
 /// costs nothing without an attached Instruments and lines the steps up with a Time Profiler trace.
 ///
-/// Only with `defaults write org.example.pling.source messingno.messung.chatwechsel -bool true` (read at every switch,
+/// Only with `defaults write org.example.pling messingno.messung.chatwechsel -bool true` (read at every switch,
 /// no restart): a run-loop observer measures every busy turn of the main thread, and each switch writes one JSON line
-/// to `~/Library/Application Support/PlingSource/Messung/chatwechsel.jsonl`, 2.5 s after the press or at the next press.
+/// to `~/Library/Application Support/MessingNo/Messung/chatwechsel.jsonl`, 2.5 s after the press or at the next press.
 /// The line holds times and counts only: the room as a short hash, never a name or content.
-
+/// `Scripts/perf/chatwechsel-app.sh` drives the installed app and judges these lines.
 @MainActor
 public enum Chatwechselmessung {
     public static let schalter = "messingno.messung.chatwechsel"
@@ -21,7 +21,7 @@ public enum Chatwechselmessung {
     /// marker and the member lookup (600 ms) all land inside it.
     static let fenster: Duration = .milliseconds(2500)
 
-    private static let signposter = OSSignposter(subsystem: "org.example.pling.source", category: .pointsOfInterest)
+    private static let signposter = OSSignposter(subsystem: "org.example.pling", category: .pointsOfInterest)
 
     struct Lauf {
         let raum: String
@@ -179,7 +179,7 @@ public enum Chatwechselmessung {
         guard var daten = try? kodierer.encode(zeile) else { return }
         daten.append(0x0A)
         Task.detached(priority: .utility) {
-            let ordner = URL.applicationSupportDirectory.appending(path: "PlingSource/Messung", directoryHint: .isDirectory)
+            let ordner = URL.applicationSupportDirectory.appending(path: "MessingNo/Messung", directoryHint: .isDirectory)
             try? FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
             let datei = ordner.appending(path: name)
             if let griff = try? FileHandle(forWritingTo: datei) {

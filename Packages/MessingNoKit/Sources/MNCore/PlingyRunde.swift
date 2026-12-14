@@ -9,7 +9,7 @@ public nonisolated enum PlingyModus: String, Sendable, Codable, Equatable, CaseI
 
     /// Die Modi, die eine Runde spielt. Durchbruch, Duell und Gewölbe sind seit 26.11.2026 aus dem Spielfluss genommen
     /// (Nutzer: zu langwierig, kurze Spiele gewünscht); ihr Code, ihre Texte und das Labor bleiben. Turmwacht und
-
+    /// Kartenzug kamen am selben Tag als kurze Spiele dazu (`docs/design/plingy-kurzspiele/`).
     public static let spielbar: [PlingyModus] = [.flug, .abwehr, .schwarm, .turmwacht, .kartenzug]
 
     /// Die drei Modi des bestehenden Zustandsautomaten.
@@ -152,6 +152,7 @@ public nonisolated struct PlingySterne: Sendable, Equatable, Codable {
             }
         }
 
+        /// Bis zu dieser Stufe lässt sich kaufen. Startleben enden an der Lebensgrenze des Durchlaufs (#25); eine früher
         /// gekaufte höhere Stufe bleibt gültig (`hoechsteStufe`), wirkt aber nicht über die Grenze hinaus.
         public var kaufbareStufe: Int {
             switch self {
@@ -345,7 +346,7 @@ public nonisolated struct PlingySpielstand: Sendable, Equatable, Codable {
     /// Die getragene Waffe und die Stärkungen des Durchlaufs (Gewölbe).
     public var waffe: PlingyGewoelbe.Waffe
     public var staerkungen: [PlingyGewoelbe.Staerkung: Int]
-
+    /// Herz-Splitter und ob die laufende Runde noch ohne Lebensverlust ist (#25); nil in älteren Ständen.
     public var herzSplitter: Int?
     public var rundeOhneVerlust: Bool?
     /// Die Rundengaben des Durchlaufs als Rohwerte (Konzept D.2); nil in älteren Ständen. Ein unbekannter Rohwert
@@ -399,7 +400,7 @@ public nonisolated struct PlingySpielstand: Sendable, Equatable, Codable {
         runde >= 1 && runde <= Self.rundenGrenze
             && punkte >= 0 && punkte <= Self.punkteGrenze
             // Im Duell ist „leben" das Heldenleben (30), in den anderen Modi das Leben des Modus.
-
+            // Die ältere Lebensgrenze bleibt plausibel, damit ein pausierter Lauf das Update übersteht (#25).
             && leben >= 0 && leben <= max(PlingyDurchlauf.standLebenGrenze, PlingyDuell.heldLebenSpieler)
             && (durchlaufLeben.map { $0 >= 0 && $0 <= PlingyDurchlauf.standLebenGrenze } ?? true)
             && (herzSplitter.map { $0 >= 0 && $0 < PlingyDurchlauf.splitterJeLeben } ?? true)

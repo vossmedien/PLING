@@ -5,6 +5,7 @@ import MNAsk
 import FoundationModels
 #endif
 
+/// The only model adapter of the assistant (`docs/MCP-PLAN.md` §10.7): Apple's `SystemLanguageModel`, and Private
 /// Cloud Compute only behind the N13 switch. No provider package, no general `LanguageModel` import, no tools.
 struct AssistantAppleModel: AskModel {
     func availability(allowCloud: Bool) async -> AskModelAvailability {

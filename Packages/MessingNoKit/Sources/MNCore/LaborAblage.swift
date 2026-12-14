@@ -9,10 +9,10 @@ import Foundation
 /// lab's own domain emptied, and a run that names its home on purpose (`MN_LAB_HOME`, for a deliberate restart on the
 /// same state) keeps it only from its second start on.
 public enum LaborAblage {
-
-    public static let echteApps: Set<String> = ["org.example.pling.source", "org.example.pling.source.ios"]
+    /// The real apps' bundle ids; their defaults domain and container belong to the user's account.
+    public static let echteApps: Set<String> = ["org.example.pling", "org.example.pling.ios"]
     /// Every lab bundle id starts with this; extensions and the apps themselves do not.
-    public static let laborKennung = "org.example.pling.source.glitchlab"
+    public static let laborKennung = "org.example.pling.glitchlab"
     /// Every lab home's folder name starts with this.
     public static let heimPraefix = "messingno-glitchlab"
     /// Marks a named home whose first run already happened; its next start is a restart and keeps the state.

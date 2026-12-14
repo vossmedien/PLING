@@ -34,9 +34,9 @@ public nonisolated struct PlingyDurchlauf: Sendable, Equatable, Codable {
     public static let wechselDauer = PlingySpiel.wechselDauer
     /// Ein Durchlauf, in dem der Bot die Runde 20 erreicht (A3).
     public static let schaffbareRunde = 20
-
+    /// Die Leben eines Durchlaufs (vor den Sternen). Sie gelten für alle Modi zusammen (#25).
     public static let lebenStart = 3
-
+    /// Mehr Leben trägt kein Durchlauf (#25): gekaufte Startleben, Heilungen der Modi und Rundenboni deckeln darauf.
     public static let lebenGrenze = 5
     /// Stände älterer Fassungen durften bis 13 Leben tragen (Gewölbe mit allen Stärkungen und Sternleben). Sie bleiben
     /// plausibel, damit ein pausierter Lauf beim Update nicht verworfen wird; das Fortsetzen deckelt sie auf die Grenze.
@@ -350,6 +350,7 @@ public nonisolated struct PlingyDurchlauf: Sendable, Equatable, Codable {
         if index + 1 >= reihenfolge.count { bilanzOeffnen() } else { beginneWechsel() }
     }
 
+    // MARK: Lebensregel (#25)
 
     /// Die Einblendungen des Rundenbonus; der Modusstart überschreibt sie nicht mit dem Modusziel.
     static let rundenEinblendungen: Set<String> = [

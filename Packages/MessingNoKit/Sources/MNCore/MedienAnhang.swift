@@ -151,7 +151,7 @@ public enum MedienName {
     /// File name of the copy offered to other apps: a fresh prefix plus the sanitized sender name. One flat
     /// name, no subfolder, so start and sign-out cleanup recognize it like the app's other media files.
     public static func teilenDateiname(fuer name: String) -> String {
-        "pling-source-mn-share-\(UUID().uuidString)-\(dateiname(fuer: name))"
+        "mn-share-\(UUID().uuidString)-\(dateiname(fuer: name))"
     }
 
     /// What the row and the viewer show: the sender's name, cleaned, with a hint for active content.
@@ -403,8 +403,8 @@ public struct DienstSprachregel: Hashable, Sendable {
 }
 
 /// The one place that says which service takes a voice message and in which format. Read on 12 November 2026 from
-
-
+/// the bridge sources at the commits Pling runs (`docs/BRIDGES.md`; the table with line numbers is in
+/// `handoffs/2026-11-12-sprachnachricht-format/README.md`). Every bridge checks an outgoing media event against its
 /// `File[org.matrix.msc3245.voice]` table before it converts anything (mautrix-go `bridgev2/portal.go`,
 /// `checkMessageContentCaps`): a MIME the table does not list is refused, a missing table refuses every voice message.
 ///

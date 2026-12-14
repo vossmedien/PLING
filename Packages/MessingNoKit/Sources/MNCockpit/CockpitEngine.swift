@@ -2,9 +2,10 @@ import Foundation
 
 /// Turns trusted orders into information, confirmed actions, hints, answers and watches, and Cockpit state
 /// into room events. The one place where state changes; the transport only carries what it returns.
-
+/// Contract: `docs/design/cockpit-chat/ARCHITEKTUR.md` §1.5–§1.7.
 public actor CockpitEngine {
     public struct Configuration: Sendable {
+        public var terminals: (any CockpitTerminalPort)?
         public var perHourPerConversation = 20
         public var perHourTotal = 60
         public var staleAfter: TimeInterval = 24 * 3_600
@@ -23,21 +24,31 @@ public actor CockpitEngine {
         public init() {}
     }
 
-    private let store: CockpitStore
-    private let port: any CockpitPort
-    private let now: @Sendable () -> Date
+    let store: CockpitStore
+    let port: any CockpitPort
+    let now: @Sendable () -> Date
     public let configuration: Configuration
-    private var inFlight: Set<String> = []
-    private var reachability: CockpitReachability = .unknown
-    private var reachabilitySince: Date
-    private var serviceState: CockpitServiceState = .running
-    private var lastStatusSent: CockpitStatusEvent?
+    var inFlight: Set<String> = []
+    var reachability: CockpitReachability = .unknown
+    var reachabilitySince: Date
+    var serviceState: CockpitServiceState = .running
+    var lastStatusSent: CockpitStatusEvent?
     /// The open questions of the last successful read, sorted; carried by every status (`CockpitStatusEvent.open`).
-    private var offeneFragen: [String]?
-    private var lastQueryAt: Date?
-    /// The open sessions as `cockpit_sessions` last listed them, by session ID. Only names are read from it, and only
-
-    private var sessionRows: [String: CockpitSessionRow] = [:]
+    var offeneFragen: [String]?
+    var lastQueryAt: Date?
+    var refreshRequested = false
+    var lastRefreshRequest: Date?
+    /// Live destinations. Account and thread bindings stay local to the service.
+    var terminals: [String: CockpitRecipient] = [:]
+    var missingQuestions: [String: Date] = [:]
+    var writingTerminals: Set<String> = []
+    var sessionRows: [String: CockpitSessionRow] = [:]
+    /// Ephemeral authorization for image fragments. A restart intentionally loses it, so stored request metadata
+    /// can never be used to resume or replay a picture.
+    var imageOrders: Set<String> = []
+    var imageBuffer = CockpitImageBuffer()
+    /// Pictures being handed to their session right now: the tick must not judge them as interrupted.
+    var imageHandoffs: Set<String> = []
 
     public init(store: CockpitStore, port: any CockpitPort, configuration: Configuration = Configuration(),
                 now: @escaping @Sendable () -> Date = Date.init) {
@@ -63,7 +74,7 @@ public actor CockpitEngine {
     /// Every known conversation as a meta event. A meta event is otherwise sent only when a title changes, so a
     /// device added later (it cannot decrypt the room's older events) would never learn the list; the service
     /// announces it once per start.
-
+    /// Stored labels from before the N11 filter (or a pre-#58 raw goal title) are filtered again on the way out.
     public func conversationAnnouncements() async -> [CockpitOutbound] {
         await store.load().conversations.values.sorted { $0.id < $1.id }.map {
             .meta(CockpitMetaEvent(conversation: CockpitConversationID(rawValue: $0.id), title: $0.displayTitle,
@@ -115,10 +126,19 @@ public actor CockpitEngine {
             if reason == .identityChanged, let status = statusEvent(force: true) { out.append(status) }
             if let request, let conversation { out.append(stage(request, conversation, .failed, reason.text)) }
             return out
+        case .refresh:
+            // No command, receipt or second poll loop. Coalesce requests at the next normal service tick.
+            if serviceState == .running, lastRefreshRequest.map({ now().timeIntervalSince($0) >= 10 }) ?? true {
+                lastRefreshRequest = now()
+                refreshRequested = true
+            }
+            return []
         case .order(let order, let relatesTo):
             return await handleOrder(order, eventID: facts.eventID, relatesTo: relatesTo)
         case .confirm(let confirm):
             return await handleConfirm(confirm, eventID: facts.eventID)
+        case .imagePart(let part, let senderDeviceID):
+            return await handleImagePart(part, senderDeviceID: senderDeviceID)
         }
     }
 
@@ -172,6 +192,7 @@ public actor CockpitEngine {
         }
         var out = [stage(stored.requestID, stored.conversation, stored.stage, stored.detail, code: code)]
         guard stored.stage == .accepted else { return out }
+        if stored.isImageNote { imageOrders.insert(stored.requestID) }
         out += await advance(order.requestID)
         return out
     }
@@ -279,12 +300,37 @@ public actor CockpitEngine {
 
     /// Moves an accepted order on. Every intent first checks reachability through `cockpit_tasks` (N2):
     /// while the Cockpit is closed the order stays `accepted` and the tick tries again.
-    private func advance(_ requestID: String) async -> [CockpitOutbound] {
+    func advance(_ requestID: String) async -> [CockpitOutbound] {
         guard !inFlight.contains(requestID) else { return [] }
         inFlight.insert(requestID)
         defer { inFlight.remove(requestID) }
         guard let record = await store.load().requests[requestID], record.stage == .accepted else { return [] }
         let confirmed = record.confirmed
+        if record.isImageNote {
+            guard !imageHandoffs.contains(requestID) else { return [] }
+            guard imageOrders.contains(requestID), now().timeIntervalSince(record.sentAt) < CockpitImagePart.maximumAge else {
+                imageOrders.remove(requestID)
+                return [await finish(requestID, .failed, "Bildübertragung wurde unterbrochen. Bitte neu senden.")]
+            }
+            // Fragments alone do not reach a provider; only `handleImagePart` can perform the one-shot handoff.
+            return []
+        }
+        if record.intent == .answer, record.target?.eventID?.hasPrefix("terminal:") == true {
+            return await terminalDelivery(record)
+        }
+        if record.intent == .note, let binding = record.target?.binding {
+            guard serviceState == .running, now().timeIntervalSince(record.sentAt) < 300 else {
+                return [await finish(requestID, .failed, "Session nicht mehr aktuell.")]
+            }
+            let id = record.conversation.sessionID
+            if terminals[id] != nil { return await terminalDelivery(record) }
+            guard let listed = try? await port.sessions(),
+                  let row = listed.first(where: { $0.sessionID == id }), row.recipient?.run == binding else {
+                return [await finish(requestID, .failed, "Session nicht mehr erreichbar. Bitte erneut auswählen.")]
+            }
+            await store.mutate { $0.requests[requestID]?.sessionThreadID = row.threadID }
+            return await deliver(requestID)
+        }
         if record.intent == .task, !confirmed { return await askConfirmation(record, session: nil) }
 
         var out: [CockpitOutbound] = []
@@ -310,7 +356,7 @@ public actor CockpitEngine {
         }
     }
 
-    private func keepWaiting(_ requestID: String, error: Error) async -> [CockpitOutbound] {
+    func keepWaiting(_ requestID: String, error: Error) async -> [CockpitOutbound] {
         let detail = (error as? CockpitPortError)?.errorDescription ?? error.localizedDescription
         let changed = await store.mutate { state -> Bool in
             let before = state.requests[requestID]?.detail
@@ -324,7 +370,7 @@ public actor CockpitEngine {
 
     // MARK: - Delivery (§1.6 "Zustellung")
 
-    private func deliver(_ requestID: String) async -> [CockpitOutbound] {
+    func deliver(_ requestID: String) async -> [CockpitOutbound] {
         guard let record = await store.load().requests[requestID] else { return [] }
         let pending = await store.load().pending.last { $0.requestID == requestID && $0.used }
         await store.mutate { state in
@@ -332,7 +378,7 @@ public actor CockpitEngine {
             state.requests[requestID]?.attempts += 1
             state.requests[requestID]?.updatedAt = self.now()
         }
-
+        // A retry after a failed hand-over says nothing new: `relaying` goes into the room once per order (#59).
         var out = record.attempts == 0 ? [stage(requestID, record.conversation, .relaying, nil)] : []
         do {
             let receipt = try await write(record, pending: pending)
@@ -364,7 +410,7 @@ public actor CockpitEngine {
         }
     }
 
-    private func apply(_ receipt: CockpitReceipt, to requestID: String) async -> [CockpitOutbound] {
+    func apply(_ receipt: CockpitReceipt, to requestID: String) async -> [CockpitOutbound] {
         guard let record = await store.load().requests[requestID] else { return [] }
         let stage: CockpitStage = switch receipt.phase {
         case .queued, .sending: .relayed
@@ -399,7 +445,7 @@ public actor CockpitEngine {
         return out
     }
 
-    private func deliveryFailed(_ requestID: String, error: Error) async -> [CockpitOutbound] {
+    func deliveryFailed(_ requestID: String, error: Error) async -> [CockpitOutbound] {
         guard let record = await store.load().requests[requestID] else { return [] }
         let portError = error as? CockpitPortError ?? .helperDown(error.localizedDescription)
         switch portError {
@@ -470,7 +516,7 @@ public actor CockpitEngine {
         return out + (await deliver(record.requestID))
     }
 
-    private func finish(_ requestID: String, _ stage: CockpitStage, _ detail: String?) async -> CockpitOutbound {
+    func finish(_ requestID: String, _ stage: CockpitStage, _ detail: String?) async -> CockpitOutbound {
         let conversation = await store.mutate { state -> CockpitConversationID in
             state.requests[requestID]?.stage = stage
             state.requests[requestID]?.detail = detail
@@ -481,329 +527,9 @@ public actor CockpitEngine {
         return self.stage(requestID, conversation, stage, detail)
     }
 
-    // MARK: - Watches (N3, N4, P5)
-
-    private func startWatch(_ record: CockpitRequestRecord, session: CockpitSessionInfo) async -> [CockpitOutbound] {
-        let since = session.goalStart ?? now().addingTimeInterval(-Double(configuration.watchDays) * 86_400)
-        let rows: [CockpitCompletionRow]
-        do {
-            rows = try await allCompletions(since: since).filter { $0.sessionID == session.sessionID }
-        } catch {
-            return await keepWaiting(record.requestID, error: error)
-        }
-        // "Already done" only after the current start; an older record (before a reopen) is baseline only.
-        if let start = session.goalStart,
-           let done = rows.filter({ $0.endedAt >= start || ($0.startedAt ?? .distantPast) >= start })
-           .max(by: { $0.endedAt < $1.endedAt }) {
-            return await fazit(done, requestID: record.requestID, conversation: record.conversation, prefix: "Ist schon fertig")
-        }
-        let days = min(record.target?.watchDays ?? configuration.watchDays, configuration.watchDays)
-        let watch = CockpitWatch(requestID: record.requestID, sessionID: session.sessionID, since: since,
-                                 baseline: rows.map(\.delegationID), createdAt: now(),
-                                 expiresAt: now().addingTimeInterval(Double(max(days, 1)) * 86_400))
-        await store.mutate { state in
-            state.watches.removeAll { $0.requestID == record.requestID }
-            state.watches.append(watch)
-        }
-        let finished = await finish(record.requestID, .relayed, "Ich melde mich, sobald das Cockpit die Session abschließt.")
-        return [finished]
-    }
-
-    private func allCompletions(since: Date) async throws -> [CockpitCompletionRow] {
-        var rows: [CockpitCompletionRow] = []
-        var cursor: String?
-        for _ in 0..<40 {
-            let page = try await port.completions(since: since, cursor: cursor)
-            rows += page.rows
-            guard let next = page.nextCursor, next != cursor, !page.rows.isEmpty else { break }
-            cursor = next
-        }
-        return rows
-    }
-
-    private func fireWatches() async -> [CockpitOutbound] {
-        let watches = await store.load().watches
-        guard !watches.isEmpty else { return [] }
-        var out: [CockpitOutbound] = []
-        for watch in watches {
-            let conversation = CockpitConversationID.session(watch.sessionID)
-            if watch.expiresAt <= now() {
-                await store.mutate { $0.watches.removeAll { $0.id == watch.id } }
-                out.append(await finish(watch.requestID, .expired, "Wache abgelaufen, ohne dass die Session abschloss."))
-                continue
-            }
-            guard let rows = try? await allCompletions(since: watch.since) else { continue }
-            guard let hit = rows.filter({ $0.sessionID == watch.sessionID && !watch.baseline.contains($0.delegationID) })
-                .max(by: { $0.endedAt < $1.endedAt }) else { continue }
-            await store.mutate { $0.watches.removeAll { $0.id == watch.id } }
-            // The card shows when the session finished, also when the service read it hours later (it was off, or the
-            // Cockpit was unreachable). Never later than now. "Ist schon fertig" keeps now: it must not sort before
-            // its own order.
-            out += await fazit(hit, requestID: watch.requestID, conversation: conversation, prefix: "Fertig",
-                               at: min(hit.endedAt, now()))
-        }
-        return out
-    }
-
-    /// Result plus summary of the completion, without a model, exactly once.
-    private func fazit(_ row: CockpitCompletionRow, requestID: String, conversation: CockpitConversationID,
-                       prefix: String, at: Date? = nil) async -> [CockpitOutbound] {
-        let at = at ?? now()
-        let summary = row.summary.trimmingCharacters(in: .whitespacesAndNewlines)
-        let text = "\(prefix) (\(row.result)). Fazit: \(summary.isEmpty ? "ohne Zusammenfassung" : summary)"
-        await store.mutate { state in
-            state.requests[requestID]?.stage = .answered
-            state.requests[requestID]?.detail = "Wache erfüllt"
-            state.requests[requestID]?.updatedAt = self.now()
-            state.append(CockpitMessage(date: at, role: .cockpit, text: text, kind: .completion, requestID: requestID),
-                         to: conversation)
-        }
-        return [.reply(CockpitReplyEvent(requestID: requestID, conversation: conversation, kind: .completion,
-                                         text: text, at: at)),
-                stage(requestID, conversation, .answered, "Wache erfüllt")]
-    }
-
-    // MARK: - Tick
-
-    /// `ingest` only stops new events; an order accepted before the reset, an open question or a watch would still
-    /// move here. So the tick starts nothing either: no call to the Cockpit, no new event for the room besides the
-    /// status, which reports `recouple`. What is open waits; the new coupling restarts the service's runtime, and
-    /// its first tick goes on. The tick asks every time, so one wrong reading does not leave `recouple` standing.
-    /// Ceiling: events already in the service's backlog still go out; they are encrypted for trusted devices only
-    /// (§1.3 Nr. 4).
-    public func tick(identityChanged: Bool = false) async -> [CockpitOutbound] {
-        guard await store.health() == .ok else {
-            serviceState = .storeFailed
-            return [statusEvent(force: false)].compactMap { $0 }
-        }
-        if serviceState == .storeFailed { serviceState = .running }
-        if identityChanged {
-            serviceState = .recouple
-            return [statusEvent(force: false)].compactMap { $0 }
-        }
-        if serviceState == .recouple { serviceState = .running }
-        var out: [CockpitOutbound] = []
-        let state = await store.load()
-        let busy = !state.watches.isEmpty || !state.openQuestions.isEmpty
-            || state.requests.values.contains { $0.stage.isOpen && $0.stage != .awaitingConfirmation }
-        let due = busy || lastQueryAt.map { now().timeIntervalSince($0) >= configuration.idleQueryInterval } ?? true
-        if due {
-            lastQueryAt = now()
-            if let tasksOut = try? await refreshTasks(readingSessions: true) { out += tasksOut }
-            if reachability != .notRunning { out += await refreshQuestions() }
-            out += await moveRecords()
-            if reachability == .connected || reachability == .controlOff { out += await fireWatches() }
-        }
-        if let status = statusEvent(force: false) { out.append(status) }
-        return out
-    }
-
-    private func moveRecords() async -> [CockpitOutbound] {
-        var out: [CockpitOutbound] = []
-        let records = await store.load().requests.values.sorted { $0.sentAt < $1.sentAt }
-        let open = records.filter { $0.stage.isOpen }.count
-        for record in records where !inFlight.contains(record.requestID) {
-            switch record.stage {
-            case .accepted where now().timeIntervalSince(record.sentAt) > configuration.staleAfter:
-                out.append(await finish(record.requestID, .expired,
-                                        "Auftrag vom \(Self.day(record.sentAt)) ist verfallen; bitte neu senden."))
-            case .accepted where record.retryable && open <= configuration.openLimit && reachability != .notRunning:
-                out += await advance(record.requestID)
-            case .relayed where record.intent != .watch
-                && now().timeIntervalSince(record.sentAt) > configuration.staleAfter:
-                // F8: a status that never answers must not keep the query alive forever. A watch has its own end.
-                out.append(await finish(record.requestID, .unknown,
-                                        "Übergabe unklar: keine Rückmeldung des Cockpits seit \(Self.day(record.sentAt))."))
-            case .relaying where !record.receiptSeen, .relayed:
-                out += await readStatus(record)
-            default:
-                continue
-            }
-        }
-        return out
-    }
-
-    /// `relaying` after a crash reads the status first; `REQUEST_NOT_FOUND` there means it never arrived and
-    /// is sent once more. From `relayed` it means `unknown` (N7). The tick never touches
-    /// `awaitingConfirmation` or `expired` (B1).
-    private func readStatus(_ record: CockpitRequestRecord) async -> [CockpitOutbound] {
-        guard record.intent != .watch else { return [] }
-        do {
-            let receipt = try await port.status(requestID: record.requestID, intent: record.intent)
-            return await apply(receipt, to: record.requestID)
-        } catch CockpitPortError.requestNotFound {
-            if record.stage == .relaying, !record.resentAfterNotFound {
-                await store.mutate { state in
-                    state.requests[record.requestID]?.resentAfterNotFound = true
-                    state.requests[record.requestID]?.stage = .accepted
-                    state.requests[record.requestID]?.retryable = true
-                }
-                return await advance(record.requestID)
-            }
-            return [await finish(record.requestID, .unknown, "Übergabe unklar (REQUEST_NOT_FOUND).")]
-        } catch {
-            return []
-        }
-    }
-
-    // MARK: - Cockpit state into the room
-
-    /// `cockpit_tasks` is both the reachability check and the session source (N2, §1.1). The tick also reads
-
-    @discardableResult
-    private func refreshTasks(readingSessions: Bool = false) async throws -> [CockpitOutbound] {
-        // Sessions first: the task rows below go into the store without another await, so a slower (paged) sessions
-        // read cannot write an older account/thread over one a concurrent order already stored.
-        // A helper from before §4.1 or a stale snapshot gives no rows: the names stay as they are.
-        if readingSessions, let listed = try? await port.sessions() {
-            sessionRows = Dictionary(listed.map { ($0.sessionID, $0) }, uniquingKeysWith: { $1 })
-        }
-        let rows: [CockpitTaskRow]
-        do {
-            rows = try await port.tasks()
-        } catch let error as CockpitPortError {
-            if case .controlOff = error {} else { setReachability(.notRunning) }
-            throw error
-        }
-        if reachability != .controlOff { setReachability(.connected) }
-        let named = sessionRows
-        let now = now()
-        return await store.mutate { state in
-            var meta: [CockpitOutbound] = []
-            var tasked: Set<String> = []
-            for row in rows where row.isVisible {
-                guard let id = row.sessionID else { continue }
-                tasked.insert(id)
-                let firstSeen = state.sessions[id]?.firstSeen ?? now
-                state.sessions[id] = CockpitSessionInfo(sessionID: id, accountID: row.accountID, threadID: row.threadID,
-                                                        objective: row.objective, goalStart: row.goalStart,
-                                                        addressable: row.isAddressable, firstSeen: firstSeen)
-                let conversation = CockpitConversationID.session(id)
-                let display = CockpitSessionAnzeige(task: row, session: named[id],
-                                                    known: state.conversations[conversation.rawValue], firstSeen: firstSeen)
-                meta += Self.rename(conversation, to: display, in: &state)
-            }
-            // Conversations of sessions without a task: the fallback of an earlier question, also a stored one from
-
-            for known in state.conversations.values.sorted(by: { $0.id < $1.id }) where known.kind == .session {
-                let conversation = known.conversationID
-                guard !tasked.contains(conversation.sessionID), let row = named[conversation.sessionID] else { continue }
-                meta += Self.rename(conversation, to: CockpitSessionAnzeige(unlisted: row, known: known, at: now),
-                                    in: &state)
-            }
-            return meta
-        }
-    }
-
-    /// The meta event goes out only when project or label changed.
-    private static func rename(_ conversation: CockpitConversationID, to display: CockpitSessionAnzeige,
-                               in state: inout CockpitState) -> [CockpitOutbound] {
-        let known = state.conversations[conversation.rawValue]
-        guard known?.title != display.project || known?.subtitle != display.session else { return [] }
-        state.ensureConversation(conversation, title: display.project, subtitle: display.session)
-        return [.meta(CockpitMetaEvent(conversation: conversation, title: display.project, subtitle: display.session))]
-    }
-
-    private func refreshQuestions() async -> [CockpitOutbound] {
-        let rows: [CockpitQuestionRow]
-        do {
-            rows = try await port.questions()
-        } catch CockpitPortError.controlOff {
-            setReachability(.controlOff)
-            return []
-        } catch {
-            return []
-        }
-        if reachability == .controlOff { setReachability(.connected) }
-        var out: [CockpitOutbound] = []
-        let current = Dictionary(rows.map { ($0.eventID, $0) }, uniquingKeysWith: { $1 })
-        offeneFragen = current.keys.sorted()
-        let known = await store.load().questions
-        for row in rows {
-            let previous = known[row.eventID]
-            let info = CockpitQuestionInfo(eventID: row.eventID, eventRevision: row.eventRevision, title: row.title,
-                                           options: row.options)
-            if let previous, previous.info.eventRevision == row.eventRevision {
-
-                if previous.open, !row.options.isEmpty, previous.info.options != row.options {
-                    out += await publishOptions(info, of: previous)
-                }
-                // A question we closed (answered) stays closed until the Cockpit publishes a new revision.
-                continue
-            }
-            let conversation = CockpitConversationID.session(row.sessionID)
-            let text = previous == nil ? row.text : "Frage hat sich geändert: \(row.text)"
-            // A session nobody listed before: its project from `cockpit_sessions`, else the fallback until a later
-            // tick knows it. An existing conversation keeps its name; `refreshTasks` is the one place that renames.
-            let display = CockpitSessionAnzeige(unlisted: sessionRows[row.sessionID], questionTitle: row.title, at: now())
-            let created = await store.mutate { state -> Bool in
-                state.questions[row.eventID] = CockpitQuestionState(info: info, sessionID: row.sessionID, text: row.text)
-                let created = state.conversations[conversation.rawValue] == nil
-                if created { state.ensureConversation(conversation, title: display.project, subtitle: display.session) }
-                state.append(CockpitMessage(role: .cockpit, text: text, kind: .question, question: info), to: conversation)
-                return created
-            }
-            if created {
-                out.append(.meta(CockpitMetaEvent(conversation: conversation, title: display.project,
-                                                   subtitle: display.session)))
-            }
-            out.append(.reply(CockpitReplyEvent(conversation: conversation, kind: .question, text: text,
-                                                question: info, at: now())))
-        }
-        for question in known.values where question.open && current[question.info.eventID] == nil {
-            out += await closeQuestion(question.info.eventID, text: "Rückfrage ist nicht mehr offen.")
-        }
-        return out
-    }
-
-    /// The question is republished with its options; the app updates the open question instead of adding a second
-    /// one, and the transport records the new room event as the one an answer replies to (N12).
-    private func publishOptions(_ info: CockpitQuestionInfo, of question: CockpitQuestionState) async -> [CockpitOutbound] {
-        await store.mutate { $0.questions[info.eventID]?.info = info }
-        return [.reply(CockpitReplyEvent(conversation: .session(question.sessionID), kind: .question,
-                                         text: question.text, question: info, at: now()))]
-    }
-
-    private func closeQuestion(_ eventID: String, text: String) async -> [CockpitOutbound] {
-        guard let question = await store.load().questions[eventID], question.open else { return [] }
-        let conversation = CockpitConversationID.session(question.sessionID)
-        await store.mutate { state in
-            state.questions[eventID]?.open = false
-            state.append(CockpitMessage(role: .system, text: text, kind: .questionClosed, question: question.info),
-                         to: conversation)
-        }
-        return [.reply(CockpitReplyEvent(conversation: conversation, kind: .questionClosed, text: text,
-                                         question: question.info, at: now()))]
-    }
-
-    // MARK: - Status and heartbeat (§1.3 Nr. 7, §1.7)
-
-    private func setReachability(_ value: CockpitReachability) {
-        guard value != reachability else { return }
-        reachability = value
-        reachabilitySince = now()
-    }
-
-    private func statusEvent(force: Bool) -> CockpitOutbound? {
-        let event = CockpitStatusEvent(service: serviceState, cockpit: reachability, since: reachabilitySince, at: now(),
-                                       open: offeneFragen)
-        let changed = lastStatusSent.map {
-            $0.service != event.service || $0.cockpit != event.cockpit || $0.open != event.open
-        } ?? true
-        let beat = lastStatusSent.map { now().timeIntervalSince($0.at) >= configuration.heartbeat } ?? true
-        guard force || changed || beat else { return nil }
-        lastStatusSent = event
-        return .status(event)
-    }
-
-    public func currentStatus() -> CockpitStatusEvent {
-        CockpitStatusEvent(service: serviceState, cockpit: reachability, since: reachabilitySince, at: now(),
-                           open: offeneFragen)
-    }
-
     // MARK: - Helpers
 
-    private func stage(_ requestID: String, _ conversation: CockpitConversationID, _ stage: CockpitStage,
+    func stage(_ requestID: String, _ conversation: CockpitConversationID, _ stage: CockpitStage,
                        _ detail: String?, code: String? = nil) -> CockpitOutbound {
         .stage(CockpitStageEvent(requestID: requestID, conversation: conversation, stage: stage, detail: detail,
                                  code: code, at: now()))
@@ -821,7 +547,7 @@ public actor CockpitEngine {
         }
     }
 
-    private static func day(_ date: Date) -> String {
+    static func day(_ date: Date) -> String {
         date.formatted(.dateTime.day().month().hour().minute())
     }
 }

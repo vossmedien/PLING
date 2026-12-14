@@ -18,7 +18,7 @@ nonisolated struct BridgeCleanupRoom: Equatable, Sendable {
 /// A bridge writes the login only into its personal filtering space (`m.space.child`); a room from before the
 /// spaces, a portal or admin space, or a room from the next sync carries no login fact. A service with exactly one
 /// login therefore owns every room of that service. With several logins only the rooms the bridge attributed count,
-
+/// so the chats of the other accounts stay (docs/MEHRFACHKONTEN.md).
 nonisolated enum BridgeCleanupRule {
     static func rooms(of login: BridgeLogin, among rooms: [BridgeCleanupRoom],
                       loginsOfNetwork: [BridgeLogin]) -> Set<String> {
@@ -57,7 +57,7 @@ nonisolated enum BridgeCleanupRule {
     /// - this app ended exactly this login (or its whole service) itself (`BridgeStoerung.selbstBeendet`), or
     /// - the login's personal filtering space is gone. Every real logout deletes it (`UserLogin.Delete` →
     ///   `deleteSpace` → `DeleteRoom` kicks the user). The SDK's room list does not follow spaces (its membership
-
+    ///   stayed `joined` after the leave in `Scripts/abmelden-labor.sh`), so the app's own complete bridge fetch
     ///   decides: a space it knew before the fetch and the complete answer no longer names is left.
     /// A login without a known space (Slack switches the spaces off) has no such signal: with
     /// `bridge_status_notices: errors` a `LOGGED_OUT` state sends no notice, and `cleanup_on_logout` is off, so

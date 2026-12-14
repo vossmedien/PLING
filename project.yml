@@ -1,4 +1,4 @@
-name: PlingSource
+name: Pling
 options:
   deploymentTarget:
     macOS: "15.0"
@@ -8,7 +8,7 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
-    MARKETING_VERSION: "1.0"
+    MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Automatic
 packages:
@@ -21,6 +21,7 @@ targets:
     sources:
       - path: App/Sources
       - path: App/Shared
+      - path: App/Resources/Assets.xcassets
     dependencies:
       - package: MessingNoKit
         product: MNCore
@@ -49,8 +50,8 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Pling Source
-        CFBundleName: Pling Source
+        CFBundleDisplayName: Pling
+        CFBundleName: Pling
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de]
@@ -62,12 +63,13 @@ targets:
         NSLocationUsageDescription: Pling ermittelt deinen Standort nur, solange du „Standort senden“ offen hast, und sendet ihn erst nach deinem Tipp auf Senden.
         NSUserNotificationsUsageDescription: Pling zeigt neue Nachrichten deiner Konten an.
         NSSpeechRecognitionUsageDescription: Pling wandelt Sprachnachrichten auf diesem Mac in Text um.
-        NSHumanReadableCopyright: © 2026 Christian Voss
+        NSHumanReadableCopyright: © 2026 Christian Voss · GPL-3.0-or-later
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: org.example.pling.source
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.pling
         PRODUCT_MODULE_NAME: MessingNo
-        PRODUCT_NAME: PlingMac
+        PRODUCT_NAME: Pling
         OTHER_LDFLAGS: ["-framework", "AppIntents"]
   PlingPhone:
     type: application
@@ -99,14 +101,14 @@ targets:
     info:
       path: iOS/Info.plist
       properties:
-        CFBundleDisplayName: Pling Source
-        CFBundleName: Pling Source
+        CFBundleDisplayName: Pling
+        CFBundleName: Pling
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSUserActivityTypes: [INSendMessageIntent, INSearchForMessagesIntent, INSetMessageAttributeIntent]
-        NSSiriUsageDescription: Pling fragt Siri nur, wenn du es in den Einstellungen einschaltest. Apple verarbeitet deine Äußerung zur Spracherkennung, soweit sie nicht auf dem Gerät erfolgt; bei einer diktierten Nachricht gehört der Nachrichtentext dazu. Pling erhält den erkannten Text und sendet ihn erst über deinen Matrix-Server.
+        NSSiriUsageDescription: Pling fragt Siri nur, wenn du es in den Einstellungen einschaltest.
         LSApplicationQueriesSchemes: [whatsapp, sgnl, tg, telegram, slack, fb-messenger, messenger, instagram]
         NSUserNotificationsUsageDescription: Pling zeigt neue Nachrichten deiner Konten an.
         NSMicrophoneUsageDescription: Pling nimmt Sprachnachrichten auf und diktiert Text.
@@ -117,7 +119,7 @@ targets:
         NSFaceIDUsageDescription: Pling schützt den Assistenten und seinen Verlauf mit Face ID.
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: org.example.pling.source.ios
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.pling.ios
         PRODUCT_MODULE_NAME: MessingNoiOS
         PRODUCT_NAME: PlingPhone
         TARGETED_DEVICE_FAMILY: "1"

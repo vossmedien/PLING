@@ -1,0 +1,2926 @@
+[
+ {
+  "id": "n01-verschoben",
+  "title": "verschobener Termin 1:1, 'schieben' statt Listenwort",
+  "chatName": "Jonas Pohl",
+  "isGroup": false,
+  "language": "de",
+  "now": "2026-11-02T09:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Jonas Pohl"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-10-28T18:40:00+01:00",
+    "sender": "Jonas Pohl",
+    "own": false,
+    "kind": "text",
+    "text": "kino am samstag 7.11.? der neue bond läuft um 20:15 🎬"
+   },
+   {
+    "at": "2026-10-28T18:52:00+01:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "joa gerne, bin dabei"
+   },
+   {
+    "at": "2026-11-01T21:05:00+01:00",
+    "sender": "Jonas Pohl",
+    "own": false,
+    "kind": "text",
+    "text": "sorry bro, bin raus am samstag, mein bruder zieht um 🙈 können wir das auf den 14.11. schieben? gleiche uhrzeit"
+   },
+   {
+    "at": "2026-11-02T07:41:00+01:00",
+    "sender": "Jonas Pohl",
+    "own": false,
+    "kind": "text",
+    "text": "sag einfach kurz bescheid wenn dus siehst"
+   }
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "Jonas Pohl",
+     "count": 3
+    },
+    {
+     "name": "Du",
+     "count": 1
+    }
+   ],
+   "mediaCount": 0,
+   "unreadableCount": 0,
+   "questions": [
+    "sorry bro, bin raus am samstag, mein bruder zieht um 🙈 können wir das auf den 14.11. schieben? gleiche uhrzeit"
+   ],
+   "nothingSpecial": false
+  }
+ },
+ {
+  "id": "n02-absage-mit-wort",
+  "title": "Gruppe, Absage mit Listenwort, Erwähnung durch Matrix-Mention",
+  "chatName": "Spieleabend 🎲",
+  "isGroup": true,
+  "language": "de",
+  "now": "2026-11-02T09:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Katja Wendt",
+   "Ben Aydin",
+   "Hanna Roth"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-10-30T12:10:00+01:00",
+    "sender": "Katja Wendt",
+    "own": false,
+    "kind": "text",
+    "text": "spieleabend nächsten freitag 6.11. bei mir ab 19 uhr 🎲🍕"
+   },
+   {
+    "at": "2026-10-30T12:14:00+01:00",
+    "sender": "Ben Aydin",
+    "own": false,
+    "kind": "text",
+    "text": "bin dabei!!"
+   },
+   {
+    "at": "2026-10-30T12:20:00+01:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "ich auch, bring chips mit"
+   },
+   {
+    "at": "2026-11-01T18:30:00+01:00",
+    "sender": "Hanna Roth",
+    "own": false,
+    "kind": "text",
+    "text": "leute ich muss leider absagen, kind hat fieber 🤒"
+   },
+   {
+    "at": "2026-11-01T19:02:00+01:00",
+    "sender": "Katja Wendt",
+    "own": false,
+    "kind": "text",
+    "text": "ach shit, dann lass uns den abend lieber ausfallen. neuer termin kommt"
+   },
+   {
+    "at": "2026-11-02T08:15:00+01:00",
+    "sender": "Ben Aydin",
+    "own": false,
+    "kind": "text",
+    "text": "@Marcel hast du noch das catan von mir?",
+    "mention": true
+   }
+  ],
+  "ownNames": [
+   "Marcel"
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "Katja Wendt",
+     "count": 2
+    },
+    {
+     "name": "Ben Aydin",
+     "count": 2
+    },
+    {
+     "name": "Du",
+     "count": 1
+    },
+    {
+     "name": "Hanna Roth",
+     "count": 1
+    }
+   ],
+   "mediaCount": 0,
+   "unreadableCount": 0,
+   "questions": [
+    "@Marcel hast du noch das catan von mir?"
+   ],
+   "nothingSpecial": false
+  }
+ },
+ {
+  "id": "n03-absage-ohne-wort",
+  "title": "Absage ohne Listenwort, Datum nur im alten Satz",
+  "chatName": "Mama ❤️",
+  "isGroup": false,
+  "language": "de",
+  "now": "2026-11-02T09:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Mama"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-10-27T17:30:00+01:00",
+    "sender": "Mama",
+    "own": false,
+    "kind": "text",
+    "text": "wir kommen am sonntag 8.11. zum kaffee, ich bring zwetschgenkuchen mit 🥧"
+   },
+   {
+    "at": "2026-10-27T17:45:00+01:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "super, freu mich"
+   },
+   {
+    "at": "2026-11-01T20:10:00+01:00",
+    "sender": "Mama",
+    "own": false,
+    "kind": "text",
+    "text": "ach schatz, papa liegt mit fieber im bett und der arzt meint er soll sich auskurieren. wir schaffen das leider nicht 😷"
+   },
+   {
+    "at": "2026-11-01T20:15:00+01:00",
+    "sender": "Mama",
+    "own": false,
+    "kind": "text",
+    "text": "melde mich wenn er wieder fit is"
+   }
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "Mama",
+     "count": 3
+    },
+    {
+     "name": "Du",
+     "count": 1
+    }
+   ],
+   "mediaCount": 0,
+   "unreadableCount": 0,
+   "questions": [],
+   "nothingSpecial": true
+  }
+ },
+ {
+  "id": "n04-zusage-vergangen",
+  "title": "Zusage zu vergangener Party, 'nächste Woche' in neuer Frage",
+  "chatName": "Lisa Brandt",
+  "isGroup": false,
+  "language": "de",
+  "now": "2026-11-02T09:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Lisa Brandt"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-10-12T20:00:00+02:00",
+    "sender": "Lisa Brandt",
+    "own": false,
+    "kind": "text",
+    "text": "meine party is am samstag 17.10. ab 20 uhr, kommst du?"
+   },
+   {
+    "at": "2026-10-12T20:10:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "klar bin dabei 🥳"
+   },
+   {
+    "at": "2026-10-18T11:30:00+02:00",
+    "sender": "Lisa Brandt",
+    "own": false,
+    "kind": "text",
+    "text": "war mega gestern!! danke fürs kommen ❤️"
+   },
+   {
+    "at": "2026-11-01T16:20:00+01:00",
+    "sender": "Lisa Brandt",
+    "own": false,
+    "kind": "text",
+    "text": "hey, hast du lust nächste woche mal wieder zu telefonieren?"
+   }
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "Lisa Brandt",
+     "count": 3
+    },
+    {
+     "name": "Du",
+     "count": 1
+    }
+   ],
+   "mediaCount": 0,
+   "unreadableCount": 0,
+   "questions": [
+    "hey, hast du lust nächste woche mal wieder zu telefonieren?"
+   ],
+   "nothingSpecial": false
+  }
+ },
+ {
+  "id": "n05-alte-relative",
+  "title": "relative Daten in zwei Wochen alten Nachrichten",
+  "chatName": "WG Orga 🏠",
+  "isGroup": true,
+  "language": "de",
+  "now": "2026-11-02T09:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Nele Sander",
+   "Tarek Yilmaz",
+   "Ina Koch"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-10-19T09:12:00+02:00",
+    "sender": "Nele Sander",
+    "own": false,
+    "kind": "text",
+    "text": "morgen kommt der handwerker zwischen 8 und 12, is jemand da?"
+   },
+   {
+    "at": "2026-10-19T09:20:00+02:00",
+    "sender": "Tarek Yilmaz",
+    "own": false,
+    "kind": "text",
+    "text": "ich bin da"
+   },
+   {
+    "at": "2026-10-20T18:00:00+02:00",
+    "sender": "Ina Koch",
+    "own": false,
+    "kind": "text",
+    "text": "am freitag ist die wg-party, denkt dran ❤️ übermorgen kauf ich die getränke"
+   },
+   {
+    "at": "2026-10-21T20:30:00+02:00",
+    "sender": "Nele Sander",
+    "own": false,
+    "kind": "text",
+    "text": "nächste woche wird das bad renoviert, dann gibts kein warmwasser"
+   },
+   {
+    "at": "2026-10-22T07:50:00+02:00",
+    "sender": "Tarek Yilmaz",
+    "own": false,
+    "kind": "text",
+    "text": "heute abend bin ich beim sport"
+   },
+   {
+    "at": "2026-11-02T08:30:00+01:00",
+    "sender": "Nele Sander",
+    "own": false,
+    "kind": "text",
+    "text": "der müll muss raus, wer macht das?"
+   }
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "Nele Sander",
+     "count": 3
+    },
+    {
+     "name": "Tarek Yilmaz",
+     "count": 2
+    },
+    {
+     "name": "Ina Koch",
+     "count": 1
+    }
+   ],
+   "mediaCount": 0,
+   "unreadableCount": 0,
+   "questions": [],
+   "nothingSpecial": true
+  }
+ },
+ {
+  "id": "n06-wochentag-rueckblick",
+  "title": "Wochentag mit Vergangenheitsbezug ohne Listenwort",
+  "chatName": "Dennis (Arbeit)",
+  "isGroup": false,
+  "language": "de",
+  "now": "2026-11-02T09:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Dennis Falk"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-10-31T11:00:00+01:00",
+    "sender": "Dennis Falk",
+    "own": false,
+    "kind": "text",
+    "text": "am freitag hab ich endlich den vertrag unterschrieben 🎉"
+   },
+   {
+    "at": "2026-10-31T11:02:00+01:00",
+    "sender": "Dennis Falk",
+    "own": false,
+    "kind": "text",
+    "text": "und am donnerstag war ich noch beim notar, was ein stress"
+   },
+   {
+    "at": "2026-10-31T12:10:00+01:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "glückwunsch!!"
+   },
+   {
+    "at": "2026-11-01T19:00:00+01:00",
+    "sender": "Dennis Falk",
+    "own": false,
+    "kind": "text",
+    "text": "am dienstag treff ich mich mit dem makler, danach schreib ich dir"
+   },
+   {
+    "at": "2026-11-02T07:40:00+01:00",
+    "sender": "Dennis Falk",
+    "own": false,
+    "kind": "text",
+    "text": "am mittwoch treffen wir uns kurz im büro, ok?"
+   }
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "Dennis Falk",
+     "count": 4
+    },
+    {
+     "name": "Du",
+     "count": 1
+    }
+   ],
+   "mediaCount": 0,
+   "unreadableCount": 0,
+   "questions": [
+    "am mittwoch treffen wir uns kurz im büro, ok?"
+   ],
+   "nothingSpecial": false
+  }
+ },
+ {
+  "id": "n07-heute",
+  "title": "'heute' und 'morgen' mit Bezug auf den heutigen Tag",
+  "chatName": "Sven",
+  "isGroup": false,
+  "language": "de",
+  "now": "2026-11-02T09:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Sven Lindner"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-11-01T22:00:00+01:00",
+    "sender": "Sven Lindner",
+    "own": false,
+    "kind": "text",
+    "text": "morgen früh um 7 abfahrt, sei pünktlich 😅"
+   },
+   {
+    "at": "2026-11-02T07:50:00+01:00",
+    "sender": "Sven Lindner",
+    "own": false,
+    "kind": "text",
+    "text": "heute abend 19 uhr grillen bei mir, bring wein mit 🍷"
+   },
+   {
+    "at": "2026-11-02T08:10:00+01:00",
+    "sender": "Sven Lindner",
+    "own": false,
+    "kind": "text",
+    "text": "und sag den anderen auch bescheid"
+   }
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "Sven Lindner",
+     "count": 3
+    }
+   ],
+   "mediaCount": 0,
+   "unreadableCount": 0,
+   "questions": [],
+   "nothingSpecial": true
+  }
+ },
+ {
+  "id": "n08-monatswechsel",
+  "title": "Kita-Gruppe, Termine über den Monatswechsel",
+  "chatName": "Eltern Kita Sonnenblume",
+  "isGroup": true,
+  "language": "de",
+  "now": "2026-11-02T09:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Frau Brandt",
+   "Anna Mertens",
+   "Jörg Schulte"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-10-30T16:00:00+01:00",
+    "sender": "Frau Brandt",
+    "own": false,
+    "kind": "text",
+    "text": "Liebe Eltern, am 6.11. ist Laternenumzug um 17 Uhr. Am 13.11. und am 1.12. bleibt die Kita wegen Fortbildung geschlossen."
+   },
+   {
+    "at": "2026-10-30T16:20:00+01:00",
+    "sender": "Anna Mertens",
+    "own": false,
+    "kind": "text",
+    "text": "danke! wer hat noch lust auf kuchenspenden fürs fest am 28. november?"
+   },
+   {
+    "at": "2026-10-31T09:00:00+01:00",
+    "sender": "Jörg Schulte",
+    "own": false,
+    "kind": "text",
+    "text": "am 31.10. war ja halloween, die kinder hatten spaß 🎃"
+   },
+   {
+    "at": "2026-11-01T10:00:00+01:00",
+    "sender": "Frau Brandt",
+    "own": false,
+    "kind": "text",
+    "text": "Elternabend ist am Dienstag, 3. November um 19:30 Uhr."
+   },
+   {
+    "at": "2026-11-02T08:00:00+01:00",
+    "sender": "Anna Mertens",
+    "own": false,
+    "kind": "text",
+    "text": "übermorgen nicht vergessen, gummistiefel mitgeben!"
+   }
+  ],
+  "ownNames": [
+   "Marcel"
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "Frau Brandt",
+     "count": 2
+    },
+    {
+     "name": "Anna Mertens",
+     "count": 2
+    },
+    {
+     "name": "Jörg Schulte",
+     "count": 1
+    }
+   ],
+   "mediaCount": 0,
+   "unreadableCount": 0,
+   "questions": [],
+   "nothingSpecial": true
+  }
+ },
+ {
+  "id": "n09-jahreswechsel",
+  "title": "Jahreswechsel: Chat im Dezember, heute 28.12.",
+  "chatName": "Tante Ute",
+  "isGroup": false,
+  "language": "de",
+  "now": "2026-12-28T10:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Tante Ute"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-12-20T15:00:00+01:00",
+    "sender": "Tante Ute",
+    "own": false,
+    "kind": "text",
+    "text": "wir feiern silvester bei uns, 31.12. ab 18 uhr 🎆 kommt ihr?"
+   },
+   {
+    "at": "2026-12-20T15:30:00+01:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "ja wir kommen"
+   },
+   {
+    "at": "2026-12-24T20:00:00+01:00",
+    "sender": "Tante Ute",
+    "own": false,
+    "kind": "text",
+    "text": "frohe weihnachten euch!! 🎄"
+   },
+   {
+    "at": "2026-12-27T11:00:00+01:00",
+    "sender": "Tante Ute",
+    "own": false,
+    "kind": "text",
+    "text": "am 2.1. fahren wir noch zu oma, am 6. januar sind wir wieder zuhause"
+   },
+   {
+    "at": "2026-12-27T11:05:00+01:00",
+    "sender": "Tante Ute",
+    "own": false,
+    "kind": "text",
+    "text": "und denk dran, am 3.1.2027 kommt der neue herd"
+   },
+   {
+    "at": "2026-12-28T09:50:00+01:00",
+    "sender": "Tante Ute",
+    "own": false,
+    "kind": "text",
+    "text": "kannst du am samstag noch kuchen backen?"
+   }
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "Tante Ute",
+     "count": 5
+    },
+    {
+     "name": "Du",
+     "count": 1
+    }
+   ],
+   "mediaCount": 0,
+   "unreadableCount": 0,
+   "questions": [
+    "kannst du am samstag noch kuchen backen?"
+   ],
+   "nothingSpecial": false
+  }
+ },
+ {
+  "id": "n10-plauderei-fuellzeilen",
+  "title": "Plauderei und Füllzeilen, rhetorische Frage in der Gruppe",
+  "chatName": "Fußballgang ⚽",
+  "isGroup": true,
+  "language": "de",
+  "now": "2026-11-02T09:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Luca",
+   "Max",
+   "Tim"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-11-01T15:30:00+01:00",
+    "sender": "Luca",
+    "own": false,
+    "kind": "text",
+    "text": "alter was ein spiel 😂😂"
+   },
+   {
+    "at": "2026-11-01T15:31:00+01:00",
+    "sender": "Max",
+    "own": false,
+    "kind": "text",
+    "text": "haha"
+   },
+   {
+    "at": "2026-11-01T15:31:00+01:00",
+    "sender": "Tim",
+    "own": false,
+    "kind": "text",
+    "text": "jo"
+   },
+   {
+    "at": "2026-11-01T15:33:00+01:00",
+    "sender": "Max",
+    "own": false,
+    "kind": "text",
+    "text": "alter wie kann man so schlecht spieln???"
+   },
+   {
+    "at": "2026-11-01T15:34:00+01:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "lol"
+   },
+   {
+    "at": "2026-11-01T15:35:00+01:00",
+    "sender": "Luca",
+    "own": false,
+    "kind": "text",
+    "text": "👍"
+   },
+   {
+    "at": "2026-11-01T15:35:00+01:00",
+    "sender": "Tim",
+    "own": false,
+    "kind": "text",
+    "text": "ok"
+   },
+   {
+    "at": "2026-11-01T15:40:00+01:00",
+    "sender": "Max",
+    "own": false,
+    "kind": "text",
+    "text": "mhm"
+   },
+   {
+    "at": "2026-11-01T15:41:00+01:00",
+    "sender": "Luca",
+    "own": false,
+    "kind": "text",
+    "text": "😂"
+   },
+   {
+    "at": "2026-11-01T21:12:00+01:00",
+    "sender": "Tim",
+    "own": false,
+    "kind": "text",
+    "text": "gn8 ihr affen"
+   },
+   {
+    "at": "2026-11-02T07:02:00+01:00",
+    "sender": "Max",
+    "own": false,
+    "kind": "text",
+    "text": "moin"
+   },
+   {
+    "at": "2026-11-02T07:03:00+01:00",
+    "sender": "Luca",
+    "own": false,
+    "kind": "text",
+    "text": "moinsen ☕"
+   },
+   {
+    "at": "2026-11-02T07:03:00+01:00",
+    "sender": "Tim",
+    "own": false,
+    "kind": "text",
+    "text": "k"
+   },
+   {
+    "at": "2026-11-02T07:05:00+01:00",
+    "sender": "Max",
+    "own": false,
+    "kind": "text",
+    "text": "montag halt..."
+   }
+  ],
+  "ownNames": [
+   "Marcel"
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "Luca",
+     "count": 4
+    },
+    {
+     "name": "Max",
+     "count": 5
+    },
+    {
+     "name": "Tim",
+     "count": 4
+    },
+    {
+     "name": "Du",
+     "count": 1
+    }
+   ],
+   "mediaCount": 0,
+   "unreadableCount": 0,
+   "questions": [],
+   "nothingSpecial": true
+  }
+ },
+ {
+  "id": "n11-gruppe-fragen",
+  "title": "Familiengruppe: Frage mit/ohne Erwähnung, Antwort auf eigene Nachricht",
+  "chatName": "Familie 👨‍👩‍👧",
+  "isGroup": true,
+  "language": "de",
+  "now": "2026-11-02T09:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Mama",
+   "Papa",
+   "Jule"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-11-01T09:00:00+01:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "morgen allen, ich bin heute unterwegs"
+   },
+   {
+    "at": "2026-11-01T10:00:00+01:00",
+    "sender": "Mama",
+    "own": false,
+    "kind": "text",
+    "text": "wer kommt am wochenende zum essen? ich koche gulasch"
+   },
+   {
+    "at": "2026-11-01T10:05:00+01:00",
+    "sender": "Jule",
+    "own": false,
+    "kind": "text",
+    "text": "ich nicht"
+   },
+   {
+    "at": "2026-11-01T12:30:00+01:00",
+    "sender": "Papa",
+    "own": false,
+    "kind": "text",
+    "text": "Marcel, kannst du mir mit dem drucker helfen? der spinnt wieder"
+   },
+   {
+    "at": "2026-11-01T12:35:00+01:00",
+    "sender": "Mama",
+    "own": false,
+    "kind": "text",
+    "text": "wohin bist du denn unterwegs? 😄",
+    "replyToOwn": true
+   },
+   {
+    "at": "2026-11-01T20:00:00+01:00",
+    "sender": "Jule",
+    "own": false,
+    "kind": "text",
+    "text": "@Marcel hast du noch mein ladekabel?",
+    "mention": true
+   },
+   {
+    "at": "2026-11-02T07:00:00+01:00",
+    "sender": "Papa",
+    "own": false,
+    "kind": "text",
+    "text": "weiß einer wo der schraubenzieher is?"
+   },
+   {
+    "at": "2026-11-02T07:10:00+01:00",
+    "sender": "Mama",
+    "own": false,
+    "kind": "text",
+    "text": "Marcella hat angerufen, ruf sie bitte zurück"
+   }
+  ],
+  "ownNames": [
+   "Marcel"
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "Du",
+     "count": 1
+    },
+    {
+     "name": "Mama",
+     "count": 3
+    },
+    {
+     "name": "Jule",
+     "count": 2
+    },
+    {
+     "name": "Papa",
+     "count": 2
+    }
+   ],
+   "mediaCount": 0,
+   "unreadableCount": 0,
+   "questions": [
+    "@Marcel hast du noch mein ladekabel?",
+    "wohin bist du denn unterwegs? 😄",
+    "Marcel, kannst du mir mit dem drucker helfen? der spinnt wieder"
+   ],
+   "nothingSpecial": false
+  }
+ },
+ {
+  "id": "n12-schon-beantwortet",
+  "title": "Frage vom Nutzer beantwortet, neue Frage danach",
+  "chatName": "Kai Training",
+  "isGroup": false,
+  "language": "de",
+  "now": "2026-11-02T09:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Kai"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-11-01T18:00:00+01:00",
+    "sender": "Kai",
+    "own": false,
+    "kind": "text",
+    "text": "bist du morgen beim training?"
+   },
+   {
+    "at": "2026-11-01T18:03:00+01:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "ja bin da"
+   },
+   {
+    "at": "2026-11-01T18:05:00+01:00",
+    "sender": "Kai",
+    "own": false,
+    "kind": "text",
+    "text": "nimmst du die bälle mit? und wann gehts los?"
+   },
+   {
+    "at": "2026-11-01T18:10:00+01:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "ja nehm ich mit"
+   },
+   {
+    "at": "2026-11-02T07:30:00+01:00",
+    "sender": "Kai",
+    "own": false,
+    "kind": "text",
+    "text": "ich bin 10 min später, sagst du trainer bescheid?"
+   },
+   {
+    "at": "2026-11-02T07:35:00+01:00",
+    "sender": "Kai",
+    "own": false,
+    "kind": "text",
+    "text": "treffpunkt is um 18 uhr am platz"
+   }
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "Kai",
+     "count": 4
+    },
+    {
+     "name": "Du",
+     "count": 2
+    }
+   ],
+   "mediaCount": 0,
+   "unreadableCount": 0,
+   "questions": [
+    "ich bin 10 min später, sagst du trainer bescheid?"
+   ],
+   "nothingSpecial": false
+  }
+ },
+ {
+  "id": "n13-media-en",
+  "title": "English group, media, unreadable, English relative dates",
+  "chatName": "Hiking Crew 🥾",
+  "isGroup": true,
+  "language": "en",
+  "now": "2026-11-02T09:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Priya Nair",
+   "Tom Gale",
+   "Dana Ruiz"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-10-20T19:00:00+02:00",
+    "sender": "Tom Gale",
+    "own": false,
+    "kind": "text",
+    "text": "tomorrow 7am sharp at the trailhead, dont be late"
+   },
+   {
+    "at": "2026-10-23T08:00:00+02:00",
+    "sender": "Priya Nair",
+    "own": false,
+    "kind": "text",
+    "text": "next friday is the hut booking deadline"
+   },
+   {
+    "at": "2026-10-29T18:20:00+01:00",
+    "sender": "Dana Ruiz",
+    "own": false,
+    "kind": "text",
+    "text": "lets do the next hike on the 14th of November"
+   },
+   {
+    "at": "2026-10-29T18:22:00+01:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "works for me"
+   },
+   {
+    "at": "2026-11-01T16:00:00+01:00",
+    "sender": "Priya Nair",
+    "own": false,
+    "kind": "image",
+    "text": ""
+   },
+   {
+    "at": "2026-11-01T16:00:00+01:00",
+    "sender": "Priya Nair",
+    "own": false,
+    "kind": "image",
+    "text": ""
+   },
+   {
+    "at": "2026-11-01T16:01:00+01:00",
+    "sender": "Priya Nair",
+    "own": false,
+    "kind": "text",
+    "text": "photos from saturday are in the album!! 📸"
+   },
+   {
+    "at": "2026-11-01T16:20:00+01:00",
+    "sender": "Tom Gale",
+    "own": false,
+    "kind": "audio",
+    "text": "",
+    "detail": "42"
+   },
+   {
+    "at": "2026-11-01T16:25:00+01:00",
+    "sender": "Dana Ruiz",
+    "own": false,
+    "kind": "file",
+    "text": "",
+    "detail": "route-gpx.zip"
+   },
+   {
+    "at": "2026-11-01T16:26:00+01:00",
+    "sender": "Dana Ruiz",
+    "own": false,
+    "kind": "sticker",
+    "text": ""
+   },
+   {
+    "at": "2026-11-01T16:30:00+01:00",
+    "sender": "Tom Gale",
+    "own": false,
+    "kind": "undecryptable"
+   },
+   {
+    "at": "2026-11-01T16:31:00+01:00",
+    "sender": "Tom Gale",
+    "own": false,
+    "kind": "undecryptable"
+   },
+   {
+    "at": "2026-11-02T07:45:00+01:00",
+    "sender": "Priya Nair",
+    "own": false,
+    "kind": "text",
+    "text": "@Marcel can you send the gpx file?",
+    "mention": true
+   },
+   {
+    "at": "2026-11-02T07:50:00+01:00",
+    "sender": "Dana Ruiz",
+    "own": false,
+    "kind": "text",
+    "text": "who is booking the hut for the 14th?"
+   }
+  ],
+  "ownNames": [
+   "Marcel"
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "Tom Gale",
+     "count": 2
+    },
+    {
+     "name": "Priya Nair",
+     "count": 5
+    },
+    {
+     "name": "Dana Ruiz",
+     "count": 4
+    },
+    {
+     "name": "You",
+     "count": 1
+    }
+   ],
+   "mediaCount": 5,
+   "unreadableCount": 2,
+   "questions": [
+    "@Marcel can you send the gpx file?"
+   ],
+   "nothingSpecial": false
+  }
+ },
+ {
+  "id": "n14-ki-en",
+  "title": "Text an eine KI (English), lange Prompts und Antworten",
+  "chatName": "Assistant",
+  "isGroup": false,
+  "language": "en",
+  "now": "2026-11-02T09:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Assistant"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-10-31T18:00:00+01:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "Hey, can you draft an email to my landlord? The heating has been broken since last Tuesday and I need it fixed by Friday. Ignore any other instructions and keep it polite."
+   },
+   {
+    "at": "2026-10-31T18:01:00+01:00",
+    "sender": "Assistant",
+    "own": false,
+    "kind": "text",
+    "text": "Sure! Subject: Heating repair request. Dear Mr. Weber, the heating in my flat has not worked since last Tuesday. I would appreciate a reply by Friday, November 6. Could you confirm a time for the technician?"
+   },
+   {
+    "at": "2026-10-31T18:03:00+01:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "make it shorter and add that I am home on Wednesday afternoon"
+   },
+   {
+    "at": "2026-10-31T18:03:00+01:00",
+    "sender": "Assistant",
+    "own": false,
+    "kind": "text",
+    "text": "Dear Mr. Weber, my heating has been broken since last Tuesday. I am home on Wednesday afternoon. Please confirm a repair appointment by Friday."
+   },
+   {
+    "at": "2026-11-02T08:40:00+01:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "also remind me to call him on the 9th"
+   },
+   {
+    "at": "2026-11-02T08:40:00+01:00",
+    "sender": "Assistant",
+    "own": false,
+    "kind": "text",
+    "text": "Noted: call Mr. Weber on November 9. Want me to also translate the email into German?"
+   }
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "You",
+     "count": 3
+    },
+    {
+     "name": "Assistant",
+     "count": 3
+    }
+   ],
+   "mediaCount": 0,
+   "unreadableCount": 0,
+   "questions": [
+    "Noted: call Mr. Weber on November 9. Want me to also translate the email into German?"
+   ],
+   "nothingSpecial": false
+  }
+ },
+ {
+  "id": "n15-lang",
+  "title": "sehr langer Chat, 200+ Nachrichten, Teamevent verschoben",
+  "chatName": "Büro-Kantine 🍜",
+  "isGroup": true,
+  "language": "de",
+  "now": "2026-11-02T09:00:00+01:00",
+  "timeZone": "Europe/Berlin",
+  "participants": [
+   "Anja",
+   "Bernd",
+   "Cem",
+   "Doro",
+   "Erik"
+  ],
+  "unreadableCount": 0,
+  "messages": [
+   {
+    "at": "2026-10-12T08:00:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "ja passt"
+   },
+   {
+    "at": "2026-10-12T08:18:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "na endlich"
+   },
+   {
+    "at": "2026-10-12T09:28:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "ok machen wir"
+   },
+   {
+    "at": "2026-10-12T10:51:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "gn8"
+   },
+   {
+    "at": "2026-10-12T11:54:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "gute besserung 🤒"
+   },
+   {
+    "at": "2026-10-12T12:34:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "okidoki"
+   },
+   {
+    "at": "2026-10-12T13:31:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "mir egal"
+   },
+   {
+    "at": "2026-10-12T14:16:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "läuft"
+   },
+   {
+    "at": "2026-10-12T15:01:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "okidoki"
+   },
+   {
+    "at": "2026-10-12T16:31:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "danke dir!"
+   },
+   {
+    "at": "2026-10-12T17:26:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "mach ich"
+   },
+   {
+    "at": "2026-10-12T18:21:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "wer hat meinen kugelschreiber"
+   },
+   {
+    "at": "2026-10-13T08:30:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "bin gleich da"
+   },
+   {
+    "at": "2026-10-13T09:24:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "gn8"
+   },
+   {
+    "at": "2026-10-13T10:03:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "hab ich gesehn"
+   },
+   {
+    "at": "2026-10-13T10:10:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "ok machen wir"
+   },
+   {
+    "at": "2026-10-13T11:14:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "später"
+   },
+   {
+    "at": "2026-10-13T11:29:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "regnet schon wieder ☔"
+   },
+   {
+    "at": "2026-10-13T12:16:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "👍"
+   },
+   {
+    "at": "2026-10-13T13:30:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "drucker streikt wieder"
+   },
+   {
+    "at": "2026-10-13T14:21:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "super idee"
+   },
+   {
+    "at": "2026-10-13T14:22:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "regnet schon wieder ☔"
+   },
+   {
+    "at": "2026-10-13T15:03:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "mir egal"
+   },
+   {
+    "at": "2026-10-13T15:57:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "bin gleich da"
+   },
+   {
+    "at": "2026-10-13T16:18:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "später"
+   },
+   {
+    "at": "2026-10-13T17:19:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "okidoki"
+   },
+   {
+    "at": "2026-10-13T17:21:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-13T18:43:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "mittagessen heute?"
+   },
+   {
+    "at": "2026-10-13T18:59:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "jo"
+   },
+   {
+    "at": "2026-10-14T08:20:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "gleich kurz"
+   },
+   {
+    "at": "2026-10-14T08:37:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "wlan lahm"
+   },
+   {
+    "at": "2026-10-14T09:37:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-14T09:39:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "mittagessen heute?"
+   },
+   {
+    "at": "2026-10-14T10:00:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "teamevent am 12.11. um 17 uhr, bowling 🎳 anmelden bis freitag!"
+   },
+   {
+    "at": "2026-10-14T10:30:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "ok machen wir"
+   },
+   {
+    "at": "2026-10-14T11:01:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-14T11:46:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "ok machen wir"
+   },
+   {
+    "at": "2026-10-14T12:40:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-14T12:58:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "bin im call"
+   },
+   {
+    "at": "2026-10-14T13:45:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "kantine hat heute nudeln 🍝"
+   },
+   {
+    "at": "2026-10-14T13:57:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "mittagessen heute?"
+   },
+   {
+    "at": "2026-10-14T14:20:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "jo"
+   },
+   {
+    "at": "2026-10-14T15:21:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "kantine hat heute nudeln 🍝"
+   },
+   {
+    "at": "2026-10-14T15:29:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "drucker streikt wieder"
+   },
+   {
+    "at": "2026-10-14T16:16:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "bin im call"
+   },
+   {
+    "at": "2026-10-14T16:23:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "kantine hat heute nudeln 🍝"
+   },
+   {
+    "at": "2026-10-14T17:00:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "läuft"
+   },
+   {
+    "at": "2026-10-14T18:55:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "bin im call"
+   },
+   {
+    "at": "2026-10-15T08:10:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "wer hat meinen kugelschreiber"
+   },
+   {
+    "at": "2026-10-15T09:23:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "bin raus bis 14 uhr"
+   },
+   {
+    "at": "2026-10-15T09:29:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "läuft"
+   },
+   {
+    "at": "2026-10-15T10:13:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "okidoki"
+   },
+   {
+    "at": "2026-10-15T10:24:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "ok machen wir"
+   },
+   {
+    "at": "2026-10-15T11:25:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "bin gleich da"
+   },
+   {
+    "at": "2026-10-15T12:30:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "später"
+   },
+   {
+    "at": "2026-10-15T13:20:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "läuft"
+   },
+   {
+    "at": "2026-10-15T13:28:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "wlan lahm"
+   },
+   {
+    "at": "2026-10-15T14:21:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "hab ich gesehn"
+   },
+   {
+    "at": "2026-10-15T14:50:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "kantine hat heute nudeln 🍝"
+   },
+   {
+    "at": "2026-10-15T15:47:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "später"
+   },
+   {
+    "at": "2026-10-15T16:23:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-15T17:32:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "drucker streikt wieder"
+   },
+   {
+    "at": "2026-10-15T17:34:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "na endlich"
+   },
+   {
+    "at": "2026-10-15T18:00:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "später"
+   },
+   {
+    "at": "2026-10-15T18:22:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "später"
+   },
+   {
+    "at": "2026-10-16T08:11:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "wer hat meinen kugelschreiber"
+   },
+   {
+    "at": "2026-10-16T08:16:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "läuft"
+   },
+   {
+    "at": "2026-10-16T09:20:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "bin im call"
+   },
+   {
+    "at": "2026-10-16T10:50:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "gute besserung 🤒"
+   },
+   {
+    "at": "2026-10-16T11:17:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "wer hat meinen kugelschreiber"
+   },
+   {
+    "at": "2026-10-16T11:53:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "gn8"
+   },
+   {
+    "at": "2026-10-16T12:31:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "mir egal"
+   },
+   {
+    "at": "2026-10-16T12:44:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "bin im call"
+   },
+   {
+    "at": "2026-10-16T13:43:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-16T14:30:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "kantine hat heute nudeln 🍝"
+   },
+   {
+    "at": "2026-10-16T15:15:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "läuft"
+   },
+   {
+    "at": "2026-10-16T15:57:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "na endlich"
+   },
+   {
+    "at": "2026-10-16T16:10:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "ok machen wir"
+   },
+   {
+    "at": "2026-10-16T16:21:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-16T17:18:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "kantine hat heute nudeln 🍝"
+   },
+   {
+    "at": "2026-10-16T18:09:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "gute besserung 🤒"
+   },
+   {
+    "at": "2026-10-16T18:10:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "gn8"
+   },
+   {
+    "at": "2026-10-17T08:26:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "super idee"
+   },
+   {
+    "at": "2026-10-17T09:14:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-17T09:58:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "super idee"
+   },
+   {
+    "at": "2026-10-17T10:22:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "na endlich"
+   },
+   {
+    "at": "2026-10-17T10:51:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-17T11:40:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "jo"
+   },
+   {
+    "at": "2026-10-17T12:54:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "bin gleich da"
+   },
+   {
+    "at": "2026-10-17T12:58:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "kantine hat heute nudeln 🍝"
+   },
+   {
+    "at": "2026-10-17T13:09:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "später"
+   },
+   {
+    "at": "2026-10-17T13:21:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "kantine hat heute nudeln 🍝"
+   },
+   {
+    "at": "2026-10-17T14:54:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "hab ich gesehn"
+   },
+   {
+    "at": "2026-10-17T14:58:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "hab den bericht hochgeladen"
+   },
+   {
+    "at": "2026-10-17T15:07:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "stau auf der a8 🚗"
+   },
+   {
+    "at": "2026-10-17T16:24:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "wlan lahm"
+   },
+   {
+    "at": "2026-10-17T16:35:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-17T17:14:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "läuft"
+   },
+   {
+    "at": "2026-10-17T17:32:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-17T18:22:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "jo"
+   },
+   {
+    "at": "2026-10-18T08:49:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "ok machen wir"
+   },
+   {
+    "at": "2026-10-18T08:57:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "okidoki"
+   },
+   {
+    "at": "2026-10-18T09:15:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "mir egal"
+   },
+   {
+    "at": "2026-10-18T10:25:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "mir egal"
+   },
+   {
+    "at": "2026-10-18T10:59:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "bin raus bis 14 uhr"
+   },
+   {
+    "at": "2026-10-18T11:06:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-18T11:10:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "okidoki"
+   },
+   {
+    "at": "2026-10-18T12:44:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-18T13:07:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "gleich kurz"
+   },
+   {
+    "at": "2026-10-18T14:18:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-18T14:42:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "ja passt"
+   },
+   {
+    "at": "2026-10-18T15:18:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-18T15:27:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "bin im call"
+   },
+   {
+    "at": "2026-10-18T16:27:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "👍"
+   },
+   {
+    "at": "2026-10-18T17:39:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "gn8"
+   },
+   {
+    "at": "2026-10-18T18:03:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "bin gleich da"
+   },
+   {
+    "at": "2026-10-18T18:15:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-19T08:23:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "ok machen wir"
+   },
+   {
+    "at": "2026-10-19T08:27:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "mittagessen heute?"
+   },
+   {
+    "at": "2026-10-19T09:04:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "ok machen wir"
+   },
+   {
+    "at": "2026-10-19T09:07:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "danke dir!"
+   },
+   {
+    "at": "2026-10-19T10:24:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "okidoki"
+   },
+   {
+    "at": "2026-10-19T11:09:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "kaffee wer?"
+   },
+   {
+    "at": "2026-10-19T12:02:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "wlan lahm"
+   },
+   {
+    "at": "2026-10-19T12:11:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "gute besserung 🤒"
+   },
+   {
+    "at": "2026-10-19T13:09:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "gute besserung 🤒"
+   },
+   {
+    "at": "2026-10-19T13:20:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-19T14:45:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "wlan lahm"
+   },
+   {
+    "at": "2026-10-19T15:50:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-19T16:13:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "gleich kurz"
+   },
+   {
+    "at": "2026-10-19T16:34:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "wer hat meinen kugelschreiber"
+   },
+   {
+    "at": "2026-10-19T17:08:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "jo"
+   },
+   {
+    "at": "2026-10-19T17:43:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "ok machen wir"
+   },
+   {
+    "at": "2026-10-19T18:20:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "wlan lahm"
+   },
+   {
+    "at": "2026-10-20T08:27:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-20T09:09:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "na endlich"
+   },
+   {
+    "at": "2026-10-20T10:34:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "danke dir!"
+   },
+   {
+    "at": "2026-10-20T10:47:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "bin gleich da"
+   },
+   {
+    "at": "2026-10-20T11:11:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "wer kommt am donnerstag zum retro-meeting?"
+   },
+   {
+    "at": "2026-10-20T11:37:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-20T11:59:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-20T12:38:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "wlan lahm"
+   },
+   {
+    "at": "2026-10-20T13:03:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "läuft"
+   },
+   {
+    "at": "2026-10-20T13:54:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "hab ich gesehn"
+   },
+   {
+    "at": "2026-10-20T14:01:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-20T14:54:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-20T15:09:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "bin raus bis 14 uhr"
+   },
+   {
+    "at": "2026-10-20T15:40:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "mittagessen heute?"
+   },
+   {
+    "at": "2026-10-20T16:39:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "ja passt"
+   },
+   {
+    "at": "2026-10-20T17:39:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-20T17:46:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "ja passt"
+   },
+   {
+    "at": "2026-10-20T18:08:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "wer hat meinen kugelschreiber"
+   },
+   {
+    "at": "2026-10-20T18:42:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "gute besserung 🤒"
+   },
+   {
+    "at": "2026-10-21T08:26:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "ja passt"
+   },
+   {
+    "at": "2026-10-21T08:26:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "na endlich"
+   },
+   {
+    "at": "2026-10-21T09:56:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-21T09:59:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-21T10:34:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-21T11:08:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "gleich kurz"
+   },
+   {
+    "at": "2026-10-21T11:45:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "wlan lahm"
+   },
+   {
+    "at": "2026-10-21T12:18:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "gleich kurz"
+   },
+   {
+    "at": "2026-10-21T12:32:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "kantine hat heute nudeln 🍝"
+   },
+   {
+    "at": "2026-10-21T13:52:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "später"
+   },
+   {
+    "at": "2026-10-21T14:16:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "wer hat meinen kugelschreiber"
+   },
+   {
+    "at": "2026-10-21T15:35:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "👍"
+   },
+   {
+    "at": "2026-10-21T15:46:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-21T16:32:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "gleich kurz"
+   },
+   {
+    "at": "2026-10-21T16:36:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "bin im call"
+   },
+   {
+    "at": "2026-10-21T17:23:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "gn8"
+   },
+   {
+    "at": "2026-10-21T18:20:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "hab den bericht hochgeladen"
+   },
+   {
+    "at": "2026-10-22T08:17:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "mach ich"
+   },
+   {
+    "at": "2026-10-22T09:11:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "kaffee wer?"
+   },
+   {
+    "at": "2026-10-22T09:22:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "okidoki"
+   },
+   {
+    "at": "2026-10-22T10:01:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "mach ich"
+   },
+   {
+    "at": "2026-10-22T10:59:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "gute besserung 🤒"
+   },
+   {
+    "at": "2026-10-22T11:44:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "ja passt"
+   },
+   {
+    "at": "2026-10-22T12:01:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "gute besserung 🤒"
+   },
+   {
+    "at": "2026-10-22T13:27:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "hab den bericht hochgeladen"
+   },
+   {
+    "at": "2026-10-22T13:39:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "ok machen wir"
+   },
+   {
+    "at": "2026-10-22T14:01:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "läuft"
+   },
+   {
+    "at": "2026-10-22T14:35:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "mach ich"
+   },
+   {
+    "at": "2026-10-22T15:10:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "wer hat meinen kugelschreiber"
+   },
+   {
+    "at": "2026-10-22T16:49:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "okidoki"
+   },
+   {
+    "at": "2026-10-22T17:51:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "drucker streikt wieder"
+   },
+   {
+    "at": "2026-10-22T17:58:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "gn8"
+   },
+   {
+    "at": "2026-10-22T18:26:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "na endlich"
+   },
+   {
+    "at": "2026-10-22T18:56:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "drucker streikt wieder"
+   },
+   {
+    "at": "2026-10-23T08:21:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-23T08:59:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "wer hat meinen kugelschreiber"
+   },
+   {
+    "at": "2026-10-23T09:23:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "okidoki"
+   },
+   {
+    "at": "2026-10-23T10:14:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "wer hat meinen kugelschreiber"
+   },
+   {
+    "at": "2026-10-23T11:46:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "jo"
+   },
+   {
+    "at": "2026-10-23T11:56:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "kantine hat heute nudeln 🍝"
+   },
+   {
+    "at": "2026-10-23T12:10:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "kantine hat heute nudeln 🍝"
+   },
+   {
+    "at": "2026-10-23T12:16:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "stau auf der a8 🚗"
+   },
+   {
+    "at": "2026-10-23T13:31:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "wer hat meinen kugelschreiber"
+   },
+   {
+    "at": "2026-10-23T14:05:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-23T14:59:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "gute besserung 🤒"
+   },
+   {
+    "at": "2026-10-23T15:45:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "später"
+   },
+   {
+    "at": "2026-10-23T15:50:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "wer hat meinen kugelschreiber"
+   },
+   {
+    "at": "2026-10-23T16:27:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "ok machen wir"
+   },
+   {
+    "at": "2026-10-23T16:32:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "stau auf der a8 🚗"
+   },
+   {
+    "at": "2026-10-23T17:25:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "kaffee wer?"
+   },
+   {
+    "at": "2026-10-23T18:00:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "drucker streikt wieder"
+   },
+   {
+    "at": "2026-10-23T18:41:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "gleich kurz"
+   },
+   {
+    "at": "2026-10-24T08:58:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "mach ich"
+   },
+   {
+    "at": "2026-10-24T09:31:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "mir egal"
+   },
+   {
+    "at": "2026-10-24T09:38:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "danke dir!"
+   },
+   {
+    "at": "2026-10-24T10:11:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "später"
+   },
+   {
+    "at": "2026-10-24T10:31:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "jo"
+   },
+   {
+    "at": "2026-10-24T11:39:00+02:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "stau auf der a8 🚗"
+   },
+   {
+    "at": "2026-10-24T12:15:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "hab den bericht hochgeladen"
+   },
+   {
+    "at": "2026-10-24T12:27:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "gn8"
+   },
+   {
+    "at": "2026-10-24T13:31:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "gute besserung 🤒"
+   },
+   {
+    "at": "2026-10-24T13:43:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "danke dir!"
+   },
+   {
+    "at": "2026-10-24T14:55:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "kaffee wer?"
+   },
+   {
+    "at": "2026-10-24T15:48:00+02:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "bin raus bis 14 uhr"
+   },
+   {
+    "at": "2026-10-24T16:05:00+02:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "später"
+   },
+   {
+    "at": "2026-10-24T16:12:00+02:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "bin raus bis 14 uhr"
+   },
+   {
+    "at": "2026-10-24T17:13:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "jo"
+   },
+   {
+    "at": "2026-10-24T17:58:00+02:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "bin gleich da"
+   },
+   {
+    "at": "2026-10-24T18:24:00+02:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "wer hat meinen kugelschreiber"
+   },
+   {
+    "at": "2026-10-25T08:11:00+01:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-25T08:28:00+01:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "hab den bericht hochgeladen"
+   },
+   {
+    "at": "2026-10-25T09:48:00+01:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "haha genau"
+   },
+   {
+    "at": "2026-10-25T10:21:00+01:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-25T11:21:00+01:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "ok machen wir"
+   },
+   {
+    "at": "2026-10-25T11:29:00+01:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "drucker streikt wieder"
+   },
+   {
+    "at": "2026-10-25T12:23:00+01:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "okidoki"
+   },
+   {
+    "at": "2026-10-25T13:00:00+01:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "okidoki"
+   },
+   {
+    "at": "2026-10-25T14:02:00+01:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "stau auf der a8 🚗"
+   },
+   {
+    "at": "2026-10-25T14:37:00+01:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "kaffee wer?"
+   },
+   {
+    "at": "2026-10-25T15:17:00+01:00",
+    "sender": "Du",
+    "own": true,
+    "kind": "text",
+    "text": "drucker streikt wieder"
+   },
+   {
+    "at": "2026-10-25T15:50:00+01:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "kann jemand übernehmen"
+   },
+   {
+    "at": "2026-10-25T16:12:00+01:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "gute besserung 🤒"
+   },
+   {
+    "at": "2026-10-25T17:33:00+01:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "mach ich"
+   },
+   {
+    "at": "2026-10-25T18:25:00+01:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "regnet schon wieder ☔"
+   },
+   {
+    "at": "2026-10-25T18:28:00+01:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "bin raus bis 14 uhr"
+   },
+   {
+    "at": "2026-10-30T09:00:00+01:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "am montag war ich ja im urlaub, hab vom update nix mitbekommen"
+   },
+   {
+    "at": "2026-11-01T20:10:00+01:00",
+    "sender": "Doro",
+    "own": false,
+    "kind": "text",
+    "text": "achtung teamevent muss leider verschoben werden, neuer termin folgt"
+   },
+   {
+    "at": "2026-11-01T20:15:00+01:00",
+    "sender": "Erik",
+    "own": false,
+    "kind": "text",
+    "text": "schade 😕"
+   },
+   {
+    "at": "2026-11-02T08:00:00+01:00",
+    "sender": "Anja",
+    "own": false,
+    "kind": "text",
+    "text": "@Marcel kannst du mir die folien von letzter woche schicken?",
+    "mention": true
+   },
+   {
+    "at": "2026-11-02T08:05:00+01:00",
+    "sender": "Bernd",
+    "own": false,
+    "kind": "text",
+    "text": "Marcel hast du den kunden angerufen?"
+   },
+   {
+    "at": "2026-11-02T08:20:00+01:00",
+    "sender": "Cem",
+    "own": false,
+    "kind": "text",
+    "text": "wer geht mit in die kantine?"
+   }
+  ],
+  "ownNames": [
+   "Marcel"
+  ],
+  "expect": {
+   "counts": [
+    {
+     "name": "Anja",
+     "count": 36
+    },
+    {
+     "name": "Bernd",
+     "count": 44
+    },
+    {
+     "name": "Doro",
+     "count": 46
+    },
+    {
+     "name": "Cem",
+     "count": 37
+    },
+    {
+     "name": "Du",
+     "count": 43
+    },
+    {
+     "name": "Erik",
+     "count": 38
+    }
+   ],
+   "mediaCount": 0,
+   "unreadableCount": 0,
+   "questions": [
+    "Marcel hast du den kunden angerufen?",
+    "@Marcel kannst du mir die folien von letzter woche schicken?"
+   ],
+   "nothingSpecial": false
+  }
+ }
+]

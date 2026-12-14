@@ -10,6 +10,8 @@ struct MessingNoApp: App {
     @State private var model: AppModel
 
     init() {
+        // Sparkle starts once with the app: the daily background check and the menu item below (docs/AUSLIEFERUNG.md).
+        _ = Aktualisierung.shared
         // Decrypted files of a crashed or force-quit earlier run must not outlive it.
         SignOutCleanup.removeMedia(in: FileManager.default.temporaryDirectory)
         let model = AppModel()
@@ -58,6 +60,10 @@ struct MessingNoApp: App {
         .commands {
             // While the boot animation covers the window every command waits: none may act on the hidden app.
             let befehle = PlingBootStatus.shared.befehleErlaubt
+            // Under the app menu, as on every Mac app. It acts on no chat, so the boot animation does not hold it back.
+            CommandGroup(after: .appInfo) {
+                NachUpdatesSuchen()
+            }
             CommandGroup(after: .newItem) {
                 Group {
                     Button("Neue Nachricht …") { model.showingNewMessage = true }

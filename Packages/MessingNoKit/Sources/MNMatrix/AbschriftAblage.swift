@@ -37,7 +37,7 @@ public actor AbschriftAblage {
     private var epoche = 0
 
     public init(directory: URL = GeschuetzterOrdner.standard,
-                secrets: any SecretStorage = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.source.assistant")) {
+                secrets: any SecretStorage = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.assistant")) {
         self.directory = directory
         self.secrets = secrets
     }

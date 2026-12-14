@@ -13,8 +13,8 @@ public struct CockpitSocketError: Error, LocalizedError, Equatable {
 /// The signature checks of both ends (N9). The service accepts only the signed Pling-Mac app; Pling-Mac sends its
 /// first byte only to the signed service binary.
 public enum CockpitPeers {
-    public static let appIdentifier = "org.example.pling.source"
-    public static let serviceIdentifier = "org.example.pling.source.cockpit"
+    public static let appIdentifier = "org.example.pling"
+    public static let serviceIdentifier = "de.vossmedien.pling.cockpit"
     public static var app: any PeerVerifier { SystemPeerVerifier(helperIdentifier: appIdentifier) }
     public static var service: any PeerVerifier { SystemPeerVerifier(helperIdentifier: serviceIdentifier) }
 }

@@ -1,5 +1,6 @@
 import Foundation
 
+/// The order in which the web accounts wake after the start (Orchestrator 8.11.2026, Build 1376): the selected,
 /// visible account at once, every other one after it, one at a time, each only once the window rests again. Every
 /// awake page draws even at alpha 0 (`WebAccountsHost`), and all of them loading together kept the main thread out of
 /// the run loop for seconds after the start.

@@ -120,6 +120,7 @@ public struct LeserGeste: Sendable {
     }
 }
 
+/// Where a chat stands when it opens, and when a warm chat comes forward again (issue #79, 20.11.2026): with unread
 /// messages the read marker stands at the top, so the first unread message is the first thing in view; with nothing
 /// unread the chat stands at its newest message and follows it. A chat opened at one message (`FokusZeitleiste`)
 /// keeps the jump of its own. Mac and iPhone feed the same rule.
@@ -192,7 +193,7 @@ public struct ChatStartposition: Equatable, Sendable {
     }
 
     /// The SDK can deliver the first older page after pagination returned and the first jump
-
+    /// already landed. An unchanged tail distinguishes this from a live arrival (#77, #92).
     public mutating func markeVerschoben(vorher: Int, jetzt: Int, letzteVorher: String?, letzteJetzt: String?,
                                           nutzerRollt: Bool) -> Bool {
         guard offen, ziel == .marke, !nutzerRollt, vorher > 0, jetzt > vorher,
@@ -223,7 +224,7 @@ public struct ChatStartposition: Equatable, Sendable {
 /// ran all its rounds once, then it is over. One hold belongs to one chat; a view that shows another chat starts a
 /// new one.
 ///
-
+/// Before (issues #77 and #79) it ran again for every change of the row count as long as the reader had not scrolled
 /// by gesture. A chat that opened at its marker therefore jumped back up to it with every message that arrived and
 /// with every message the reader sent, away from the newest one.
 public struct Markenhalt: Equatable, Sendable {

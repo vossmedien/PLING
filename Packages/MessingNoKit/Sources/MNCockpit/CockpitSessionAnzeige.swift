@@ -6,7 +6,7 @@ public struct CockpitSessionAnzeige: Equatable, Sendable {
     public let session: String
 
     /// What a session's project is called until the Cockpit names it. A fallback, never a lasting name: the project
-
+    /// replaces it as soon as a task or `cockpit_sessions` lists the session (#65).
     public static let unknownProject = "Projekt unbekannt"
 
     /// The longest label that goes into the room.

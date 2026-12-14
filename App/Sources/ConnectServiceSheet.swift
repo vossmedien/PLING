@@ -18,6 +18,11 @@ struct ConnectServiceSheet: View {
     /// Off in the measurement copy, which must never take the focus of the desktop it runs on.
     static var activatesApp = true
 
+    /// The bridge's web page needs the room of a browser, the forms do not.
+    private var showsWebLogin: Bool {
+        if case .webLogin = login?.phase { true } else { false }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
@@ -34,7 +39,7 @@ struct ConnectServiceSheet: View {
                 Text("Verbundene Dienste erscheinen mit allen Chats im Posteingang, auch auf dem iPhone.")
                     .font(.system(size: 13)).foregroundStyle(Theme.textSecondary)
                 ForEach(BridgeInfo.all) { bridge in
-                    let available = bridge.isAvailable && (availability[bridge.id] ?? true)
+                    let available = availability[bridge.id] ?? bridge.isAvailable
                     Button {
                         guard let client = model.inbox.provisioning(bridge: bridge.id) else { return }
                         let flow = BridgeLoginModel(bridge: bridge, client: client)
@@ -81,7 +86,7 @@ struct ConnectServiceSheet: View {
             }
         }
         .padding(24)
-        .frame(width: 520)
+        .frame(width: showsWebLogin ? 680 : 520)
         .background(Theme.bgBase)
         .onAppear { activateSheetWindow() }
         .onDisappear {
@@ -133,12 +138,32 @@ struct ConnectServiceSheet: View {
 
 private struct LoginFlowView: View {
     let login: BridgeLoginModel
+    @State private var values: [String: String] = [:]
+    @State private var missingLabel: String?
+    @FocusState private var focusedField: String?
 
     var body: some View {
         switch login.phase {
         case .loading:
             HStack { ProgressView().controlSize(.small); Text("Einen Moment …").foregroundStyle(Theme.textSecondary) }
                 .frame(maxWidth: .infinity, minHeight: 120)
+        case .chooseFlow(let flows):
+            ForEach(flows, id: \.id) { flow in
+                Button { Task { await login.choose(flow) } } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(login.title(of: flow)).font(.system(size: 14, weight: .semibold))
+                        if let d = login.detail(of: flow) { Text(d).font(.system(size: 12)).foregroundStyle(Theme.textSecondary) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(10).background(RoundedRectangle(cornerRadius: 10).fill(Theme.bgSurface))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("flow.\(flow.id)")
+            }
+        case .input(let prompt, let fields):
+            inputStep(prompt: prompt, fields: fields)
+        case .webLogin(let request):
+            BridgeWebLoginView(login: login, request: request).frame(height: 540)
         case .display(let kind, let data, let instructions):
             VStack(spacing: 12) {
                 if kind == "qr", let image = QRCode.image(for: data) {
@@ -183,6 +208,84 @@ private struct LoginFlowView: View {
         }
     }
 
+    /// Plain rows instead of a grouped `Form`: the sheet has no fixed height, so the form's own scroll
+    /// container sat between the click and the field. With plain rows the field itself takes the click,
+    /// and `focusFirst` hands it the keyboard as soon as the step appears.
+    private func inputStep(prompt: String?, fields: [BridgeLoginModel.Field]) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let prompt {
+                Text(BridgeText.formatted(prompt)).font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(fields) { field in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(field.label).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.textPrimary)
+                    Group {
+                        if !field.options.isEmpty {
+                            Picker(field.label, selection: binding(field.id, default: field.defaultValue)) {
+                                ForEach(field.options, id: \.self) { Text($0).tag($0) }
+                            }
+                            .labelsHidden()
+                        } else if field.isSecret {
+                            SecureField("", text: binding(field.id), prompt: Text(field.placeholder ?? "Wert einfügen"))
+                        } else {
+                            TextField("", text: binding(field.id), prompt: Text(field.placeholder ?? "Wert einfügen"))
+                        }
+                    }
+                    .textFieldStyle(.roundedBorder)
+                    .focused($focusedField, equals: field.id)
+                    .onSubmit { submit(fields) }
+                    .accessibilityLabel(field.label)
+                    .accessibilityIdentifier("login.field.\(field.id)")
+                    if let help = field.help {
+                        Text(help).font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            if let missingLabel {
+                Text("Bitte \(missingLabel) ausfüllen.").font(.system(size: 12)).foregroundStyle(Theme.error)
+            }
+            HStack {
+                Spacer()
+                Button("Weiter") { submit(fields) }
+                    .buttonStyle(AccentButtonStyle())
+                    .keyboardShortcut(.defaultAction)
+                    .accessibilityIdentifier("login.submit")
+            }
+        }
+        .onAppear {
+            activateSheetWindow()
+            focusFirst(in: fields)
+        }
+        .onChange(of: fields) { _, new in focusFirst(in: new) }
+    }
+
+    private func submit(_ fields: [BridgeLoginModel.Field]) {
+        if let empty = fields.first(where: {
+            $0.isRequired && $0.defaultValue == nil && (values[$0.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }) {
+            missingLabel = empty.label
+            focusedField = empty.id
+            return
+        }
+        missingLabel = nil
+        Task { await login.submit(values) }
+    }
+
+    /// The sheet opens on a new step without a first responder; ask for it once the field is in the window.
+    private func focusFirst(in fields: [BridgeLoginModel.Field]) {
+        let next = fields.first {
+            $0.isRequired && (values[$0.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        } ?? fields.first
+        guard let id = next?.id else { return }
+        missingLabel = nil
+        DispatchQueue.main.async { focusedField = id }
+    }
+
+    private func binding(_ id: String, default fallback: String? = nil) -> Binding<String> {
+        Binding(get: { values[id] ?? fallback ?? "" }, set: { values[id] = $0 })
+    }
 }
 
 enum QRCode {

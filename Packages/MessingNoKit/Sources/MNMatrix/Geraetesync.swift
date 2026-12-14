@@ -10,8 +10,8 @@ import MNCore
 /// Account data is stored on the homeserver and is private to the account, but the server operator can read it. So the
 /// document names rooms and IDs only; anything that is a message stays on the device.
 public enum Geraetesync {
-    public static let eventType = "org.example.pling.source.settings"
-
+    public static let eventType = "org.example.pling.settings"
+    /// The highest format this build reads. 2 carries labels (#23).
     public static let version = 2
     /// Builds before labels read format 1 and would write a tombstone for every entry they do not know, deleting the
     /// labels on every device. A document that carries labels is therefore written as format 2, which those builds

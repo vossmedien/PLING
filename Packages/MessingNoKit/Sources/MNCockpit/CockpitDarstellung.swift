@@ -1,5 +1,6 @@
 import Foundation
 
+/// The head of one card (#65 B, Entscheidung 1): project tile, project name, the session's short title. Display only;
 /// routing keeps using the session and the room event (N11/N12).
 public struct CockpitKartenkopf: Equatable, Sendable {
     /// The project's name; nil while no list named it. "Projekt unbekannt" is never a name here.
@@ -35,6 +36,7 @@ public struct CockpitKartenkopf: Equatable, Sendable {
     }
 }
 
+/// One step of an own order: sent, accepted, confirmed, in the Cockpit, done (#65 B, Entscheidung 6).
 public struct CockpitSchritt: Equatable, Sendable, Identifiable {
     public let id: String
     public let label: String
@@ -55,6 +57,7 @@ public extension CockpitRequestRecord {
             case .accepted: "angenommen"
             case .awaitingConfirmation: "bestätigt"
             case .relayed: "im Cockpit"
+            case .answered where target?.binding != nil: detail == "Eingereiht" ? "eingereiht" : "übergeben"
             default: intent == .watch ? "gemeldet" : "erledigt"
             }
             let reached = stage == .awaitingConfirmation
@@ -92,11 +95,12 @@ public extension CockpitModel {
     }
 
     /// What waits for the user: open questions and confirmations still to give. Nothing while the service's store
-
+    /// fails: its questions are frozen there and may long be answered (#69).
     var offenAnzahl: Int {
-        dienstSpeicherFehlerhaft ? 0 : openQuestions(.orchestrator).count + pending(.orchestrator).count
+        dienstSpeicherFehlerhaft ? 0 : currentQuestions(.orchestrator).count + pending(.orchestrator).count
     }
 
+    /// The service reports a failing store (#69): it neither closes old questions nor publishes new ones, so the
     /// mirror's open questions are not the Cockpit's. The row then shows no card.
     var dienstSpeicherFehlerhaft: Bool {
         state.status?.service == .storeFailed && statusLine == CockpitRejection.storeFailed.text
@@ -115,11 +119,11 @@ public extension CockpitModel {
         for conversation in state.conversations.values where conversation.kind == .session {
             let id = conversation.conversationID
             let active = calendar.isDate(conversation.lastAt, inSameDayAs: today)
-                || state.openQuestions.contains { $0.sessionID == id.sessionID }
+                || currentQuestions(.orchestrator).contains { $0.sessionID == id.sessionID }
                 || pending(.orchestrator).contains { $0.conversation == id }
             if active, let project = kopf(id).project { projects.insert(project) }
         }
-        let questions = dienstSpeicherFehlerhaft ? 0 : openQuestions(.orchestrator).count
+        let questions = dienstSpeicherFehlerhaft ? 0 : currentQuestions(.orchestrator).count
         let confirmations = dienstSpeicherFehlerhaft ? 0 : pending(.orchestrator).count
         let open = kurz && questions > 0 && confirmations > 0
         let parts = [
@@ -141,13 +145,13 @@ public extension CockpitModel {
     }
 
     /// The newest thing the chat shows, the same choice `conversations` makes for its line.
-
+    /// None while the service's store fails: neither its line nor its time is current then (#69).
     internal var neuesteKarte: (text: String, date: Date, session: CockpitConversationID?)? {
         guard !dienstSpeicherFehlerhaft else { return nil }
         var newest = chatMessages.last.map {
             (text: $0.message.text, date: $0.message.date, session: $0.source.kind == .session ? $0.source : nil)
         }
-        for question in state.openQuestions {
+        for question in currentQuestions(.orchestrator) {
             let session = state.messages[CockpitConversationID.session(question.sessionID).rawValue] ?? []
             // The same time the card shows: options delivered later publish it again without a new time.
             guard let date = questionDate(question)
@@ -200,6 +204,8 @@ public extension CockpitModel {
     /// Whether a message or receipt offers "Erneut senden". A refused or expired order offers it once: after the new
     /// order went out (or while it is going out) the old one is done.
     func kannErneutSenden(_ record: CockpitRequestRecord) -> Bool {
+        // A picture is never stored, so its order alone would wait for parts that cannot come (#105).
+        if record.isImageNote { return false }
         if record.intent == .answer { return answerStatus(record).canResend }
         if record.darfNeuGesendetWerden {
             return record.detail != Self.neuGesendet && !wiederholt.contains(record.requestID)
@@ -210,7 +216,7 @@ public extension CockpitModel {
 
     /// Whether the same content already went out again as a later order in the same conversation. Read from the shared
     /// history every device mirrors, so a second device does not offer "Erneut senden" again and a replayed stage
-
+    /// event that overwrites the local mark does not bring the button back (review #65 B).
     nonisolated static func istNeuGesendet(_ record: CockpitRequestRecord,
                                            in requests: [String: CockpitRequestRecord]) -> Bool {
         requests.values.contains {

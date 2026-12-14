@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 /// The one name a message's notification carries on a device, the same on the Mac's local path and in the iPhone's
-
+/// notification service extension (docs/MITTEILUNGEN.md, „Doppelte Mitteilungen“). Room and event (a push) or room and
 /// server time (the Mac's room list), hashed: no room id, sender or text ever reaches a system identifier or the
 /// stored memory.
 ///
@@ -20,7 +20,7 @@ public enum Mitteilungskennung {
     /// state that never changes for one message. Everything else arrives later or changes while the message is fresh:
     /// the event id (only a look-up or the open timeline names it, and a reconnect forgets it), the sender's name (the
     /// Matrix id until the profile loads) and the preview line (a voice message's short version, a key that arrives).
-
+    /// A name built from those reported the same message a second time whenever its row came back changed (#34).
     /// Two real messages differ in their server time, also with the same text.
     ///
     /// The name has two halves, `<room>-<time>`: the memory keeps one such name per room, the last reported message
@@ -126,7 +126,7 @@ public extension MitteilungsMerkerAblage {
 /// no in-flight or queued write can ever write back into the keychain after sign-out.
 public final class MitteilungsMerkerSpeicher: @unchecked Sendable {
     private let lock = NSLock()
-    private let queue = DispatchQueue(label: "org.example.pling.source.mitteilungsmerker", qos: .utility)
+    private let queue = DispatchQueue(label: "org.example.pling.mitteilungsmerker", qos: .utility)
     private var geladen = false
     private var ausstehend = false
     private var merker = MitteilungsMerker()

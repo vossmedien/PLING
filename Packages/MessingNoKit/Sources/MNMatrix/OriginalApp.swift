@@ -16,7 +16,7 @@ public enum OriginalAppAktion: String, CaseIterable, Sendable {
 }
 
 /// Where the link is opened. iOS takes universal links, the Mac app takes its registered scheme; the two differ for
-
+/// WhatsApp and Signal (docs/APP-WECHSEL.md).
 public enum OriginalAppPlattform: Sendable {
     case ios
     case mac
@@ -159,6 +159,7 @@ public enum OriginalAppKatalog {
         }
     }
 
+    /// `+1 555 0100` and `15550100` both become `15550100`; anything else is rejected.
     public static func telefonnummern(_ text: String) -> String? {
         let erlaubt: (Character) -> Bool = {
             isASCIIDigit($0) || $0 == "+" || $0 == " " || $0 == "-" || $0 == "(" || $0 == ")"

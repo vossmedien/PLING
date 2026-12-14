@@ -193,12 +193,14 @@ public actor MatrixCockpitTransport: CockpitTransport {
         }
     }
 
+    /// Whether the service holds the user's identity as verified right now (§1.3 Nr. 3, #39). Read from the SDK's
     /// own store, which its key query after a device-list change keeps current; no identity counts as not verified.
     /// Ceiling: an event that arrives before that key query came back is still judged by the old identity.
     public func ownerVerified() async -> Bool {
         (try? await client.encryption().userIdentity(userId: userID, fallbackToServer: false))?.isVerified() == true
     }
 
+    /// A coupled service verified its owner once; not verified any more means the identity changed (#39).
     public func identityChanged() async -> Bool {
         guard coupled else { return false }
         return await !ownerVerified()

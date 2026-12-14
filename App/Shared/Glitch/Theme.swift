@@ -14,6 +14,7 @@ nonisolated struct GlitchFarbwert: Sendable, Hashable {
     let hell: UInt32
 }
 
+/// The single source of all color values (docs/DESIGN.md). Dark values are fixed by the „Mischung“ design.
 /// Light values are darkened where needed so every text pair reaches 4.5:1 (see GlitchKontrast).
 nonisolated enum GlitchPalette {
     static let grund = GlitchFarbwert(dunkel: 0x0B0C10, hell: 0xECECE7)
@@ -60,6 +61,7 @@ nonisolated struct ThemeDefinition: Sendable, Hashable, Identifiable {
     var systemSchrift = false
 }
 
+/// The list of themes. A new theme is one entry here, see docs/DESIGN.md.
 nonisolated enum ThemeKatalog {
     static let glitch: ThemeDefinition = {
         typealias P = GlitchPalette
@@ -101,7 +103,7 @@ nonisolated enum ThemeKatalog {
             aufAkzent: .init(dunkel: 0x160F06, hell: 0xFFFFFF)))
 
     /// The general look of a green messenger: green own bubbles, white or grey incoming ones, a calm paper ground, a
-
+    /// green header and the system font. No brand name, logo or asset of any messenger (docs/design/thema-klassisch/).
     static let klassisch = ThemeDefinition(
         id: "klassisch", name: "Klassisch", beschreibung: "Grüne Blasen, ruhig, ohne Effekte", effekte: false,
         farben: ThemeFarbsatz(

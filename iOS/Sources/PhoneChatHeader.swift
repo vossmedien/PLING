@@ -23,7 +23,7 @@ struct PhoneChatHeaderModifier: ViewModifier {
                 ToolbarItem(placement: .principal) {
                     if let raum, OriginalAppMenu.sichtbar(room: raum) {
                         // The title is the chat menu: a third toolbar item would be pushed into a floating overflow
-
+                        // button below the bar on iOS 27 (seen in the lab, docs/APP-WECHSEL.md).
                         Menu {
                             OriginalAppEintraege(room: raum, hinweis: $appHinweis)
                         } label: {

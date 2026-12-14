@@ -42,7 +42,7 @@ public actor SprachvorschauAblage {
     private var epoche = 0
 
     public init(directory: URL = SprachvorschauAblage.standardDirectory,
-                secrets: any SecretStorage = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.source.assistant"),
+                secrets: any SecretStorage = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.assistant"),
                 entferneHaken: (@Sendable () async -> Void)? = nil) {
         self.directory = directory
         self.fileURL = directory.appendingPathComponent(Self.dateiname, isDirectory: false)
@@ -53,7 +53,7 @@ public actor SprachvorschauAblage {
     /// The same protected folder the assistant's history and transcript cache use.
     public static var standardDirectory: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("PlingSource/assistant", isDirectory: true)
+            .appendingPathComponent("MessingNo/assistant", isDirectory: true)
     }
 
     /// The stored line for exactly this event, nil while none was read.

@@ -11,7 +11,7 @@ import SwiftUI
 //
 // Jeder Modus zeichnet in seiner eigenen Datei `Plingy<Modus>Bild.swift`: die drei Bestandsmodi (Flug, Abwehr,
 // Durchbruch) als Erweiterung von `PlingySpielView`, die drei neuen (Schwarm, Duell, Gewölbe) als
-
+// Erweiterung von `PlingyModusPixel` nach dem Board in `docs/design/plingy-modi/`; `PlingyModusBild` reicht nur
 // die Deckung des Moduswechsels weiter. Hier liegen der Pinsel, die Farben, die gemeinsamen Muster und das Brett
 // unter allen Modi (Grund, Kamerafahrt, Effekte, Einblendungen).
 
@@ -96,6 +96,7 @@ struct PlingyModusBild {
     }
 }
 
+/// Pixel art of the modes Schwarm, Duell and Gewölbe, after the board in `docs/design/plingy-modi/`.
 ///
 /// It paints with the game view's `Maler` on the same 100 × 180 field grid as Flug, Abwehr and Durchbruch. The
 /// figures are cell patterns (`PlingyMuster`), so every sprite is plain data in the code, reproducible like
@@ -263,6 +264,7 @@ extension PlingySpielView {
         return wechsel.fortschritt
     }
 
+    /// The camera move between two modes (`docs/design/plingy-uebergaenge/`): the grid floor, the old and the new
     /// board as their own layers with their own 3D pose, and the run's banners upright on top. The new board is the
     /// preview built at the start of the cut until the run itself switches at the midpoint (same state), so it is
     /// there from the first frame and does not change at the switch.

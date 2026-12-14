@@ -3,6 +3,7 @@ import Foundation
 import MNCore
 import WebKit
 
+/// The sign-in state read from the main page's address (`WebAnmeldeRegel`) and its confirmation wait (#73, #74, #76).
 extension WebAccountSession {
     /// Applies what the main page's address says about the sign-in (`WebAnmeldeRegel`). Only the address is read.
     /// A sign-in page and an app page count once the address stayed there. Another page of the service clears a
@@ -39,6 +40,7 @@ extension WebAccountSession {
     /// How often a still loading page starts the wait over before the address counts anyway.
     static let anmeldeVerlaengerungen = 3
 
+    /// The wait runs on the suspending clock: a Mac that sleeps through it does not skip it (#76).
     private func warteAufBestaetigung(_ nummer: Int, runde: Int) {
         let warten = anmeldeBestaetigung
         Task { @MainActor [weak self] in
@@ -49,7 +51,7 @@ extension WebAccountSession {
 
     /// Takes the waiting state when no later address replaced it meanwhile. A page that still loads when the wait
     /// ends is on its way somewhere: a slow pass through the sign-in address on a busy Mac or a slow network is no
-
+    /// logout, so the wait starts over a bounded number of times (#76).
     func bestaetigeAnmeldung(_ nummer: Int, runde: Int = 0) {
         guard let ausstehend = ausstehendeAnmeldung, ausstehend.nummer == nummer else { return }
         if runde < Self.anmeldeVerlaengerungen, seiteLaedt?() ?? webView?.isLoading ?? false {

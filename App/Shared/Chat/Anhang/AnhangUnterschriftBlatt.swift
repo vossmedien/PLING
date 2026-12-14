@@ -8,7 +8,7 @@ import UIKit
 #endif
 
 /// Preview before anything leaves: every attachment with name, size, type and a remove button, one caption field,
-/// Send and Cancel. Enter sends, Escape cancels; the field is prefilled with the composer draft so an already typed
+/// Send and Cancel. Enter inserts a newline, Escape cancels; the field is prefilled with the composer draft so an already typed
 /// text becomes the caption instead of being lost. The sheet releases its security scopes on every way out and
 /// loads thumbnails off the main thread.
 struct AnhangUnterschriftBlatt: View {
@@ -18,7 +18,7 @@ struct AnhangUnterschriftBlatt: View {
     @Environment(\.dismiss) private var dismiss
     @FocusState private var captionFokus: Bool
     @State private var gesendet = false
-
+    /// Layers per original, so a picture edited once can be edited again (#41).
     @State private var bearbeitungen: [URL: BildBearbeitung] = [:]
     @State private var editor: BildEditorAuftrag?
     /// Releases the draft when this sheet's state ends while the editor covers it (room switch, sign-out).
@@ -38,7 +38,7 @@ struct AnhangUnterschriftBlatt: View {
     var body: some View {
         #if os(iOS)
         // iPhone: caption and buttons sit in the bottom inset, which the keyboard lifts; the title and the list
-
+        // above them scroll and shrink into whatever height is left (#31). The system keeps the field on the keyboard.
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 titel
@@ -108,13 +108,13 @@ struct AnhangUnterschriftBlatt: View {
 
     private var unterschriftZeile: some View {
         HStack(spacing: 6) {
-            // Same conversion and `:name` suggestions as the composer; Return sends through the modifier.
-            TextField("Bildunterschrift oder Nachricht …", text: $text)
+            // Captions use the same multiline editing as chat messages.
+            TextField("Bildunterschrift oder Nachricht …", text: $text, axis: .vertical)
                 .textFieldStyle(.roundedBorder)
                 .focused($captionFokus)
-                .submitLabel(.send)
+                .lineLimit(1...5)
                 .accessibilityIdentifier("anhang.unterschrift")
-                .smileysUmwandeln($text, aktiv: smileysAn, feldFokussiert: captionFokus, beimSenden: senden)
+                .smileysUmwandeln($text, aktiv: smileysAn, feldFokussiert: captionFokus)
             #if os(macOS)
             // The iPhone keeps the system keyboard with its emoji key.
             Button { zeigtEmoji.toggle() } label: {
@@ -154,7 +154,6 @@ struct AnhangUnterschriftBlatt: View {
                 .padding(.horizontal, 16).padding(.vertical, 6)
                 .background(RoundedRectangle(cornerRadius: 8).fill(Theme.cyan))
                 .foregroundStyle(Theme.onAccent)
-                .keyboardShortcut(.defaultAction)
                 .disabled(aktuell.istLeer)
                 .accessibilityIdentifier("anhang.senden")
         }

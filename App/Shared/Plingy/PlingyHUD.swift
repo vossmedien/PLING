@@ -297,6 +297,7 @@ extension PlingySpielView {
         .accessibilityValue("\(Int((anteil * 100).rounded())) %")
     }
 
+    /// Fünf Felder, eines je Leben bis zur Lebensgrenze des Durchlaufs (#25), daneben die Herz-Splitter zum nächsten
     /// Bonusleben. Mehr Leben (das Heldenleben im Duell, bis 30) stehen als Zahl neben einem Feld.
     @ViewBuilder
     var lebenAnzeige: some View {
@@ -337,7 +338,7 @@ extension PlingySpielView {
 
     /// Die Leben des laufenden Modus (Duell: Heldenleben).
     var lebenImModus: Int {
-
+        // During a change the run's lives count: the round bonus (#25) shows at once, not at the cut.
         // The round's balance shows the run's lives too: the last mode is over.
         if lauf.wechsel != nil || lauf.zustand == .bilanz { return lauf.leben }
         return switch lauf.modus {

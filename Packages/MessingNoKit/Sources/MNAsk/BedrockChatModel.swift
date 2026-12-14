@@ -237,8 +237,13 @@ public struct BedrockChatModel: AskModel {
     }
 
     private static func messages(for request: AskAnswerRequest) -> [(role: String, text: String)] {
-        // Previous local answers may contain data excluded from external use.
-        [(role: "user", text: AskAnswerPrompt.externalRequest(request))]
+        var messages: [(role: String, text: String)] = []
+        for turn in request.previous.suffix(2) {
+            messages.append((role: "user", text: String(turn.question.prefix(300))))
+            messages.append((role: "assistant", text: String(turn.answer.prefix(600))))
+        }
+        messages.append((role: "user", text: AskAnswerPrompt.externalRequest(request)))
+        return messages
     }
 
     struct ParsedAnswer: Equatable {

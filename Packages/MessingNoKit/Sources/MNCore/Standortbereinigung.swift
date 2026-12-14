@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 
 /// Takes the place a picture was taken (the EXIF GPS block and its XMP twin) out of a file before it is uploaded.
 /// Orientation, colour profile, capture time and camera stay. There is no switch: every picture that leaves Pling
-
+/// goes through here (#44).
 ///
 /// Two ways, both without a visible change:
 ///  - `CGImageDestinationCopyImageSource` copies the compressed picture as it is and only rewrites the metadata. JPEG

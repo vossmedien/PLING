@@ -3,7 +3,7 @@ import Foundation
 /// Who a preview may name.
 ///
 /// A bridge bot is no author: it relays a person's message or announces what the bridge did. Naming it produced
-
+/// rows like "WhatsApp bridge bot: Bild" although someone had sent the picture (docs/BRIDGE-WEG.md, "Letzte Nachricht").
 public enum PreviewAuthor: Equatable, Sendable {
     /// A person wrote it: the preview names them.
     case person(String)

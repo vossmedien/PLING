@@ -3,7 +3,7 @@ import Foundation
 /// One attempt to bring a missing room key onto this device. The pinned SDK build has exactly one automatic transport
 /// for a key: the server-side backup (`BackupDownloadStrategy.afterDecryptionFailure`). It cannot hand a room key from one
 /// device to another — the FFI exposes neither `m.room_key_request` answering nor a key export/import (see
-
+/// `docs/SCHLUESSEL-BACKUP.md`). What the own devices can do is put their keys into that backup; the message below only
 /// asks them to make sure it is running. This type names what an attempt can do and what it produced.
 public enum SchluesselRettung {
     /// What this device can do with the account's backup right now, read from the SDK states only.
@@ -54,13 +54,15 @@ public enum SchluesselRettung {
     /// this build cannot let them send the key itself.
     public static let laufText = "Schlüssel wird aus der Sicherung geladen …"
     public static let laufTextGeraete = "Sicherung läuft; deine Geräte werden gebeten, ihre Schlüssel dort abzulegen …"
+    /// The longest line a row can show. The view keeps room for it, so a changing line moves no text below (#107).
+    public static let laengsterText = Ergebnis.backupNichtEntsperrt.text ?? laufText
 
     /// The two to-device messages Pling sends to its own devices. They ask the other device to make sure its keys reach
     /// the account's backup and report whether it could. Only session ids travel, encrypted to the own devices; no
     /// message, no room name and no key. The name says "backup refresh", not "key request": this build cannot send a key.
     public enum Draht {
-        public static let anfrage = "org.example.pling.source.backup_refresh_request"
-        public static let bereit = "org.example.pling.source.backup_refresh_ready"
+        public static let anfrage = "de.vossmedien.pling.backup_refresh_request"
+        public static let bereit = "de.vossmedien.pling.backup_refresh_ready"
     }
 
     /// "This device misses these sessions." Only opaque session ids; no room, no sender, no content. The answering

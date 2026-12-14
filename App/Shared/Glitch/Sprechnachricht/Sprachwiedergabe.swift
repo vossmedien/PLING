@@ -466,7 +466,7 @@ final class Sprachwiedergabe {
         sitzungFreigeben()
         if let audio = error as? AudioFehler {
             // Numbers only: no message, room or device may end up in the log.
-            Logger(subsystem: "org.example.pling.source", category: "audio")
+            Logger(subsystem: "org.example.pling", category: "audio")
                 .error("voice \(audio.stufe.rawValue, privacy: .public) failed, code \(audio.code ?? 0, privacy: .public)")
             fehler = "\(name): \(audio.localizedDescription)"
         } else {
@@ -503,7 +503,7 @@ final class Sprachwiedergabe {
             })
         if let fehler {
             // Numbers only: no message, room or device may end up in the log.
-            Logger(subsystem: "org.example.pling.source", category: "audio")
+            Logger(subsystem: "org.example.pling", category: "audio")
                 .error("voice session \(fehler.schritt.rawValue, privacy: .public) failed, status \(fehler.status, privacy: .public)")
             throw AudioFehler(.audiositzung, code: Int(fehler.status), detail: fehler.schritt.rawValue)
         }

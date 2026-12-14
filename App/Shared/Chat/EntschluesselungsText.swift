@@ -13,7 +13,7 @@ import SwiftUI
 ///
 /// The frames play on the render server (`EntschluesselungsAblauf`), not in a `TimelineView`: the 30 Hz timeline
 /// updated the view graph on every frame, and on the Mac every graph update is a layout pass of the whole window,
-
+/// about 155 per incoming message in the open chat (#37, `Scripts/sync-layouts-labor.sh`, case "offen").
 struct EntschluesselungsText: View {
     let text: String
     /// The message really arrived while the chat was open (see `NeueNachrichtenRegel`).

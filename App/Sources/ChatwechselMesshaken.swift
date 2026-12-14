@@ -2,9 +2,10 @@ import AppKit
 import MNCore
 import MNMatrix
 
+/// The measurement run's way to switch chats in the installed app (`Scripts/perf/chatwechsel-app.sh`).
 ///
 /// Only while `Chatwechselmessung.schalter` is on: a distributed notification
-/// `org.example.pling.source.messung.chatwechsel` whose object is a chat's short hash (`Chatwechselmessung.kurz`)
+/// `org.example.pling.messung.chatwechsel` whose object is a chat's short hash (`Chatwechselmessung.kurz`)
 /// runs exactly what a press on that chat's row runs (`ChatListView.entryRow`). Pressing through the accessibility
 /// API instead adds SwiftUI's focus update for the pressed element, a third of the measured block (16.11.2026), which
 /// a mouse click never pays; a posted mouse click would activate the app, and an active app reads the chat.
@@ -13,8 +14,8 @@ import MNMatrix
 /// (`Messung/chatliste.jsonl`), so the run can choose chats without ever seeing a name.
 @MainActor
 enum ChatwechselMesshaken {
-    static let name = Notification.Name("org.example.pling.source.messung.chatwechsel")
-    static let listeName = Notification.Name("org.example.pling.source.messung.chatliste")
+    static let name = Notification.Name("org.example.pling.messung.chatwechsel")
+    static let listeName = Notification.Name("org.example.pling.messung.chatliste")
     private static var beobachter: NSObjectProtocol?
     private static var listenBeobachter: NSObjectProtocol?
 

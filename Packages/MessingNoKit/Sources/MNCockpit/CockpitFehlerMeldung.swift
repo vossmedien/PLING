@@ -1,5 +1,6 @@
 import Foundation
 
+/// What Settings › Cockpit shows for a failed step (#46): a plain sentence per known error, the technical detail only
 /// to unfold. The one place that maps errors of the service, the socket and the SDK. The SDK's text arrives as a
 /// string (the service answers with `localizedDescription`; uniffi errors describe themselves as
 /// `MatrixRustSDK.ClientError.MatrixApi(kind: …, code: "M_FORBIDDEN", …)`), so the mapping reads text, never types
@@ -18,7 +19,7 @@ public struct CockpitFehlerMeldung: Equatable, Sendable {
         case emojisAbweichend
         /// `CockpitSAS.RequestError.roomNotDirect` (a416327d).
         case raumNichtDirekt
-
+        /// The SDK refuses to verify a verified user again (#39).
         case bereitsVerifiziert
         /// A sentence of Pling or the service that already says what happened.
         case hinweis

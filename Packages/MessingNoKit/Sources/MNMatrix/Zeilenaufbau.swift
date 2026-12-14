@@ -247,7 +247,7 @@ public enum Anzeigeordnung {
 public enum Zeilenaufbau {
     /// A first build runs in a few milliseconds for 10 000 rows. The normal test suite only checks the growth in
     /// rows (1 000 against 10 000 in the same run), so it does not depend on the host's speed; this absolute ceiling
-
+    /// is measured by `Scripts/perf/zeilenaufbau-budget.sh` on a measured quiet host.
     public static let blockGrenze: Duration = .milliseconds(100)
 
     public static func baue(_ posten: [Zeilenposten], unread: Int, ersterUngelesener bekannt: String?,

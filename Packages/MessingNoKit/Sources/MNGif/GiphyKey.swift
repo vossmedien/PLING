@@ -1,5 +1,6 @@
 import Foundation
 
+/// The GIPHY key is embedded by the build phase `Scripts/giphy-key-phase.sh` as `giphy-key.txt` in the app bundle.
 /// The value never lives in the repository; a build without the key file still succeeds and the picker says so.
 public enum GiphyKey {
     public static let resourceName = "giphy-key"

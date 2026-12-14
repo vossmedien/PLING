@@ -80,7 +80,7 @@ public enum DienstKennung {
         guard var text = wert?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
         switch netzwerk {
         case "whatsapp":
-
+            // A JSON string: "491700000001:12@c.us". The part before the device and the server is the number. Only the
             // phone server counts: WhatsApp Web keeps the LID apart (`WALid`, module WAWebUserPrefsLoginKeys), and the
             // bridge's login ID is never a LID (`waid.MakeUserLoginID` returns "" off `s.whatsapp.net`). A LID or any
             // other server here is unknown, not a contradiction.

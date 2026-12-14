@@ -3,7 +3,7 @@ import Foundation
 /// Plingy: „Schwarm“ — der Überlebensmodus. Gegnerwellen strömen von den Rändern auf Plingy zu, er schießt von selbst,
 /// der Spieler bewegt ihn nur. Besiegte Gegner lassen Erfahrung und gelegentlich einen Gegenstand fallen, jeder
 /// Stufenaufstieg bietet eine von drei eigenen Gaben, und nach 32 Sekunden kommt der Rauschschwarm mit
-
+/// einem eigenen Muster. Schwarm 2.0 (`docs/design/plingy-kurzspiele/SCHWARM2.md`): Gaben gelten nur für diesen
 /// Durchgang, höchstens drei verschiedene mit je höchstens drei Stapeln, jede mit einem Haken; dazu angekündigte
 /// Ereignisse und Wände, die auftauchen und verschwinden. Reine, geseedete Simulation: gleicher Seed, gleicher Lauf; der ganze Zustand ist ein Spielstand
 /// (`Codable`). Keine Ansicht, keine Grafik.
@@ -144,7 +144,7 @@ public nonisolated struct PlingySchwarm: Sendable, Equatable, Codable {
         }
 
         /// Der Haken der Gabe (Schwarm 2.0): was sie je Stapel kostet. Die Liste steht in
-
+        /// `docs/design/plingy-kurzspiele/SCHWARM2.md`; die Wahl zeigt ihn unter der Beschreibung.
         public var haken: Haken {
             switch self {
             case .reichweite: Haken(art: .takt, jeStapel: 0.05)

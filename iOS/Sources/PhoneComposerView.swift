@@ -125,8 +125,7 @@ struct PhoneComposerView: View {
                         .overlay(GlitchForm(stufe: 6, ruhig: RuhigeDarstellung.shared.istAktiv).stroke(eingabeHellKante, lineWidth: 1))
                         .overlay(alignment: .trailing) { PhoneEingabeCursor(eingabe: eingabe) }
                         .accessibilityIdentifier("composer.field")
-                        .smileysUmwandeln(Bindable(eingabe).text, aktiv: smileysAn, feldFokussiert: eingabeFokus,
-                                          beimSenden: sende)
+                        .smileysUmwandeln(Bindable(eingabe).text, aktiv: smileysAn, feldFokussiert: eingabeFokus)
                     if dictation.isDictating {
                         Button(action: toggleDictation) {
                             Image(systemName: "stop.circle.fill").font(.body.bold())
@@ -148,6 +147,7 @@ struct PhoneComposerView: View {
                         .buttonStyle(.plain)
                         .disabled(!hatText)
                         .accessibilityLabel(conversation.bearbeitung == nil ? "Senden" : "Änderung senden")
+                        .accessibilityIdentifier("composer.send")
                     } else if !dictation.isDictating {
                         Button(action: kameraOeffnen) {
                             Image(systemName: "camera").font(.body.bold())
@@ -157,7 +157,7 @@ struct PhoneComposerView: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("Kamera")
                         .accessibilityIdentifier("composer.camera")
-
+                        // No microphone where the service takes no voice message (`DienstSprachregeln`, #64).
                         if conversation.sprachnachrichtErlaubt {
                             Button(action: toggleRecording) {
                                 Image(systemName: "mic").font(.body.bold())
@@ -233,7 +233,7 @@ struct PhoneComposerView: View {
         .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { url in
-
+                // #31: the sheet waits until the camera has gone, or it misses the keyboard.
                 Task {
                     await AnhangDarbietung.warteAufRuhe { showCamera }
                     vorbereiten([url])
@@ -249,9 +249,9 @@ struct PhoneComposerView: View {
             guard let item else { return }
             Task {
                 if let data = try? await item.loadTransferable(type: Data.self) {
-                    let url = FileManager.default.temporaryDirectory.appendingPathComponent("pling-source-foto-\(UUID().uuidString).jpg")
+                    let url = FileManager.default.temporaryDirectory.appendingPathComponent("foto-\(UUID().uuidString).jpg")
                     try? data.write(to: url)
-
+                    // #31: the sheet waits until the photo picker has gone, or it misses the keyboard.
                     await AnhangDarbietung.warteAufRuhe { showPhotoPicker }
                     vorbereiten([url])
                 }
@@ -262,7 +262,7 @@ struct PhoneComposerView: View {
             guard case .success(let urls) = result else { return }
             vorbereiten(urls)
         }
-
+        // An edited copy from the viewer or from another chat's „Weiterleiten“ takes the usual preview (#41).
         .bildKopieAnnahme(raum: roomID, verdeckt: istVerdeckt, raeumeWeg: raeumeWeg) { url in
             let start = AnhangEntwurf.vorbereiten([url], text: eingabe.text, aufraeumen: { BildExport.entfernen(url) })
             anhangText = start.unterschrift

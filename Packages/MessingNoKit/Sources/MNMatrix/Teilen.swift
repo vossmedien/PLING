@@ -466,6 +466,7 @@ public struct TeilenFaehigkeit: Equatable, Sendable {
     }
 }
 
+/// Capability rules from the pinned bridge sources (docs/TEILEN.md). A room's own `com.beeper.room_features`
 /// wins where the bridge advertises the flag; a missing flag keeps the per-service default.
 public enum TeilenKatalog {
     /// Whether a service passes an `m.location` through. WhatsApp, Telegram and Meta do; Signal converts it to a

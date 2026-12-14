@@ -63,7 +63,7 @@ public struct Zeilenauswahl: Equatable, Sendable {
         verbergenAb = nil
         if let offen = hover {
             // A control that holds the pointer keeps its row: the corner button reaches into the row above, and
-
+            // that row's enter must not take the button away from under the pointer (#29).
             if offen != zeile, leisteUnterZeiger != offen { hover = zeile }
             zeigenAb = nil
             return
@@ -149,7 +149,7 @@ public struct Zeilenauswahl: Equatable, Sendable {
     public mutating func leisteVerlaesst(_ zeile: String, jetzt: TimeInterval) {
         if leisteUnterZeiger == zeile { leisteUnterZeiger = nil }
         if zeiger == zeile { return }
-
+        // The pointer went on into another row while the control held it: that row takes over now (#29).
         if let naechste = zeiger, hover == zeile {
             hover = naechste
             verbergenAb = nil

@@ -18,7 +18,7 @@ nonisolated struct LastMessage: Hashable, Sendable {
     /// The event this text was read from. Only a look-up can name it; the room list joins text and event only here,
     /// which is why the notification cache may be written only from this path (or from the open timeline).
     var eventID: String?
-    /// The sender's Matrix id; nil for the local echo of an own message. A bridge ghost of the user's own login is
+    /// The sender's Matrix id, including the account on local echoes. A bridge ghost of the user's own login is
     /// only recognisable by it (`GhostLesestand`).
     var senderID: String?
     /// A reaction that came after this message and is the newest thing in the room. Only a look-up can name it: the
@@ -38,7 +38,7 @@ nonisolated enum LatestFact: Equatable, Sendable {
 
     init(_ value: LatestEventValue) {
         switch value {
-        case .none:
+        case .none, .local(_, _, _, _, .cannotBeSent):
             self = .none
         case .remote(let ts, let senderID, let isOwn, let profile, let content):
             let at = SDKMapping.date(ts)
@@ -58,13 +58,13 @@ nonisolated enum LatestFact: Equatable, Sendable {
             self = .message(LastMessage(date: at, preview: failure == nil ? preview : "", sender: sender, isOwn: isOwn,
                                         keyFailure: failure, isVoice: SDKMapping.isVoice(kind),
                                         voiceSeconds: SDKMapping.voiceSeconds(of: content), senderID: senderID))
-        case .local(let ts, _, _, let content, _):
+        case .local(let ts, let senderID, _, let content, _):
             let at = SDKMapping.date(ts)
             let failure = SDKMapping.keyFailure(of: content)
             self = .message(LastMessage(date: at, preview: failure == nil ? SDKMapping.preview(content, receivedAt: at) ?? "" : "",
                                         sender: "Du", isOwn: true, keyFailure: failure,
                                         isVoice: SDKMapping.isVoice(SDKMapping.messageKind(content)),
-                                        voiceSeconds: SDKMapping.voiceSeconds(of: content)))
+                                        voiceSeconds: SDKMapping.voiceSeconds(of: content), senderID: senderID))
         case .remoteInvite(let ts, _, _):
             self = .invite(SDKMapping.date(ts))
         }
@@ -117,35 +117,6 @@ nonisolated enum LatestFact: Equatable, Sendable {
     }
 }
 
-/// Tells whether a room got a new event since its last look. The room list hides what it cannot show, a message without
-/// key for example, or one that late status events pushed out of its window. The unread count has to tell then.
-nonisolated struct LastMessageMarker: Hashable, Sendable {
-    var latest: Date?
-    /// The message the room list names. When it moves, the room list has seen what the count says.
-    var message: Date?
-    var unread: Int
-    /// A first look is worth it: the room list names no message, or the server knows more than the SDK saw.
-    var wanted: Bool
-    /// The readable message the room list names: a look that finds nothing newer at the server stops after one page.
-    var gelistet: LastMessagePage.Vorgaenger?
-    /// Only the start check wants this look: it waits behind every look the row needs.
-    var nurAbgleich = false
-
-    /// `startabgleich` makes the first look of a session due for every room: the room list's stored last message may be
-    /// older than the server's (report 16.11.2026), and one page per room tells (`LastMessageLookUp.run`).
-    init(_ latest: LatestFact, unread: Int, behind: Bool = false, startabgleich: Bool = false) {
-        switch latest {
-        case .nonMessage(let date): self.latest = date
-        case .message(let message): self.message = message.date
-        case .none, .invite: break
-        }
-        self.unread = unread
-        wanted = latest.needsLookUp || behind || startabgleich
-        nurAbgleich = startabgleich && !latest.needsLookUp && !behind
-        if !latest.needsLookUp, case .message(let message) = latest { gelistet = .init(message) }
-    }
-}
-
 enum LastMessageOutcome: Equatable, Sendable {
     case found(LastMessage)
     case nothing
@@ -168,8 +139,8 @@ struct LastMessageRuns {
             return marker.wanted || failures[id] != nil
         }
         looked[id] = marker // a count that fell is no event, and the next rise starts from there
-
-        if marker.latest != last.latest { return true }
+        // A changed SDK message can still lose to an older cached preview from a fast clock (#92).
+        if marker.abgelehnt != last.abgelehnt || marker.latest != last.latest { return true }
         if marker.message == last.message { return marker.gelistet != last.gelistet || marker.unread > last.unread }
         guard let neu = marker.message else { return false }
         return neu < max(last.message ?? .distantPast, gefunden ?? .distantPast)
@@ -198,6 +169,7 @@ struct LastMessageRuns {
     }
 }
 
+/// Names the last real message of rooms the room list stops short of (docs/BRIDGE-WEG.md, "Letzte Nachricht").
 /// At most `limit` rooms at a time. Reading sends nothing, and the result stays in memory.
 @MainActor final class LastMessageResolver<Source: Sendable> {
     struct Candidate {
@@ -217,7 +189,7 @@ struct LastMessageRuns {
     private(set) var found: [String: LastMessage] = [:]
 
     private let lookUp: @Sendable (Source) async -> LastMessageOutcome
-    private let log = Logger(subsystem: "org.example.pling.source", category: "bridge")
+    private let log = Logger(subsystem: "org.example.pling", category: "bridge")
     private let decryptSpacing: Duration
     private let decryptTries: Int
     private var runs = LastMessageRuns()
@@ -272,7 +244,8 @@ struct LastMessageRuns {
                 abgleich.entferne(candidate.id)
                 if running[candidate.id] != nil {
                     again.insert(candidate.id)
-                } else if !waiting.enthaelt(candidate.id) {
+                } else {
+                    waiting.entferne(candidate.id)
                     waiting.append(candidate)
                 }
                 continue
@@ -290,6 +263,10 @@ struct LastMessageRuns {
         }
         startNext()
     }
+
+    /// On redaction the previous SDK anchor may no longer exist. Wait for the new source, without dropping
+    /// an unrelated confirmed message before the replacement lookup returns.
+    func nachAktualisierung(_ id: String) { nachgefragt.insert(id) }
 
     /// A reaction, or the removal of one, moves neither the room list's message nor a count the marker could see: the
     /// room gets another look without a new marker. Several in a row during one look are one more look.
@@ -457,7 +434,7 @@ struct LastMessageRuns {
 
     /// Candidates in arrival order that know which rooms they hold. A refresh offers every room of the list, and asking
     /// both queues by walking them made each offer cost the length of the queues: hundreds of start checks turned one
-
+    /// refresh into a quadratic pass on the main thread (issue #87, start samples of build 1974).
     private struct Reihe {
         private var eintraege: [Candidate] = []
         private var anzahl: [String: Int] = [:]
@@ -579,7 +556,7 @@ enum LastMessageEvents {
     }
 
     /// State of one event as the server sees it now. The focused timeline may still hold an older copy, so the
-
+    /// single-event read asks here first (docs/MCP-PLAN.md §3, §10.5).
     enum EventState: Equatable, Sendable { case available, redacted, missing }
 
     static func eventRequest(homeserver: String, roomID: String, eventID: String, accessToken: String) throws -> URLRequest {

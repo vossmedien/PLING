@@ -4,6 +4,7 @@ import MNSummary
 import MNMatrix
 import SwiftUI
 
+/// iPhone lab: the real chat view with the real overview button and sheet. Invented data only.
 /// There is no model in this path, so the lab needs no model double.
 struct PhoneSummaryLab: View {
     static var isEnabled: Bool {

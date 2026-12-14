@@ -11,10 +11,10 @@ public struct FileAccountRepository: AccountRepository {
 
     public init(fileURL: URL) { self.fileURL = fileURL }
 
-    /// `~/Library/Application Support/PlingSource/accounts.json`
+    /// `~/Library/Application Support/MessingNo/accounts.json`
     public static func standard() -> FileAccountRepository {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return FileAccountRepository(fileURL: base.appendingPathComponent("PlingSource/accounts.json"))
+        return FileAccountRepository(fileURL: base.appendingPathComponent("MessingNo/accounts.json"))
     }
 
     public func load() throws -> [Account] {
@@ -25,11 +25,10 @@ public struct FileAccountRepository: AccountRepository {
     }
 
     public func save(_ accounts: [Account]) throws {
-        let valid = try accounts.map { try $0.validated() }
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try encoder.encode(StoredAccounts(version: 1, accounts: valid)).write(to: fileURL, options: .atomic)
+        try encoder.encode(StoredAccounts(version: 1, accounts: accounts)).write(to: fileURL, options: .atomic)
     }
 }
 

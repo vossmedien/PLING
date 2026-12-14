@@ -18,15 +18,15 @@ import Testing
     }
 
     @Test func dieEchteMacAppBekommtDenSchluesselbund() {
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source", pfad: "/Applications/Pling.app")) == .system)
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling", pfad: "/Applications/Pling.app")) == .system)
         // The name of the bundle and its executable does not decide: the bundle ID and the .app extension do.
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source", pfad: "/Applications/MessingNo.app")) == .system)
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling", pfad: "/Applications/MessingNo.app")) == .system)
     }
 
     @Test func dieIPhoneAppUndIhreExtensionBleibenEcht() {
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source.ios",
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.ios",
                                                     pfad: "/Applications/Pling.app")) == .system)
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source.ios.nse",
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.ios.nse",
                                                     pfad: "/Applications/Pling.app/PlugIns/MessingNoNSE.appex")) == .system)
     }
 
@@ -46,43 +46,43 @@ import Testing
         #expect(SchluesselSpeicher.dienstAuswahl(dienst("/tmp/.build/debug/CockpitMatrixLab")) == .arbeitsspeicher)
         // The app rule does not open the keychain for the service, nor the service rule for the app.
         #expect(SchluesselSpeicher.auswahl(dienst(echt)) == .arbeitsspeicher)
-        #expect(SchluesselSpeicher.dienstAuswahl(umgebung("org.example.pling.source")) == .arbeitsspeicher)
+        #expect(SchluesselSpeicher.dienstAuswahl(umgebung("org.example.pling")) == .arbeitsspeicher)
     }
 
     @Test func einTestprozessBekommtImmerArbeitsspeicher() {
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source", xctest: true)) == .arbeitsspeicher)
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling", xctest: true)) == .arbeitsspeicher)
         // The running suite is a test process too.
         #expect(SchluesselSpeicher.auswahl == .arbeitsspeicher)
         #expect(!SchluesselSpeicher.istEcht)
     }
 
     @Test func einLaborbundleBekommtArbeitsspeicher() {
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source.glitchlab")) == .arbeitsspeicher)
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source.glitchlab.ios")) == .arbeitsspeicher)
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source.perfios")) == .arbeitsspeicher)
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source.glitchlab.ios.uitests")) == .arbeitsspeicher)
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.glitchlab")) == .arbeitsspeicher)
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.glitchlab.ios")) == .arbeitsspeicher)
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.perfios")) == .arbeitsspeicher)
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.glitchlab.ios.uitests")) == .arbeitsspeicher)
     }
 
     @Test func ohneBundleOderMitUnbekannterIDGiltArbeitsspeicher() {
         #expect(SchluesselSpeicher.auswahl(umgebung(nil)) == .arbeitsspeicher)
         #expect(SchluesselSpeicher.auswahl(umgebung("com.example.app")) == .arbeitsspeicher)
         // A copied bundle with a similar name is not the app.
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source.kopie")) == .arbeitsspeicher)
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.kopie")) == .arbeitsspeicher)
     }
 
     @Test func einLaborStartargumentSchlaegtDieBundleID() {
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source", argumente: ["--szene", "chatverlauf"])) == .arbeitsspeicher)
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source", argumente: ["--assistent-labor", "eins"])) == .arbeitsspeicher)
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source", argumente: ["--labor"])) == .arbeitsspeicher)
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling", argumente: ["--szene", "chatverlauf"])) == .arbeitsspeicher)
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling", argumente: ["--assistent-labor", "eins"])) == .arbeitsspeicher)
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling", argumente: ["--labor"])) == .arbeitsspeicher)
     }
 
     @Test func laborumgebungUndGesetzterGrundVerschaerfenDieRegel() {
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source", env: true)) == .arbeitsspeicher)
-        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling.source", grund: "GlitchLab")) == .arbeitsspeicher)
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling", env: true)) == .arbeitsspeicher)
+        #expect(SchluesselSpeicher.auswahl(umgebung("org.example.pling", grund: "GlitchLab")) == .arbeitsspeicher)
     }
 
     @Test func derTestprozessBekommtEinenEigenenSpeicher() throws {
-        let speicher = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.source.test")
+        let speicher = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.test")
         #expect(speicher is MemorySecretStorage)
         try speicher.write(Data("erfunden".utf8), account: "probe")
         #expect(speicher.read("probe") == Data("erfunden".utf8))

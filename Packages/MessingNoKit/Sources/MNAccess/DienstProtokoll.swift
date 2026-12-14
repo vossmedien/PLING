@@ -12,10 +12,10 @@ public final class DienstProtokoll: @unchecked Sendable {
     private let jetzt: @Sendable () -> Date
     private let lock = NSLock()
 
-    /// `~/Library/Logs/PlingSource/<name>.log`, next to the other logs Console shows for the user.
+    /// `~/Library/Logs/Pling/<name>.log`, next to the other logs Console shows for the user.
     public static func standardDatei(_ name: String) -> URL {
         FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Logs/PlingSource/\(name).log", isDirectory: false)
+            .appendingPathComponent("Logs/Pling/\(name).log", isDirectory: false)
     }
 
     /// `hoechstgroesse` bytes per file; a full file becomes `<name>.log.1` (the one before it goes), so the log never

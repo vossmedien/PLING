@@ -121,7 +121,7 @@ nonisolated struct GlitchSchriftZugang: Equatable {
 /// Measured once per size and cached: the cells are read in every body of every frame and ghost layer. The width is
 /// the glyph advance straight from Core Text, never string drawing (`size(withAttributes:)`): that path builds and
 /// copies an attribute dictionary in the typesetter and aborted the Mac app with an `NSInvalidArgumentException`
-
+/// (#57). A measurement that fails or is not a positive finite number falls back to the design's proportions.
 nonisolated enum GlitchSchriftMass {
     struct Mass: Equatable, Sendable {
         let breite: CGFloat

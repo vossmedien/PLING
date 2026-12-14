@@ -73,6 +73,6 @@ enum GeschuetzteDateiFehler: Error, Equatable {
 public enum GeschuetzterOrdner {
     public static var standard: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("PlingSource/assistant", isDirectory: true)
+            .appendingPathComponent("MessingNo/assistant", isDirectory: true)
     }
 }

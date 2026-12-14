@@ -52,7 +52,7 @@ nonisolated enum WellenformAblage {
 
     static func ordner() -> URL? {
         guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
-        let ordner = caches.appendingPathComponent("PlingSource/Wellenformen", isDirectory: true)
+        let ordner = caches.appendingPathComponent("MessingNo/Wellenformen", isDirectory: true)
         try? FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
         return ordner
     }

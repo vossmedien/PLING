@@ -2,7 +2,7 @@ import Foundation
 import MNCore
 
 /// What a web account's own page last showed about its sign-in. An existing account is not a signed-in one: the
-
+/// service may end the session on its side (Slack did on 16.11.2026, issue #73), and only the page says so.
 public enum WebAnmeldeStand: String, Codable, Sendable, Equatable {
     /// No page of the account has said anything yet (never woken, or a service whose pages show no signal).
     case unbekannt
@@ -73,7 +73,7 @@ public enum WebAnmeldeRegel {
     }
 
     /// How long a sign-in must have stood before its loss is news. A page whose script needs longer than the
-
+    /// confirmation to reach the sign-in would otherwise report a logout on every wake (review of #73).
     public static let meldeSchwelle: TimeInterval = 60
 
     /// Only a change from signed in to signed out is news: an account that never signed in is no loss.

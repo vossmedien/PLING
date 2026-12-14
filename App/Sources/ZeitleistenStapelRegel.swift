@@ -14,7 +14,7 @@
 ///   shrinks to them, so the page that lands next comes in slices again.
 /// - Not `begrenzt` (the reader scrolls, the chat opens at a marker or a found message): every row at once, as before.
 ///
-
+/// Plain values only, no view and no model: `Scripts/perf/scheibenregel-check.sh` compiles this file alone and runs
 /// the cases.
 struct Scheibenregel: Equatable {
     /// A row that arrived below is looked for this far from the end. Beyond it the newest rows count as replaced.
@@ -30,6 +30,7 @@ struct Scheibenregel: Equatable {
     private var begonnen = false
     private var staffelt = false
 
+    /// SwiftUI can reset the offset while inserting a slice above the visible rows (#92).
     /// The last slice still needs its layout pass. Stop once it lands or the reader takes over.
     mutating func halteEnde(folgte: Bool, uebernommen: Bool, waechst: Bool, amEnde: Bool) -> Bool {
         if uebernommen || (vollstaendig && amEnde) { staffelt = false }

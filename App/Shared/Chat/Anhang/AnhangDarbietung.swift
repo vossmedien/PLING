@@ -1,6 +1,7 @@
 #if os(iOS)
 import UIKit
 
+/// #31: the attachment sheet presented while the system photo picker (or the camera) is still sliding away loses its
 /// keyboard avoidance, and the caption field and „Senden“ end up under the keyboard. The pickers hand over their
 /// result before their own dismissal ends, so the caller waits here until the picker is closed and no presentation
 /// is in flight, then presents the sheet on a settled stack.

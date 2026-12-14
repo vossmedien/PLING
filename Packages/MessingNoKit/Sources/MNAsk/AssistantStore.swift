@@ -11,7 +11,7 @@ public struct AssistantPaths: Sendable {
 
     public static var standard: AssistantPaths {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return AssistantPaths(directory: base.appendingPathComponent("PlingSource/assistant", isDirectory: true))
+        return AssistantPaths(directory: base.appendingPathComponent("MessingNo/assistant", isDirectory: true))
     }
 
     public var historyFile: URL { directory.appendingPathComponent("verlauf.bin", isDirectory: false) }
@@ -118,7 +118,7 @@ public actor AssistantStore {
     }
 
     public init(paths: AssistantPaths = .standard,
-                secrets: any SecretStorage = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.source.assistant"),
+                secrets: any SecretStorage = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.assistant"),
                 retentionDays: Int = defaultRetentionDays, now: @escaping @Sendable () -> Date = Date.init) {
         self.paths = paths
         self.secrets = secrets
@@ -224,7 +224,7 @@ public actor AssistantTranscriptCache {
     private var cached: [String: CachedTranscript]?
 
     public init(paths: AssistantPaths = .standard,
-                secrets: any SecretStorage = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.source.assistant"),
+                secrets: any SecretStorage = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.assistant"),
                 retentionDays: Int = AssistantStore.defaultRetentionDays, now: @escaping @Sendable () -> Date = Date.init) {
         self.paths = paths
         self.secrets = secrets

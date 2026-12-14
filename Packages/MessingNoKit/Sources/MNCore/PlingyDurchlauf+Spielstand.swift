@@ -92,7 +92,7 @@ extension PlingyDurchlauf {
                                         stufen: stand.sterneStufen))
         if let geraet { sterne.uebernehmen(geraet) }
         // Ein Stand von vor der Rundenregel trägt keine Durchlaufleben: dann gelten die Startleben. Ältere Stände
-
+        // mit mehr Leben deckelt die Grenze (#25).
         leben = min(Self.lebenGrenze, stand.durchlaufLeben.map { max(1, $0) } ?? Self.startLeben(sterne))
         herzSplitter = stand.herzSplitter ?? 0
         // Ohne Angabe (älterer Stand) zählt die Runde nicht als perfekt: ein Bonus muss erspielt sein.
@@ -129,7 +129,7 @@ extension PlingyDurchlauf {
             turmwacht = nil
             kartenzug = nil
         }
-
+        // Ein Modus aus einer älteren Fassung kann mehr Leben tragen als der Durchlauf heute (#25).
         if let alt = spiel?.leben { spiel?.leben = min(alt, Self.lebenGrenze) }
         if let alt = schwarm {
             schwarm?.maxLeben = min(alt.maxLeben, Self.lebenGrenze)

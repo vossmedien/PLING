@@ -14,7 +14,7 @@ public struct SystemPeerVerifier: PeerVerifier {
     public let teamIdentifier: String
     public let helperIdentifier: String
 
-    public init(teamIdentifier: String = "UNASSIGNED", helperIdentifier: String = "org.example.pling.source.mcp") {
+    public init(teamIdentifier: String = "XXXXXXXXXX", helperIdentifier: String = "org.example.pling.mcp") {
         self.teamIdentifier = teamIdentifier
         self.helperIdentifier = helperIdentifier
     }
@@ -63,7 +63,7 @@ public final class UnixSocketServer: @unchecked Sendable {
     private let server: MCPServer
     private let grants: GrantStore
     private let verifier: any PeerVerifier
-    private let queue = DispatchQueue(label: "org.example.pling.source.mcp.socket")
+    private let queue = DispatchQueue(label: "org.example.pling.mcp.socket")
     private let lock = NSLock()
     private var listener: Int32 = -1
     private var source: DispatchSourceRead?

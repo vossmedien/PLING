@@ -27,7 +27,7 @@ public actor CockpitMirror {
     }
 
     static func origin(roomID: String, serviceUserID: String, pin: CockpitDevicePin) -> String {
-        [roomID, serviceUserID, pin.deviceID, pin.curve25519Key].joined(separator: " ")
+        [roomID, serviceUserID, pin.deviceID, pin.curve25519Key].joined(separator: " ") // gitleaks:allow (öffentlicher Geräteschlüssel)
     }
 
     /// Status and heartbeat of another coupling are dropped: after taking over a different service, the composer
@@ -42,6 +42,7 @@ public actor CockpitMirror {
         }
     }
 
+    /// The one chat shows every conversation, so opening it reads them all (#60).
     public func markRead() async {
         await store.mutate { state in
             for key in state.conversations.keys { state.conversations[key]?.unread = false }
@@ -91,6 +92,7 @@ public actor CockpitMirror {
             guard let event = try? decoder.decode(CockpitStatusEvent.self, from: data) else { return }
             let origin = origin
             await store.mutate { state in
+                guard state.statusOrigin != origin || event.at >= (state.lastHeartbeat ?? .distantPast) else { return }
                 state.status = event
                 state.lastHeartbeat = event.at
                 state.statusOrigin = origin
@@ -155,7 +157,7 @@ public actor CockpitMirror {
                 if let known = state.questions[question.eventID], known.info.eventRevision == question.eventRevision {
                     // The same revision again: no second card. The newest publication is the reply target (options
                     // delivered later, or a service that lost its store and published again); a replayed older
-
+                    // event changes nothing (#58, N12).
                     let published = known.publishedAt ?? .distantPast
                     let lateOptions = !question.options.isEmpty && question.options != known.info.options
                     if known.open, roomEventID != known.roomEventID,
@@ -166,6 +168,9 @@ public actor CockpitMirror {
                     }
                     return
                 }
+                // A delayed question must not revive a card absent from the newer full status.
+                if let status = state.status, let open = status.open, event.at <= status.at,
+                   !open.contains(question.eventID) { return }
                 var fresh = CockpitQuestionState(info: question, sessionID: event.conversation.sessionID,
                                                  text: event.text, roomEventID: roomEventID)
                 fresh.publishedAt = event.at
@@ -176,7 +181,7 @@ public actor CockpitMirror {
                 break
             }
         }
-
+        // A closed question only leaves the open ones: nothing to read, no unread mark (#60).
         guard event.kind != .questionClosed else { return }
         state.append(CockpitMessage(date: event.at, role: .cockpit, text: event.text, kind: kind,
                                     requestID: event.requestID, question: event.question, roomEventID: roomEventID),

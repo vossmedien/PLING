@@ -50,8 +50,8 @@ public enum AccountValidationError: Error, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .emptyName: "Bitte gib dem Konto einen Namen."
-        case .missingURL: "Für diesen Dienst brauchen wir die Adresse, z. B. https://chat.example.org."
-        case .insecureURL: "Bitte verwende eine HTTPS-Adresse ohne Zugangsdaten, Abfrage oder Fragment. Klartext-HTTP ist nur über 127.0.0.1, ::1 oder localhost im Labor erlaubt."
+        case .missingURL: "Für diesen Dienst brauchen wir die Adresse, z. B. https://chat.firma.de."
+        case .insecureURL: "Bitte verwende eine https-Adresse. Klartext-HTTP ist nur über 127.0.0.1, ::1 oder localhost im Labor erlaubt."
         }
     }
 }
@@ -73,14 +73,6 @@ public extension Account {
         url.scheme?.lowercased() == "http" && isLoopbackHost(url.host)
     }
 
-    /// Sign in directly to a server chosen by the user, without credentials or query parameters in the URL.
-    static func homeserverURL(_ input: String) -> URL? {
-        let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = URL(string: value), url.scheme?.lowercased() == "https", url.host?.isEmpty == false,
-              url.user == nil, url.password == nil, url.query == nil, url.fragment == nil else { return nil }
-        return url
-    }
-
     /// Validates user input before an account is stored.
     func validated() throws -> Account {
         var copy = self
@@ -88,15 +80,13 @@ public extension Account {
         guard !copy.displayName.isEmpty else { throw AccountValidationError.emptyName }
         guard let start = copy.startURL else { throw AccountValidationError.missingURL }
         let scheme = start.scheme?.lowercased()
-        guard copy.url?.user == nil, copy.url?.password == nil, copy.url?.query == nil, copy.url?.fragment == nil,
-              start.user == nil, start.password == nil,
-              start.host?.isEmpty == false, scheme == "https" || Account.allowsCleartext(start) else {
+        guard start.host != nil, scheme == "https" || Account.allowsCleartext(start) else {
             throw AccountValidationError.insecureURL
         }
         return copy
     }
 
-    /// Normalises free text such as "chat.example.org" into an https URL.
+    /// Normalises free text such as "chat.firma.de" into an https URL.
     static func normalizedURL(from text: String) -> URL? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }

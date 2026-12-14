@@ -170,7 +170,7 @@ public final class ConversationModel {
     @ObservationIgnored let room: Room?
     @ObservationIgnored private let client: Client?
     /// Redaction rights, injectable so a model without an SDK room (tests, preview) never asks the SDK.
-
+    /// `nil` means: ask the real room, but only when a client session exists.
     @ObservationIgnored private let rechteAbfrage: (@MainActor () async throws -> RoomPowerLevels?)?
     @ObservationIgnored private var mediaSources: [String: MediaSource] = [:]
     /// Media identity per row from the event JSON; carries the key an encrypted film needs.
@@ -227,7 +227,7 @@ public final class ConversationModel {
     /// Bumped when a warm chat comes back with a new read marker: the view jumps to it as at a fresh open.
     public private(set) var markenSprung = 0
     /// Bumped when a warm chat comes back and there is no marker to go to (nothing unread, or none could be placed):
-
+    /// the view goes to the chat's end as at a fresh open, wherever the reader left it (issue #79).
     public private(set) var endeSprung = 0
     /// Left for good (`abbrechen`): a warm chat that ended is never shown again.
     public var istAbgebrochen: Bool { abgebrochen }
@@ -339,6 +339,7 @@ public final class ConversationModel {
     /// Lab only: an invented thumbnail, so a media row shows the real picture view instead of the retry placeholder.
     public func labSeedThumbnail(_ daten: Data, for messageID: String) { thumbnails[messageID] = daten }
 
+    /// Lab-only conversation without a Matrix room: invented rows for the real chat view. A scene that needs a settled
     /// outbox (the sender's own still while sending) passes its own.
     public init(labRoomID: String, summary: RoomSummary?, rows: [TimelineRow], bridge: BridgeRoomInfo? = nil,
                 ausgang: Sendeausgang? = nil) {
@@ -606,7 +607,7 @@ public final class ConversationModel {
         seiteBeendet()
     }
 
-    private static let log = Logger(subsystem: "org.example.pling.source", category: "timeline")
+    private static let log = Logger(subsystem: "org.example.pling", category: "timeline")
 
     /// SDK handles that travel through a background call. The core behind them is thread-safe.
     private final class Zimmer: @unchecked Sendable {
@@ -1072,7 +1073,7 @@ public final class ConversationModel {
             }
             url = eigene
         }
-
+        // A picture never leaves with the place it was taken (#44). Our own copy is cleaned, on a retry too (a copy
         // stored by an older build), and decided by the file's content, not its name: a picture sent as a document
         // or under a film's extension counts as well, and a file that is no picture is not touched. Only our own
         // recording is left out. If the place cannot be removed nothing is uploaded: the row says why and keeps
@@ -1477,6 +1478,7 @@ public final class ConversationModel {
         _ = await sende(eintrag, mit: timeline, von: datei)
     }
 
+    // MARK: - Teilen: Standort, Kontakt, Umfrage (docs/TEILEN.md)
 
     /// The signed-in user's MXID, so a poll card can show and change the own vote.
     public var eigeneID: String { ownUserID }
@@ -1636,7 +1638,7 @@ public final class ConversationModel {
 
     /// Asks the SDK to decrypt the messages that still lack a room key, after preparing the one automatic path this
     /// build has: the server-side key backup. The pinned SDK answers no `m.room_key_request`, so no status here claims
-
+    /// one (docs/SCHLUESSEL-BACKUP.md). A successful message arrives as a timeline diff and leaves `utdSessions`; the
     /// row keeps its id because the diff replaces the content of the same event, not the row.
     public func retryDecryption() async {
         guard let timeline, !utdSessions.isEmpty else {
@@ -1924,7 +1926,7 @@ public final class ConversationModel {
     /// checked from outside, so the final file is checked again above and deleted on failure.
     nonisolated static func medienTempOrdner() -> String {
         #if os(iOS)
-        let ordner = FileManager.default.temporaryDirectory.appendingPathComponent("pling-source-mn-medien", isDirectory: true)
+        let ordner = FileManager.default.temporaryDirectory.appendingPathComponent("mn-medien", isDirectory: true)
         if (try? FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)) != nil {
             try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete],
                                                    ofItemAtPath: ordner.path)
@@ -1995,6 +1997,7 @@ public final class ConversationModel {
         }
     }
 
+    /// Room rights for redaction. Tests and previews pass a closure (often `{ nil }`); without one the real room
     /// answers, but only with a client session. Errors count as "unknown", never as an abort of `open()`.
     private func redaktionsrechte() async -> RoomPowerLevels? {
         if let rechteAbfrage { return try? await rechteAbfrage() }
@@ -2185,7 +2188,7 @@ public final class ConversationModel {
     nonisolated static func temporaryURL(forAttachmentNamed name: String, in directory: URL = FileManager.default.temporaryDirectory) -> URL {
         let ohneDoppelpunkt = name.replacingOccurrences(of: ":", with: "_")
         let safe = ohneDoppelpunkt.split(separator: "/").last.map(String.init) ?? "anhang"
-        return directory.appendingPathComponent("pling-source-mn-\(UUID().uuidString)-\(safe)")
+        return directory.appendingPathComponent("mn-\(UUID().uuidString)-\(safe)")
     }
 
     /// "Name: text" lines for summaries and reply suggestions (text messages only).
@@ -2550,7 +2553,7 @@ public final class ConversationModel {
     }
 
     /// A redacted message loses its stored transcript with it. One rule, fed by the model's own store so tests and
-
+    /// labs never open the real account folder (H5).
     func abschriftEntfernen(_ schluessel: Set<String>) async {
         guard !schluessel.isEmpty else { return }
         for key in schluessel { await abschriftAblage.entferne(eventID: key) }
@@ -2624,7 +2627,7 @@ public final class ConversationModel {
         if firstRowsAfter == nil, !rows.isEmpty, let openedAt {
             let elapsed = ContinuousClock.now - openedAt
             firstRowsAfter = elapsed
-            Logger(subsystem: "org.example.pling.source", category: "perf")
+            Logger(subsystem: "org.example.pling", category: "perf")
                 .info("conversation first rows after \(elapsed.components.attoseconds / 1_000_000_000_000_000 + elapsed.components.seconds * 1000, privacy: .public) ms, rows \(self.rows.count, privacy: .public)")
         }
     }

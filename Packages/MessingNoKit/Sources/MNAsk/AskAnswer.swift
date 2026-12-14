@@ -75,6 +75,7 @@ public enum AskAnswerResult: Equatable, Sendable {
     case failed(String)
 }
 
+/// The answer prompt (`docs/MCP-PLAN.md` §10.3, step 6). It asks for a chat answer, not for points or line numbers:
 /// sources stay code territory, and every claim has to be covered by the excerpt.
 public enum AskAnswerPrompt {
     public static let maximumContextSections = 6
@@ -169,7 +170,7 @@ public enum AskAnswerPrompt {
     }
 
     /// One user message for the external model: the shortened excerpts with their event IDs, the window and the
-    /// question. Previous turns stay on the device.
+    /// question. Earlier turns travel as separate messages.
     public static func externalRequest(_ request: AskAnswerRequest) -> String {
         var parts: [String] = []
         parts.append("Zeitraum: \(request.periodTitle)")

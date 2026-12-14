@@ -112,7 +112,7 @@ public final class CockpitSAS: SessionVerificationControllerDelegate, @unchecked
     /// Whether the own identity signed this device (`Encryption.verificationState`). The service decrypts only events
     /// of devices their owner cross-signed (`DecryptionSettings(.crossSigned)`, §1.3 Nr. 4): from any other device
     /// every event of the SAS stays undecryptable for it, and Pling waited for emojis that could not come (product
-
+    /// 10.11., Build 1603: `nicht_entschluesselt=5`). Such a device also lacks the keys to sign the service. The state
     /// is `unknown` until the first sync fetched the own identity; still unknown after the ceiling it gets its own
     /// message, never "not signed". Ceiling: 15 s polling, once per coupling.
     static func geraeteZustand(_ encryption: Encryption) async -> VerificationState {

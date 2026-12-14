@@ -10,7 +10,7 @@ import MNMatrix
 /// switch going off clear both (`SignOutCleanup`, `SiriGrundlage.aktiv`).
 @MainActor
 enum SiriSpende {
-    private static let log = Logger(subsystem: "org.example.pling.source", category: "siri")
+    private static let log = Logger(subsystem: "org.example.pling", category: "siri")
     private static var meldungGeloggt = false
 
     static var berechtigt: Bool { SiriBerechtigung.vorhanden }

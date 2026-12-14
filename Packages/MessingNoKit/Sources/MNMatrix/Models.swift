@@ -166,12 +166,13 @@ public enum ReadReceiptTrigger: String, CaseIterable, Sendable {
     case markedAllRead
 }
 
+/// Counts `m.read` per trigger (docs/BRIDGE-WEG.md, finding E). Numbers only: no room, no content, no person.
 /// It counts calls the SDK accepted. The SDK does not say whether one went out, it skips a receipt it already sent,
 /// so `chatVisible` runs high. A trigger at zero is what proves something.
 @MainActor public final class ReadReceiptCounter {
     public static let shared = ReadReceiptCounter()
     public private(set) var counts: [ReadReceiptTrigger: Int] = [:]
-    private let log = Logger(subsystem: "org.example.pling.source", category: "receipts")
+    private let log = Logger(subsystem: "org.example.pling", category: "receipts")
 
     public func record(_ trigger: ReadReceiptTrigger) {
         let count = counts[trigger, default: 0] + 1
@@ -518,7 +519,7 @@ public nonisolated struct RoomSummary: Identifiable, Hashable, Sendable {
 
     /// The second line of an inbox row. "Einladung" only for a room the user has not joined.
     ///
-
+    /// Only this line shows the local short version of a voice message. `previewLine` stays the real message text,
     /// because notifications, the menu bar and VoiceOver read it and must never carry text from a voice message.
     public var rowLine: String {
         if isInvite { return "Einladung" }
@@ -874,7 +875,7 @@ public struct ChatMessage: Identifiable, Hashable, Sendable {
     /// The bot buttons the bridge attached (`BotKnoepfe`); nil for every other message.
     public let botTastatur: BotTastatur?
     /// The bubble's text when the `formatted_body` links somewhere `body` does not name (`LinkText.text(body:html:)`,
-
+    /// #86); nil means `body`. Only the bubble reads it: copy, edit, reply and search keep `body`.
     public var linkText: String? = nil
 
     /// What the bubble of a text, notice or emote shows.
@@ -907,11 +908,14 @@ public struct ChatMessage: Identifiable, Hashable, Sendable {
         public let key: String
         public let count: Int
         public let mine: Bool
+        /// The Matrix ids of everyone who set it, for „wer hat reagiert“ (#106).
+        public let senders: [String]
 
-        public init(key: String, count: Int, mine: Bool) {
+        public init(key: String, count: Int, mine: Bool, senders: [String] = []) {
             self.key = key
             self.count = count
             self.mine = mine
+            self.senders = senders
         }
     }
 

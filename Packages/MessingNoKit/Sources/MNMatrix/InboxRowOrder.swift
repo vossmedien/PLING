@@ -10,7 +10,7 @@ import Foundation
 /// user switches straight from one chat to the next. A new message in the open chat itself moves it to its current
 /// place like any other chat (report 8.11.2026: the open chat stood at the bottom with the newest message of the list),
 /// also while the rest of the list is held (report 16.11.2026).
-
+/// It does not keep "Neu" once it is read: an open, read chat is not new, also while the list is held (issue #26:
 /// the open chat left "Neu" only on a switch). One holder for every section, never a second rule beside it.
 public final class InboxRowOrder {
     private var shown: [String] = []

@@ -6,6 +6,7 @@ enum ReadReceiptDecision {
     static func accepted(sdk: Bool, fallback: Bool) -> Bool { sdk || fallback }
 }
 
+/// The receipt that reading a chat sends, decided by the user on 31.10.2026 (docs/REVIEW-2026-10-31.md).
 ///
 /// A private receipt syncs the read state between the user's devices and nobody sees it. Bridges only forward
 /// `m.read` (mautrix-go `bridgev2/portal.go`, `handleMatrixReceipts`), so a private one never reaches the

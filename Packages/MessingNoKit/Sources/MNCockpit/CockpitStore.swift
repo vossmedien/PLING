@@ -10,7 +10,7 @@ public struct CockpitPaths: Sendable {
 
     public static var standard: CockpitPaths {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return CockpitPaths(directory: base.appendingPathComponent("PlingSource/cockpit", isDirectory: true))
+        return CockpitPaths(directory: base.appendingPathComponent("Pling/cockpit", isDirectory: true))
     }
 
     public var stateFile: URL { directory.appendingPathComponent("zustand.bin", isDirectory: false) }
@@ -52,10 +52,11 @@ public struct CockpitConversation: Codable, Identifiable, Equatable, Sendable {
     /// The time of the last line; a conversation without one shows no time.
     public var displayTime: Date? { lastLine.isEmpty ? nil : lastAt }
 
+    /// Older mirrors may still hold the empty/"Session" title from before #58.
     public var displayTitle: String {
         guard kind == .session else { return title }
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-
+        // Before #58 meta had only a goal/question title. New project metadata always includes a session subtitle.
         let hasSession = !(subtitle?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
         return trimmed.isEmpty || trimmed == "Session" || !hasSession ? CockpitSessionAnzeige.unknownProject : title
     }
@@ -214,10 +215,11 @@ public struct CockpitQuestionState: Codable, Equatable, Sendable {
     public var sessionID: String
     public var text: String
     public var roomEventID: String?
-
+    /// Service only: room events of the same revision sent before (options delivered later, #58).
     public var earlierRoomEventIDs: [String]?
     /// App only: when `roomEventID` was published, so a replayed older event never replaces a newer reply target.
     public var publishedAt: Date?
+    var missing: Bool?
     public var open: Bool
 
     /// This room event carried the question, now or in an earlier publication of the same revision.
@@ -290,6 +292,10 @@ public struct CockpitState: Codable, Equatable, Sendable {
     public var watches: [CockpitWatch] = []
     /// Keyed by the inbox entry's event ID.
     public var questions: [String: CockpitQuestionState] = [:]
+    var managedMarks: [String: TerminalMark]?
+    var recentFinishes: [String: TimeInterval]?
+    var lastManagedPoll: Date?
+    var terminalMarks: [String: TerminalMark]?
     public var sessions: [String: CockpitSessionInfo] = [:]
     public var status: CockpitStatusEvent?
     /// Which coupling (room, service, pinned device) sent `status` and `lastHeartbeat`. The app counts them only for
@@ -358,6 +364,7 @@ public enum CockpitStoreHealth: Equatable, Sendable {
     case unwritable
 }
 
+/// Why the last read or write failed: step and code only, never content (#69). The service logs it once per change.
 public enum CockpitStoreFehler: Error, Equatable, Sendable, CustomStringConvertible {
     /// The state file exists but the keychain gave no key; a new key would make the file unreadable for good.
     case schluesselFehlt
@@ -388,13 +395,13 @@ public enum CockpitStoreFehler: Error, Equatable, Sendable, CustomStringConverti
 /// One writer, one sealed file (AES-GCM, key in the keychain, no backup). A missing key loses the history,
 /// it never leaks it. When the state cannot be read or written the service takes no orders (B7).
 ///
-
+/// A failure is not final (#69): `health()` tries again on every call, so a keychain or file hiccup heals at the
 /// next tick without a restart. A failed read never yields an empty state over the file, a failed write keeps the
 /// state in memory and writes it on the next try, and the key, once known, stays in memory: a keychain that
 /// cannot be read for a moment never makes the store mint a new key over a file sealed with the old one.
 public actor CockpitStore {
     public static let keyAccount = "cockpit.state.key"
-    private static let log = Logger(subsystem: "org.example.pling.source", category: "cockpit.store")
+    private static let log = Logger(subsystem: "org.example.pling", category: "cockpit.store")
 
     private let paths: CockpitPaths
     private let secrets: any SecretStorage

@@ -1,5 +1,6 @@
 import Foundation
 
+/// Kartenzug (Deckbau-Kurzform, ≈ 40 s; Board `docs/design/plingy-kurzspiele/board/Kartenzug.dc.html`): ein Gegner,
 /// höchstens drei Züge, drei Handkarten, drei Energie je Zug und sechs Grundkarten. Die Absicht des Gegners steht
 /// sichtbar über ihm. Gegen Eintönigkeit ändert jeder Gegner eine Regel (geseedet je Runde, beim Start angesagt und
 /// unter dem Gegner zu lesen), und Gegner skalieren mit der Rundenstufe. Nach dem Kampf wählt man eine von drei

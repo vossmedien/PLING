@@ -108,7 +108,7 @@ final class AssistantController {
                    externalModel: BedrockChatModel? = nil,
                    keyStore: BedrockKeyStore? = nil,
                    paths: AssistantPaths = .standard,
-                   secrets: any SecretStorage = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.source.assistant"),
+                   secrets: any SecretStorage = SchluesselSpeicher.geheimerSpeicher(service: "org.example.pling.assistant"),
                    jump: @escaping @MainActor (String, String) -> Void) async {
         if configured { return }
         let settingsStore = AssistantSettingsStore(paths: paths)
@@ -315,7 +315,7 @@ final class AssistantController {
     }
 
     /// Saves the key in the keychain (iCloud when the entitlement allows it, otherwise this device) and checks it with
-    /// a small call that contains no chat content. Only the user can enable external use.
+    /// a small call that contains no chat content. Only a valid key turns the external switch on.
     @discardableResult
     func saveBedrockKey(_ key: String) async -> Bool {
         guard let keyStore else { return false }
@@ -327,6 +327,7 @@ final class AssistantController {
             bedrockCheck = nil
             let check = (await bedrockModel?.checkKey()) ?? .missingKey
             bedrockCheck = check
+            if check == .ok { await setExternalAI(true) }
             return check == .ok
         } catch {
             settingsError = "Der Schlüssel ließ sich nicht im Schlüsselbund speichern."

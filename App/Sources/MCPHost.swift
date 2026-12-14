@@ -15,7 +15,7 @@ public struct MCPPaths: Sendable {
 
     public static var standard: MCPPaths {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return MCPPaths(directory: base.appendingPathComponent("PlingSource/mcp", isDirectory: true))
+        return MCPPaths(directory: base.appendingPathComponent("MessingNo/mcp", isDirectory: true))
     }
 
     public var socket: URL { directory.appendingPathComponent("messingno.sock", isDirectory: false) }

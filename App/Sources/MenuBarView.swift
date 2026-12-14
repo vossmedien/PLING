@@ -206,7 +206,9 @@ struct MenuBarView: View {
             }
             if replyRoom == room.id {
                 HStack {
-                    TextField("Antworten …", text: $reply, prompt: Text("Antworten …").foregroundStyle(Theme.textSecondary))
+                    TextField("Antworten …", text: $reply, prompt: Text("Antworten …").foregroundStyle(Theme.textSecondary),
+                              axis: .vertical)
+                        .lineLimit(1...4)
                         .textFieldStyle(.plain)
                         .foregroundStyle(Theme.textPrimary)
                         .focused($replyFocused)
@@ -214,7 +216,7 @@ struct MenuBarView: View {
                         .background(replyForm.fill(Theme.bgElevated))
                         .overlay(replyForm.stroke(replyFocused ? Theme.cyan : Theme.line))
                         .glitchEingabefeld(fokus: replyFocused, text: reply)
-                        .onSubmit { send(room.id) }
+                        .umbruchImNachrichtenfeld(beiReturnSenden: { send(room.id) })
                     aktion("Senden", gesperrt: !kannSenden) { send(room.id) }
                 }
             } else {

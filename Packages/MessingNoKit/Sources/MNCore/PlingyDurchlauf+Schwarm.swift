@@ -32,6 +32,7 @@ extension PlingyDurchlauf {
         return true
     }
 
+    /// Ein Splitter wie beim Rundenbonus (#25): Drei ergeben ein Leben, über der Grenze werden sie zu Punkten.
     private mutating func splitterGutschreiben(_ laufend: inout PlingySchwarm) {
         herzSplitter += 1
         // Die Reserve (Konzept D.2) hängt an den Splittern: sie folgt dem neuen Stand.

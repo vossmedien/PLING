@@ -22,7 +22,7 @@ final class PushSceneDelegate: NSObject, UIWindowSceneDelegate {
 final class PushDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     /// The adaptor's one instance; the scene delegate reaches it for the response that launched the scene.
     static weak var aktuell: PushDelegate?
-    private static let log = Logger(subsystem: "org.example.pling.source", category: "push")
+    private static let log = Logger(subsystem: "org.example.pling", category: "push")
     weak var inbox: InboxModel? { didSet { handOverOpening() } }
     /// The inbox for a push that launched the app in the background without a scene: the scene's task, which hands the
     /// inbox over, never runs then. Set in the app's init; it starts the session in background mode like a shortcut.
@@ -54,7 +54,16 @@ final class PushDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCen
         // Lab only: the invented account must not put a system prompt in front of the visual check.
         if LaborAnmeldung.laborAktiv { return true }
         #endif
-        // This source distribution does not register with APNs.
+        Task {
+            #if DEBUG
+            // Provisional needs no tap, so a simulator run can prove a push end to end. Release builds ask as before.
+            let options: UNAuthorizationOptions = [.alert, .sound, .badge, .provisional]
+            #else
+            let options: UNAuthorizationOptions = [.alert, .sound, .badge]
+            #endif
+            let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: options)) ?? false
+            if granted { await MainActor.run { application.registerForRemoteNotifications() } }
+        }
         return true
     }
 
@@ -139,6 +148,7 @@ final class PushDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCen
     /// Overlapping message pushes share one sync window.
     @MainActor private static let fenster = PushAbgleichFenster()
 
+    /// #80: a message push wakes the app (content-available). In the background the sync is stopped and the client
     /// paused, so without this the app only had the message once it was opened, seconds after the banner. The sync
     /// runs until the room list has the pushed message, at most `PushAbgleich.frist`, and then stops again exactly as
     /// on the way into the background. In front nothing happens here: the running sync brings the message anyway.
@@ -159,7 +169,7 @@ final class PushDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCen
         let vorher = raumstand(nachricht.raum)
         let erster = await Self.fenster.beginne()
         if erster {
-
+            // #80/#86: give the Notification Service Extension a brief head start (up to 1.5 s) to finish decrypting
             // before resuming the main app's Matrix SDK client on the shared SQLite cross-process lock.
             _ = await NotificationCleanup.NSELaufMerker.warteAufNSE(
                 ereignis: nachricht.ereignis,
@@ -194,7 +204,7 @@ final class PushDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCen
            UIApplication.shared.applicationState == .active {
             return []
         }
-
+        // #80: in front the sync is often faster than APNs. A message the open chat already shows, or one the room has
         // already read, gets no banner; anything not proven seen shows as before.
         if let nachricht = PushAbgleich.nachricht(notification.request.content.userInfo) {
             let zeigen = await MainActor.run {
@@ -434,6 +444,7 @@ extension SiriGrundlage {
     }
 }
 
+/// Lab only: what `laborAblauf` saw, for `Scripts/siri-nachrichten-sim.sh`. Invented lab chats only.
 func siriLaborLog(_ zeile: String) {
     let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("debug-siri.log")

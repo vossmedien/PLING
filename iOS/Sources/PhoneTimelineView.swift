@@ -17,12 +17,14 @@ private struct PhoneReihenStand: Equatable {
 private struct PhoneScrollGeometrie: Equatable {
     let unten: CGFloat
     let ungefuellt: Bool
+    let sichtbareHoehe: CGFloat
     let lage: ChatFolgen.Lage
 
     init(_ geometrie: ScrollGeometry) {
         unten = geometrie.contentSize.height - geometrie.visibleRect.maxY
         ungefuellt = ChatSichtbarkeit.aelterLaden(nutzerRollt: false, inhalt: geometrie.contentSize.height,
                                                   sichtbar: geometrie.visibleRect.height)
+        sichtbareHoehe = geometrie.visibleRect.height
         lage = ChatFolgen.Lage(geometrie)
     }
 }
@@ -213,7 +215,11 @@ struct PhoneTimelineView: View {
                 }
                 if initial || alt.lage != neu.lage {
                     start.bewegung(versatz: neu.lage.versatz - alt.lage.versatz, wachstum: neu.lage.inhalt - alt.lage.inhalt)
-                    if ende.lage(neu.lage, neueste: conversation.rows.last?.id), !conversation.isFocused,
+                    // UIKit moves the offset for the keyboard before SwiftUI lays out: no reader scrolled away here.
+                    if ende.folgt && !nutzerRollt && neu.sichtbareHoehe + ChatFolgen.ruhe < alt.sichtbareHoehe {
+                        ende.ansEnde()
+                        proxy.scrollTo("bottom", anchor: .bottom)
+                    } else if ende.lage(neu.lage, neueste: conversation.rows.last?.id), !conversation.isFocused,
                        !(conversation.startetAnMarke && conversation.markeAusstehend) {
                         proxy.scrollTo("bottom", anchor: .bottom)
                     }
@@ -235,17 +241,19 @@ struct PhoneTimelineView: View {
                     GlitchLichtband()
                 }
             }
-            // Opening at the read marker repeats the jump per batch; the end needs no hold, the follow keeps it.
-            .modifier(ChatAmEndeHalten(aktiv: conversation.focusEventID == nil && conversation.startetAnMarke,
-                                       offen: start.offen,
-                                       zeilen: conversation.rows.count, proxy: proxy, ziel: "read-marker", anker: .top,
+            // The lazy stack also estimates row heights in a read chat. Settle at its end on open (#95). Rows that do not
+            // fill the view have no other place: SwiftUI scrolls them past their end for a marker at the top (#107).
+            .modifier(ChatAmEndeHalten(aktiv: conversation.focusEventID == nil && !conversation.isFocused,
+                                       offen: start.offen, zeilen: conversation.rows.count, proxy: proxy,
+                                       ziel: conversation.startetAnMarke && !ungefuellt ? "read-marker" : "bottom",
+                                       anker: conversation.startetAnMarke && !ungefuellt ? .top : .bottom,
                                        korrektur: markenkorrektur, chat: ObjectIdentifier(conversation),
-                                       amEnde: .constant(false), nutzerRollt: $nutzerRollt,
-                                       leserUebernimmt: {
+                                       amEnde: .constant(false), nutzerRollt: $nutzerRollt, leserUebernimmt: {
                                            start.abschliessen()
                                            Task { await conversation.leserUebernimmt() }
                                        },
                                        gehalten: {
+                                           guard conversation.startetAnMarke else { ende.ansEnde(); return }
                                            start.gelandet()
                                            sichtbarkeitAktualisieren()
                                            if !conversation.amEndeSichtbar { ende.loslassen() }
@@ -371,16 +379,16 @@ struct PhoneTimelineView: View {
                 scrollTarget = nil
             }
             #if DEBUG
-            // Lab only: a photographed state without a UI test. `MN_DEBUG_HOCH` scrolls away from the end,
-            // `MN_DEBUG_INFO` opens the reader list of the newest own message.
+            // Lab only: a photographed state without a UI test. `MN_DEBUG_HOCH` scrolls away from the end like a reader,
+            // no automatic follow (row `MN_DEBUG_HOCH_ZEILE`); `MN_DEBUG_INFO` opens the reader list of the newest own message.
             .task(id: "labor-foto-\(conversation.rows.count)") {
                 let env = ProcessInfo.processInfo.environment
                 guard env["MN_DEBUG_HOCH"] == "1" || env["MN_DEBUG_INFO"] == "1" || env["MN_DEBUG_ANIMATION"] == "1" else { return }
                 try? await Task.sleep(for: .seconds(2))
                 if env["MN_DEBUG_HOCH"] == "1", conversation.rows.count > 8,
-                   let alt = conversation.rows.dropLast(min(25, conversation.rows.count - 1)).last {
-                    // A photographed reader scroll, not an automatic follow: the button must appear.
-                    ende.loslassen()
+                   let alt = conversation.rows.first(where: { $0.id == env["MN_DEBUG_HOCH_ZEILE"] })
+                       ?? conversation.rows.dropLast(min(25, conversation.rows.count - 1)).last {
+                    start.abschliessen(); ende.loslassen()
                     proxy.scrollTo(alt.id, anchor: .top)
                 }
                 if env["MN_DEBUG_INFO"] == "1",
@@ -445,14 +453,6 @@ struct PhoneTimelineView: View {
                         blasenAnker.groessen[message.id] = groesse
                     }
                     .background(BlasenAnker(id: message.id, speicher: blasenAnker))
-                    .overlay(alignment: message.angezeigtEigen ? .bottomTrailing : .bottomLeading) {
-                        if !message.reactions.isEmpty {
-                            ReaktionsAbzeichen(reaktionen: message.reactions) { key in
-                                Task { await conversation.toggleReaction(key, on: message) }
-                            }
-                            .offset(x: message.angezeigtEigen ? ReaktionsAbzeichenLayout.seitenVersatz : -ReaktionsAbzeichenLayout.seitenVersatz)
-                        }
-                    }
                     // Long press and tap in one exclusive gesture: a hold opens the overlay above the chat, a
                     // quick tap opens the viewer of an attachment. Separate onTap/onLongPress modifiers would let
                     // the long press swallow the tap (Nachtrag 2).
@@ -463,6 +463,8 @@ struct PhoneTimelineView: View {
                                 if PhoneNachrichtBlase.isMedia(message) { medien?.oeffnen(message, in: conversation) }
                             })
                     )
+                    // After the bubble's gesture: holding a chip names who reacted instead of opening the overlay (#106).
+                    .reaktionsAbzeichen(message, eigen: message.angezeigtEigen, in: conversation)
                     // iPad with a pointer: the same bar as on the Mac, with the same delay, placement and grace
                     // (HoverRegelModifier, HoverLeisteHalter). Touch never produces a hover event, so an iPhone
                     // keeps the long press alone.
@@ -511,7 +513,7 @@ struct PhoneTimelineView: View {
     /// excluded by `visibleRect`) and shows it only while content remains below.
     private func sichtbarkeitAktualisieren(unten gemessenesUnten: CGFloat? = nil) {
         // When SwiftUI's geometry handler just delivered a fresh distance, trust it over pre-scroll scroll-view
-
+        // bounds; deferred and native-scroll checks keep reading the native scroll view first (issue #26).
         let unten = gemessenesUnten ?? anker.sichtUnten() ?? inhaltUnten
         let sichtbar = ChatSichtbarkeit.neuesteSichtbar(unten: unten)
         if conversation.amEndeSichtbar != sichtbar { conversation.amEndeSichtbar = sichtbar }

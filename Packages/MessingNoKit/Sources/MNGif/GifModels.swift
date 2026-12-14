@@ -1,7 +1,7 @@
 import Foundation
 
 /// What the picker offers. A sticker is a GIPHY item like a GIF (same renditions); only the endpoint family, the
-
+/// list of recently sent ids and the words differ. It goes out as a picture, as `docs/FEATURES.md` says.
 public enum GifArt: String, CaseIterable, Sendable {
     case gif
     case sticker

@@ -131,7 +131,7 @@ struct BridgeRoomIndex: Codable, Equatable, Sendable {
     func serviceMute(of roomID: String) -> BridgeMuteState? { mutes[roomID] }
 
     /// The login a room belongs to, when the bridge created a personal filtering space for it. Nil for a room the
-
+    /// bridge has not put into a login's space: the old single entry keeps it (docs/MEHRFACHKONTEN.md).
     func loginID(of roomID: String) -> String? {
         if infos[roomID]?.type == .personalFilteringSpace { return nil }
         return loginByRoom[roomID]
@@ -261,7 +261,7 @@ struct BridgeRoomIndex: Codable, Equatable, Sendable {
 /// One read of `m.bridge` and `com.beeper.room_features` for all rooms: a sliding sync request on a connection of its
 /// own, next to the SDK's.
 ///
-
+/// It only reads. No event is written, so it cannot cause an implicit read receipt (docs/BRIDGE-WEG.md, finding E).
 /// `set_presence` stays at the server's default on purpose: the SDK's sync asks for the same on this device, and
 /// anything else would change the presence that sync keeps up. Without extensions, no to-device message or device
 /// list change is taken away from the SDK's connection.
@@ -491,7 +491,7 @@ enum BridgeStateFetch {
 
 /// One room's `com.beeper.mute` room account data, the state the bridge writes after the service acknowledged a mute.
 ///
-
+/// It only reads: no PDU, no account-data write, so a read cannot start a mute back to the bridge (docs/CHAT-
 /// AKTIONEN.md). A 404 means the room has no mute account data, which is "not muted at the service".
 enum BridgeMuteFetch {
     enum Failure: Error, Equatable {
@@ -588,6 +588,7 @@ struct BridgeRoomSchedule {
     }
 }
 
+/// Rooms per service for the comparison with the bridges' portals (docs/BRIDGE-WEG.md). Numbers only: no room, no
 /// name, no person. A followed chat is also a group, so it counts in both.
 struct BridgeRoomCounts: Equatable {
     struct Row: Equatable {

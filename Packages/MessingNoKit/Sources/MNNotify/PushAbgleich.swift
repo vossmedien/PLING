@@ -1,5 +1,6 @@
 import Foundation
 
+/// Push and app arrive together (#80). Measured on build 1904: the push is on screen 1.0–2.8 s after a message was sent,
 /// but the app only fetched the message once it was opened, because no message push woke it and the app keeps its sync
 /// stopped in the background. In front the sync was faster than the push, and the banner still came for the message the
 /// open chat had already shown and read. The decisions for both sides live here as plain values, so they are tested
@@ -71,6 +72,7 @@ public enum PushAbgleich {
     }
 }
 
+/// One sync window for overlapping pushes (#80): several messages in a row each wake the app, but the sync starts
 /// once and stops only after the last of them. A new push waits until a running stop has ended, so a resume never
 /// lands in the middle of the client's pause.
 @MainActor

@@ -102,7 +102,7 @@ import MNTestSupport
         let reloaded = WebAdBlockSettings(defaults: defaults)
         #expect(!reloaded.globalEnabled)
         #expect(reloaded.isEnabled(forService: "slack") == false)
-        #expect(WebAdBlockSettings.normalizedDomain(" https://Portal.example/pfad ") == "portal.example")
+        #expect(WebAdBlockSettings.normalizedDomain(" https://Kundenportal.de/pfad ") == "kundenportal.de")
         #expect(WebAdBlockSettings.normalizedDomain("*.firma.de") == "firma.de")
         #expect(WebAdBlockSettings.normalizedDomain("keine domain") == nil)
     }

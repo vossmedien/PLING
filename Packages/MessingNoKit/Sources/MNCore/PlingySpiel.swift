@@ -34,7 +34,7 @@ public nonisolated enum PlingyEreignis: String, Sendable, Equatable, Codable, Ca
     case bossBesiegt
     case modusWechsel
     case spielende
-
+    /// Rundenbonus (#25): ein Leben dazu, ein Herz-Splitter, oder Punkte statt eines Lebens über der Grenze.
     case bonusLeben
     case herzSplitter
     case bonusPunkte
@@ -182,6 +182,7 @@ public nonisolated struct PlingySpiel: Sendable, Equatable, Codable {
             public static let ruhe = Pose(neigung: 0, skala: 1, rolle: 0, versatz: 0)
         }
 
+        /// The camera move of a mode cut (`docs/design/plingy-uebergaenge/`): the camera pulls back from the old
         /// board, which lies back and glides up and away, while the new board rises from below, stands up and comes
         /// forward with a small settle. Both start and end at rest, every curve has zero slope at both ends, so the
         /// move never starts, stops or hands over with a jolt.

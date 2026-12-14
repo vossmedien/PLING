@@ -207,12 +207,21 @@ public final class VoiceRecorder {
     /// Starts recording; returns false when microphone access is denied or the recorder cannot start.
     public func start() async -> Bool {
         guard !isRecording else { return true }
-        guard await AVCaptureDevice.requestAccess(for: .audio) else { return false }
+        guard await AVCaptureDevice.requestAccess(for: .audio), !Task.isCancelled, !isRecording else { return false }
         #if os(iOS)
         Self.activateSession()
         #endif
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("pling-source-messingno-\(UUID().uuidString).m4a")
+            .appendingPathComponent("messingno-\(UUID().uuidString).m4a")
+        // A failed start can already have created a temporary recording.
+        defer {
+            if !isRecording {
+                try? FileManager.default.removeItem(at: url)
+                #if os(iOS)
+                Self.deactivateSession()
+                #endif
+            }
+        }
         let settings: [String: Any] = [
             AVFormatIDKey: kAudioFormatMPEG4AAC,
             AVSampleRateKey: 44_100,
@@ -220,7 +229,8 @@ public final class VoiceRecorder {
             AVEncoderBitRateKey: 96_000,
             AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue,
         ]
-        guard let recorder = try? AVAudioRecorder(url: url, settings: settings), recorder.record() else { return false }
+        guard let recorder = try? AVAudioRecorder(url: url, settings: settings) else { return false }
+        guard recorder.record() else { return false }
         self.recorder = recorder
         fileURL = url
         seconds = 0
@@ -242,13 +252,14 @@ public final class VoiceRecorder {
         let duration = recorder.currentTime
         recorder.stop()
         reset()
-        guard duration >= 0.6 else {
+        #if os(iOS)
+        defer { Self.deactivateSession() }
+        #endif
+        // The success path deliberately leaves the file in place: ownership transfers to the caller there.
+        guard duration >= 0.6, FileManager.default.fileExists(atPath: fileURL.path) else {
             try? FileManager.default.removeItem(at: fileURL)
             return nil
         }
-        #if os(iOS)
-        Self.deactivateSession()
-        #endif
         return (fileURL, duration)
     }
 

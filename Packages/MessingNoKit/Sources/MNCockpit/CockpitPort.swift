@@ -39,7 +39,7 @@ public struct CockpitTaskRow: Codable, Equatable, Sendable {
     public var archived: Bool
     /// Unix seconds (`Int64` in the Cockpit), see §1.6 "Wachaufträge".
     public var nativeGoalCreatedAt: Int64?
-
+    /// Additive display contract for #58; older Cockpit producers omit these fields.
     public var projectNames: [String]?
     public var firstPrompt: String?
     public var sessionCreatedAt: Date?
@@ -97,6 +97,7 @@ public struct CockpitQuestionRow: Codable, Equatable, Sendable {
 public struct CockpitSessionRow: Codable, Equatable, Sendable {
     public var sessionID: String
     public var name: String
+    public var status: String?
     public var role: String
     public var accountID: String?
     public var threadID: String?
@@ -107,11 +108,12 @@ public struct CockpitSessionRow: Codable, Equatable, Sendable {
     public var leadBindingID: String?
     public var workerDelegationID: String?
 
-    public init(sessionID: String, name: String, role: String, accountID: String? = nil, threadID: String? = nil,
+    public init(sessionID: String, name: String, role: String, status: String? = nil, accountID: String? = nil, threadID: String? = nil,
                 projectID: String? = nil, project: String? = nil, goal: String? = nil, leadBindingID: String? = nil,
                 workerDelegationID: String? = nil) {
         self.sessionID = sessionID.lowercased()
         self.name = name
+        self.status = status
         self.role = role
         self.accountID = accountID
         self.threadID = threadID
@@ -214,7 +216,7 @@ public protocol CockpitPort: Sendable {
     /// `cockpit_inbox_decisions`; `controlOff` when steering is not allowed.
     func questions() async throws -> [CockpitQuestionRow]
     /// `cockpit_sessions` `scope: all`, structured; throws when the helper answers without structure (an older
-
+    /// build) or the snapshot is not fresh. Only names depend on it, never reachability (#65).
     func sessions() async throws -> [CockpitSessionRow]
     /// `cockpit_completions` `scope: all`, newest first; `cursor` pages to older rows (N3).
     func completions(since: Date, cursor: String?) async throws -> CockpitCompletionPage

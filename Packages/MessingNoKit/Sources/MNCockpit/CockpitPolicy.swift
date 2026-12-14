@@ -126,6 +126,9 @@ public struct CockpitEventFacts: Sendable {
 public enum CockpitDecision: Equatable, Sendable {
     case order(CockpitOrderEvent, relatesTo: String?)
     case confirm(CockpitConfirmEvent)
+    /// Image data is exposed only after the same room, encryption, sender, shield and pinned-device checks as orders.
+    case imagePart(CockpitImagePart, senderDeviceID: String)
+    case refresh
     case reject(CockpitRejection, requestID: String?, conversation: CockpitConversationID?)
     /// Not an order: other event types, the service's own events, text from anywhere. Never executed.
     case ignore
@@ -167,10 +170,18 @@ public struct CockpitPolicy: Sendable {
         let decoder = CockpitCoding.decoder()
         let data = Data(facts.body.utf8)
         switch facts.eventType {
+        case CockpitEventType.refresh:
+            guard let request = try? decoder.decode(CockpitRefresh.self, from: data),
+                  abs(now().timeIntervalSince(request.at)) <= 60 else { return .ignore }
+            return .refresh
         case CockpitEventType.order:
             guard let order = try? decoder.decode(CockpitOrderEvent.self, from: data) else { return reject(.malformed) }
             if let rejection = order.validated(now: now()) { return reject(rejection) }
             return .order(order, relatesTo: facts.relatesTo)
+        case CockpitEventType.imagePart:
+            guard let part = try? decoder.decode(CockpitImagePart.self, from: data), part.isValid(now: now()),
+                  let deviceID = facts.senderDeviceID else { return reject(.malformed) }
+            return .imagePart(part, senderDeviceID: deviceID)
         default:
             guard let confirm = try? decoder.decode(CockpitConfirmEvent.self, from: data) else { return reject(.malformed) }
             if let rejection = confirm.validated(now: now()) { return reject(rejection) }

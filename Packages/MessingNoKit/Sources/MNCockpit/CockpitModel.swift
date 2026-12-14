@@ -30,6 +30,8 @@ public final class CockpitModel {
     public private(set) var state = CockpitState()
     public private(set) var error: String?
     public var drafts: [String: String] = [:]
+    /// Device-local choice for the composer. It never enters the Cockpit mirror or store.
+    public private(set) var selectedRecipient: CockpitRecipient?
     /// Open questions to choose from when an answer is not unambiguous (N12).
     public private(set) var choice: [CockpitQuestionState] = []
     /// Exactly the text the choice sends: the typed answer or the refused request's text, never a later draft.
@@ -40,7 +42,7 @@ public final class CockpitModel {
     private var choiceConversation: CockpitConversationID?
     /// Answers between the tap and their record in the store; a second tap meanwhile sends nothing.
     private var answersSending: Set<String> = []
-
+    /// Refused or expired orders whose new attempt is going out or went out (#65 B): a second tap sends nothing.
     private(set) var wiederholt: Set<String> = []
     /// False until the service is set up; the product hides the area until then.
     public private(set) var isConfigured: Bool
@@ -49,6 +51,35 @@ public final class CockpitModel {
 
     private let store: CockpitStore?
     private var mirror: CockpitMirror?
+    /// Local account and trusted service identity; a recipient never survives either switch.
+    private var recipientCoupling: String?
+    private var refreshSent: Date?
+    public private(set) var refreshFailure = false
+    public var waitingForStatus: Bool {
+        guard let sent = refreshSent, now().timeIntervalSince(sent) < 20 else { return false }
+        return (state.lastHeartbeat ?? .distantPast) < sent && !refreshFailure
+    }
+
+    /// The read-only request may be sent before the first heartbeat, only via the already checked mirror.
+    public func requestStatus(force: Bool = false) async {
+        guard isConfigured, transportProblem == nil, let sender, let mirror else { return }
+        let stamp = now()
+        if waitingForStatus { return }
+        if !force, hasCurrentStatus, let beat = state.lastHeartbeat, stamp.timeIntervalSince(beat) < 45 { return }
+        refreshSent = stamp
+        refreshFailure = false
+        do {
+            try await sender.send(eventType: CockpitEventType.refresh, body: CockpitCoding.string(CockpitRefresh(at: stamp)),
+                                  relatesTo: nil)
+        } catch {
+            if self.mirror === mirror, (state.lastHeartbeat ?? .distantPast) < stamp { refreshFailure = true }
+        }
+    }
+
+    public var hasCurrentStatus: Bool {
+        guard canCompose, state.status?.service == .running, let beat = state.lastHeartbeat else { return false }
+        return (-60...Self.heartbeatStale).contains(now().timeIntervalSince(beat))
+    }
     private var sender: (any CockpitSender)?
     let now: @Sendable () -> Date
 
@@ -63,13 +94,22 @@ public final class CockpitModel {
 
     public func attachSender(_ sender: (any CockpitSender)?) { self.sender = sender }
 
+    func imageTransport() -> (any CockpitSender, Date)? {
+        guard canCompose, let sender else { error = transportProblem ?? "Der Cockpit-Dienst ist nicht eingerichtet."; return nil }
+        return (sender, now())
+    }
+    func imageError(_ value: String?) { error = value }
     /// The coupling's registration arrived (or ended): the mirror follows exactly that room and trusts exactly that
     /// service device. Without a registration the area is hidden again and nothing can be sent.
     /// Synchronous, so the room's first events after the registration already meet the mirror.
     public func attachMirror(userID: String?, registration: CockpitRegistration?) {
         if let store, let userID, let registration {
+            let coupling = Self.recipientCoupling(userID: userID, registration: registration)
+            if recipientCoupling != coupling { selectedRecipient = nil }
+            recipientCoupling = coupling
             let mirror = CockpitMirror(store: store, userID: userID, serviceUserID: registration.serviceUserID,
                                        roomID: registration.roomID, servicePin: registration.servicePin)
+            if self.mirror?.origin != mirror.origin { refreshSent = nil; refreshFailure = false }
             self.mirror = mirror
             isConfigured = true
             // N2: a status of another coupling no longer counts, also not until the store caught up.
@@ -82,10 +122,27 @@ public final class CockpitModel {
                 await refresh()
             }
         } else {
+            // The choice stays: a failed room check is often brief, and another coupling clears it above (#104).
             mirror = nil
             isConfigured = false
             Task { await refresh() }
         }
+    }
+
+    /// Keeps the user's explicit device-local choice while a session is temporarily absent.
+    /// The caller still has to require `selectedRecipientIsCurrent` before enabling send.
+    public func selectRecipient(_ recipient: CockpitRecipient?) {
+        selectedRecipient = recipient
+    }
+
+    public var selectedRecipientIsCurrent: Bool {
+        guard let selectedRecipient else { return false }
+        return recipients.contains { $0.id == selectedRecipient.id && $0.run == selectedRecipient.run }
+    }
+
+    private static func recipientCoupling(userID: String, registration: CockpitRegistration) -> String {
+        [userID, registration.roomID, registration.serviceUserID, registration.servicePin.deviceID,
+         registration.servicePin.curve25519Key].joined(separator: "\u{0}")
     }
 
     public func noteTransportProblem(_ problem: String?) { transportProblem = problem }
@@ -113,6 +170,7 @@ public final class CockpitModel {
         choiceConversation = conversation
     }
 
+    /// Exactly one chat, the cockpit (#60): what sessions ask and answer shows in it, they have no rows of their
     /// own. Its line is the newest thing the chat shows; it is unread while any conversation of the mirror is, also
     /// one left unread by an older build.
     public var conversations: [CockpitConversation] {
@@ -142,7 +200,7 @@ public final class CockpitModel {
             let context = conversationContext(id)
             return list.filter { message in
                 switch message.role {
-                case .user: false
+                case .user: request(message.requestID)?.target?.binding != nil
                 case .cockpit: message.kind != .question
                 case .system: message.kind == .notice && request(message.requestID)?.intent != .answer
                 }
@@ -156,12 +214,24 @@ public final class CockpitModel {
 
     /// The cockpit chat shows every pending confirmation, whatever conversation it is for.
     public func pending(_ conversation: CockpitConversationID) -> [CockpitPendingAction] {
-        state.pending.filter {
+        guard hasCurrentStatus else { return [] }
+        return state.pending.filter {
             (conversation.kind == .orchestrator || $0.conversation == conversation) && !$0.used && $0.expiresAt > now()
         }
     }
 
     public func request(_ id: String?) -> CockpitRequestRecord? { id.flatMap { state.requests[$0] } }
+
+    /// The stored history remains available for timestamps and migration even with an expired heartbeat.
+    public func currentQuestions(_ conversation: CockpitConversationID) -> [CockpitQuestionState] {
+        guard hasCurrentStatus else { return [] }
+        return openQuestions(conversation).filter { question in
+            if question.info.eventID.hasPrefix("terminal:") {
+                return recipients.contains { $0.id == question.sessionID }
+            }
+            return state.status?.cockpit == .connected
+        }
+    }
 
     public func openQuestions(_ conversation: CockpitConversationID) -> [CockpitQuestionState] {
         state.openQuestions.filter { conversation.kind == .orchestrator || $0.sessionID == conversation.sessionID }
@@ -180,6 +250,7 @@ public final class CockpitModel {
         return subtitle.hasPrefix("\(project) · ") ? subtitle : "\(project) · \(subtitle)"
     }
 
+    // MARK: - Times (#65)
     //
     // Every card shows when its event happened, never when it was drawn. A message carries the `at` of its room
     // event (reply, stage), which the service sets when it publishes: its time of reception from the Cockpit.
@@ -275,6 +346,9 @@ public final class CockpitModel {
 
     public func refresh() async {
         if let mirror { state = await mirror.snapshot() } else if let store { state = await store.load() }
+        if let last = refreshSent, let beat = state.lastHeartbeat, beat >= last, hasCurrentStatus {
+            refreshFailure = false
+        }
     }
 
     /// The chat came on screen: everything in it counts as seen.
@@ -303,7 +377,7 @@ public final class CockpitModel {
               let event = try? CockpitCoding.decoder().decode(CockpitStageEvent.self, from: Data(facts.body.utf8)),
               event.code == CockpitRejection.ambiguousTarget.rawValue,
               let refused = state.requests[event.requestID], refused.intent == .answer else { return }
-        let open = openQuestions(event.conversation).filter { $0.roomEventID != nil }
+        let open = currentQuestions(event.conversation).filter { $0.roomEventID != nil }
         guard !open.isEmpty, let text = refused.text, !text.isEmpty else {
             error = Self.unboundQuestion
             return
@@ -334,6 +408,28 @@ public final class CockpitModel {
                     clearingDraftIn: conversation)
     }
 
+    public var comparisonCode: String? {
+        guard canCompose, let origin = mirror?.origin else { return nil }
+        return CockpitRegistration.code(for: origin)
+    }
+
+    public var recipients: [CockpitRecipient] {
+        guard hasCurrentStatus else { return [] }
+        return state.status?.recipients ?? []
+    }
+
+    public func direct(_ text: String, to recipient: CockpitRecipient) async {
+        guard recipients.contains(where: { $0.id == recipient.id && $0.run == recipient.run }) else {
+            error = "Die Session hat sich geändert. Bitte erneut auswählen."
+            return
+        }
+        let destination = CockpitConversationID.session(recipient.id)
+        var target = CockpitTarget()
+        target.binding = recipient.run
+        await order(conversation: destination, intent: .note, text: text, target: target,
+                    clearingDraftIn: destination)
+    }
+
     /// The confirmation card turns exactly this text into a task (§1.1).
     public func sendAsTask(_ text: String) async {
         await order(conversation: .orchestrator, intent: .task, text: text, clearingDraftIn: .orchestrator)
@@ -345,9 +441,13 @@ public final class CockpitModel {
     public func answer(_ text: String, to question: CockpitQuestionState? = nil,
                        in conversation: CockpitConversationID, fromComposer: Bool = false) async -> Bool {
         let chosen: CockpitQuestionState
+        guard hasCurrentStatus else {
+            error = "Bitte warte auf einen aktuellen Stand vom Mac. Deine Antwort bleibt erhalten."
+            return false
+        }
         if let question {
             guard conversation.kind == .orchestrator || question.sessionID == conversation.sessionID,
-                  let current = state.questions[question.info.eventID], current.open,
+                  let current = currentQuestions(conversation).first(where: { $0.info.eventID == question.info.eventID }),
                   current.sessionID == question.sessionID,
                   current.info.eventRevision == question.info.eventRevision else {
                 error = "Diese Rückfrage wurde geändert oder erledigt. Wähle die aktuelle Rückfrage erneut; dein Text bleibt erhalten."
@@ -355,7 +455,7 @@ public final class CockpitModel {
             }
             chosen = current
         } else {
-            let open = openQuestions(conversation)
+            let open = currentQuestions(conversation)
             guard open.count == 1 else {
                 offerChoice(open, text: text, from: conversation, composer: fromComposer ? conversation : nil)
                 if open.isEmpty { error = "Diese Rückfrage ist nicht mehr offen; dein Text bleibt erhalten." }
@@ -393,7 +493,7 @@ public final class CockpitModel {
         let event = CockpitConfirmEvent(requestID: UUID().uuidString.lowercased(), conversation: action.conversation,
                                         actionID: action.id, paramsHash: action.paramsHash, sentAt: now())
         // The card is used before the confirmation goes out, so a "Weiterlaufen lassen" tapped meanwhile cannot label
-
+        // an order "Nicht bestätigt" that the service carries out (review #65 B). A failed send gives the card back.
         await markiere(action, benutzt: true)
         do {
             try await sender.send(eventType: CockpitEventType.confirm, body: CockpitCoding.string(event), relatesTo: nil)
@@ -440,10 +540,12 @@ public final class CockpitModel {
         }
     }
 
+    /// Marks a refused or expired order whose content went out again as a new order (#65 B).
     public nonisolated static let neuGesendet = "Neu gesendet"
-
+    /// Marks an order whose confirmation the user set aside on this device (#65 B).
     public nonisolated static let nichtBestaetigt = "Nicht bestätigt"
 
+    /// A refused or expired order once more, as a new request with the same content, at most once (#65 B). The old
     /// record keeps its stage and is marked, so the button does not come back after a restart.
     func neuerVersuch(_ record: CockpitRequestRecord) async {
         guard !wiederholt.contains(record.requestID), !Self.istNeuGesendet(record, in: state.requests) else { return }
@@ -477,7 +579,9 @@ public final class CockpitModel {
         }
         do {
             try await sender.send(eventType: CockpitEventType.order, body: CockpitCoding.string(event), relatesTo: relatesTo)
-            if let clearingDraftIn { drafts[clearingDraftIn.rawValue] = "" }
+            if let clearingDraftIn, drafts[clearingDraftIn.rawValue] == text {
+                drafts[clearingDraftIn.rawValue] = ""
+            }
             error = nil
             if let store {
                 await store.mutate { state in

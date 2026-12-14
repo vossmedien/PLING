@@ -117,6 +117,7 @@ final class MedienAuswahl {
     /// The chat the viewer was opened from; used to load older media at the beginning.
     private var conversation: ConversationModel?
 
+    /// The room an edited copy can go back into (#41); nil when the viewer was opened without a chat.
     var raumID: String? { conversation?.roomID }
 
     func oeffnen(_ liste: [MedienPosten], bei id: String) {

@@ -16,7 +16,7 @@ public final class VideoStromLader: NSObject, AVAssetResourceLoaderDelegate, @un
     private let gesamt: Int64
     private let mime: String
     private let scheme: String
-    private let schlange = DispatchQueue(label: "org.example.pling.source.videostrom")
+    private let schlange = DispatchQueue(label: "org.example.pling.videostrom")
     private var aufgaben: [ObjectIdentifier: Task<Void, Never>] = [:]
 
     public init?(strom: MedienStrom, gesamt: Int64, mime: String, scheme: String = "pling-media") {

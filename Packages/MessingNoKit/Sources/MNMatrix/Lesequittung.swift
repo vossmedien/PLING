@@ -21,7 +21,7 @@ public struct ChatMitglied: Hashable, Sendable, Identifiable {
     public let userID: String
     public let name: String
     public let avatarURL: String?
-
+    /// Bridge bot, relay or the user's own puppet: shown nowhere as a reader of the user's messages.
     public let istDienstnutzer: Bool
 
     public var id: String { userID }

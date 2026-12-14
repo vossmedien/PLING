@@ -2,12 +2,12 @@ import MNMatrix
 import os
 import SwiftUI
 
-/// Brings a chat to the place it opens at, the first unread message, and keeps it there while it opens.
+/// Brings a chat to the place it opens at, the first unread message or the end, and keeps it there while it opens.
 ///
 /// Rows of a lazy stack have estimated heights and arrive in batches, so one `scrollTo` lands off the target.
 /// The jump repeats per batch until it ran all its rounds once, instead of waiting a guessed time. Then the hold is
 /// over (`Markenhalt`): a message that arrives or is sent later must not pull the chat back up to its marker
-
+/// (issues #77 and #79).
 struct ChatAmEndeHalten: ViewModifier {
     let aktiv: Bool
     /// The opening still runs (`ChatStartposition.offen`): a marker that finds its place later starts no hold.
@@ -36,7 +36,7 @@ struct ChatAmEndeHalten: ViewModifier {
     @State private var geste = LeserGeste()
 
     // A marker may replace a placeholder without changing the number of rows. The new
-
+    // target must both cancel the old task and start another one, in that order (#92).
     private struct Lauf: Equatable {
         let aktiv: Bool
         let rollt: Bool
@@ -50,6 +50,7 @@ struct ChatAmEndeHalten: ViewModifier {
 
     @State private var letzterSprung = 0
     @State private var letzteKorrektur = 0
+    @State private var letztesZiel: String?
     @State private var letzterChat: ObjectIdentifier?
 
     func body(content: Content) -> some View {
@@ -77,7 +78,9 @@ struct ChatAmEndeHalten: ViewModifier {
                 halt = Markenhalt()
                 letzterSprung = 0
             }
-            if letzteKorrektur != korrektur {
+            // A late read marker can replace the temporary end, or disappear on a warm reopen.
+            if letzteKorrektur != korrektur || letztesZiel != ziel {
+                letztesZiel = ziel
                 letzteKorrektur = korrektur
                 halt = Markenhalt()
             }
@@ -124,7 +127,7 @@ func laborFolgen(_ zeile: @autoclosure () -> String) {
 }
 
 #if DEBUG
-private let laborProtokoll = Logger(subsystem: "org.example.pling.source", category: "labor")
+private let laborProtokoll = Logger(subsystem: "org.example.pling", category: "labor")
 #endif
 
 extension LeserGeste.Phase {

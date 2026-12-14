@@ -22,7 +22,7 @@ public enum MitteilungsAktionen {
     /// from the lock screen needs the device unlocked first: whoever holds a locked phone must not write into a chat.
     /// Announcements over AirPods need no option here: `allowAnnouncement` and the `.announcement` authorization are
     /// ignored since iOS 15 (SDK: „Announcement option is ignored“), the system announces communication notifications
-
+    /// by the user's own setting (docs/MITTEILUNGEN.md, „Antworten und Ansagen“).
     public static func kategorien() -> Set<UNNotificationCategory> {
         #if os(iOS)
         let optionen: UNNotificationActionOptions = [.authenticationRequired]

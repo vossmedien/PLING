@@ -3,7 +3,7 @@ import MNMatrix
 
 /// Lab only: signs in an invented account named by the environment variables `MN_DEBUG_USER`/`MN_DEBUG_PASSWORD`.
 ///
-
+/// It never replaces the real account: only a fresh install (signed out) or a session on a loopback homeserver is
 /// replaced. A stored session pointing at a real server is left alone, even in a DEBUG build. The one call site is
 /// the iPhone app; the Mac app has no such path (the lab uses its own home and app).
 enum LaborAnmeldung {

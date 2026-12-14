@@ -2,8 +2,9 @@
 import MNMatrix
 import UIKit
 
+/// Lab only: an open, visible chat counts as read at once on the phone (issue #26), the iPhone side of the Mac's
 /// `GlitchLabOffenGelesen`. Invented rooms from the fake homeserver; the real `PhoneInboxView` and `InboxModel` read
-
+/// path. Writes `offen-gelesen.txt` and pictures into the app's documents; `Scripts/offen-gelesen-lab.sh ios` checks it.
 ///
 /// 1. Chat A is open and read; a message arrives in A. Its row must be read again within 1 s.
 /// 2. Chat B has 3 new messages; the user switches to it. B is read at once and the total falls.

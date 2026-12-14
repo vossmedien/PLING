@@ -152,6 +152,7 @@ struct PhoneConversationView: View {
             PhoneNachrichtOverlay(ziel: ziel, regel: reaktionsregel(fuer: ziel.message),
                                   aktionen: overlayAktionen(fuer: ziel.message),
                                   hinweis: overlayHinweis(ziel.message),
+                                  namen: { inbox.conversation?.reaktionsNamen($0) ?? [] },
                                   onReaktion: { reagiere($0, auf: ziel.message) },
                                   onAlle: { schliesseOverlay { alleReaktionenFuer = ziel.message } },
                                   onAktion: { fuehreAus($0, an: ziel.message) },

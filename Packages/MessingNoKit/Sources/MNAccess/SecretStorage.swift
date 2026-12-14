@@ -17,7 +17,7 @@ public struct KeychainSecretStorage: SecretStorage {
     /// On macOS the data-protection keychain is what makes `ThisDeviceOnly` and the protection class apply.
     public let dataProtectionKeychain: Bool
 
-    public init(service: String = "org.example.pling.source.mcp", dataProtectionKeychain: Bool = false) {
+    public init(service: String = "org.example.pling.mcp", dataProtectionKeychain: Bool = false) {
         SchluesselSpeicher.verlangeSystemSchluesselbund("KeychainSecretStorage")
         self.service = service
         self.dataProtectionKeychain = dataProtectionKeychain
@@ -73,7 +73,7 @@ public struct SynchronizableKeychainSecretStorage: SecretStorage {
     public let service: String
     public let accessGroup: String?
 
-    public init(service: String = "org.example.pling.source.assistant", accessGroup: String? = nil) {
+    public init(service: String = "org.example.pling.assistant", accessGroup: String? = nil) {
         self.service = service
         self.accessGroup = accessGroup
     }

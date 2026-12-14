@@ -18,7 +18,7 @@ enum OnDeviceTranscribe {
     }
 
     /// Strictly on-device transcription for the assistant. No `SFSpeechRecognizer` fallback: that path could send the
-
+    /// audio to Apple when the device reports no local model (`docs/MCP-PLAN.md` §10.6, §10.9).
     nonisolated static func textLocally(fileURL: URL, locale: Locale = Locale.current,
                                         tempDirectory: URL? = nil) async throws -> String {
         let status = await withCheckedContinuation { cont in

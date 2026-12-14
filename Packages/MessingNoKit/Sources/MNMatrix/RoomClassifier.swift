@@ -160,7 +160,7 @@ extension RoomSummary {
         lastSender = classification.lastSender
         isOwnLast = classification.isOwnLast
         // The row needs these two to offer the local voice preview at all; without them `isVoiceLast` stayed false
-
+        // in the real room-list path and the feature never ran.
         isVoiceLast = classification.isVoiceLast
         voiceSeconds = classification.voiceSeconds
         keyFailure = classification.keyFailure
@@ -174,6 +174,7 @@ extension RoomSummary {
     }
 }
 
+/// Rooms per service for finding A and D of docs/BRIDGE-WEG.md. Numbers only: no room, no name, no person.
 struct RoomActivityCounts: Equatable {
     struct Row: Equatable {
         var invited = 0

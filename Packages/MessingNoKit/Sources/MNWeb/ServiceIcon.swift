@@ -143,7 +143,7 @@ public final class ServiceIconStore {
     /// `directory` and `session` are injectable for the lab; the app uses the account-wide cache.
     public init(directory: URL? = nil, session: URLSession? = nil) {
         let base = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("PlingSource/ServiceIcons", isDirectory: true)
+            .appendingPathComponent("MessingNo/ServiceIcons", isDirectory: true)
         self.directory = base
         if let session {
             self.session = session

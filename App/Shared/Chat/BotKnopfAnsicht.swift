@@ -11,7 +11,7 @@ import UIKit
 
 /// The buttons a bot attached to a message (Telegram inline keyboard, WhatsApp buttons and lists), as native
 /// buttons below the bubble's text. A Telegram reply keyboard is not drawn here but above the composer
-
+/// (`BotAntworttastatur`). Docs: docs/bot-buttons-20261119/.
 public struct BotKnopfLeiste: View {
     let message: ChatMessage
     let conversation: ConversationModel

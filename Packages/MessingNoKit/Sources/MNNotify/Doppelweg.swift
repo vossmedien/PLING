@@ -2,7 +2,7 @@ import Foundation
 
 /// What one report says about its message, for the comparison between the two ways one service can report on the Mac:
 /// its web page (`WebNotification`, a tile's web side) and its bridge (the room list, the tile's native side). A tile
-
+/// with both sides gets every message twice, 0.1 to 0.5 s apart (#34, 12 Nov 2026). The two reports share no id: the
 /// page names its chat by a tag of its own, the room list by room and server time. What they do share is the service,
 /// the text and the chat's name.
 ///

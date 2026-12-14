@@ -15,6 +15,7 @@ public nonisolated struct PlingyRundenbilanz: Sendable, Equatable, Codable {
         public var perfekt: Bool { verloren == 0 }
     }
 
+    /// Was das Ende der Runde bringt (#25): ein Leben für die perfekte Runde, sonst ein Herz-Splitter; drei Splitter
     /// ergeben ein Leben, und ein Leben über der Grenze wird zu Punkten.
     public nonisolated enum Bonus: Sendable, Equatable, Codable {
         case leben
