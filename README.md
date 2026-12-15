@@ -2,6 +2,8 @@
 
 PLING ist ein nativer Swift-Multimessenger für macOS und iPhone auf Basis eines eigenen Matrix-Homeservers – kombiniert mit isolierten Web-Konten auf dem Mac.
 
+[Pling für Mac](https://pling.vossmedien.de/) · [Chat-Assistent ausprobieren](https://pling.vossmedien.de/#live) · [English](https://pling.vossmedien.de/?lang=en)
+
 ## Download (macOS)
 
 Fertig gepackte, Apple Developer ID signierte und notarisierte `.dmg`-Installer stehen unter **[GitHub Releases](https://github.com/vossmedien/PLING/releases/latest)** bereit:
